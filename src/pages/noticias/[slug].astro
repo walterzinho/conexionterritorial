@@ -4,7 +4,7 @@ import '../../styles/global.css';
 import { getCollection, render } from 'astro:content';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import StreamPlayer from '../../components/StreamPlayer.astro';
+import ListenBar from '../../components/ListenBar.astro';
 import { SITE_TITLE } from '../../consts';
 
 export async function getStaticPaths() {
@@ -51,6 +51,11 @@ const { Content } = await render(post);
         <img src={post.data.heroImage} alt={post.data.title} style="width: 100%; max-height: 450px; object-fit: cover;" />
       )}
 
+      {/* Entrada a la escucha en vivo: cierra el primer bloque de la nota. */}
+      <div style="margin: 1.5rem 0;">
+        <ListenBar />
+      </div>
+
       <div class="content" style="margin-top: 2rem;">
         <Content />
       </div>
@@ -65,6 +70,5 @@ const { Content } = await render(post);
     </main>
 
     <Footer />
-    <StreamPlayer />
   </body>
 </html>

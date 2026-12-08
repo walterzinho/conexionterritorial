@@ -6,6 +6,23 @@ export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampes
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';
 export const SLOGAN_SECONDARY = 'La Emisora Digital del Campo Colombiano';
 
+// Datos de la emisión en curso (barra de escucha en vivo v1).
+export interface ProgramacionActual {
+  name: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+}
+
+// TODO: contrato Backend — GET programacion/actual { name, starts_at, ends_at }
+// Mock tipado: no hay llamada de red ni endpoint inventado. starts_at/ends_at llegan
+// null hasta que Diego publique el contrato; `name` es provisional (la línea que hoy
+// muestra StreamPlayer), no un dato real de emisión.
+export const PROGRAMACION_ACTUAL: ProgramacionActual = {
+  name: 'Voces Campesinas — El Campo Nos Une',
+  starts_at: null,
+  ends_at: null,
+};
+
 export const SOCIAL = {
   facebook: 'https://facebook.com/vocescampesinas',
   instagram: 'https://instagram.com/vocescampesinas',

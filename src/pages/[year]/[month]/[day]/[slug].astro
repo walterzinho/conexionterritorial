@@ -1,0 +1,313 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import NewsCard from '../../../../components/NewsCard.astro';
+import ListenBar from '../../../../components/ListenBar.astro';
+import { colorDeCategoria, SITE_URL, SITE_TITLE } from '../../../../consts';
+import { getNotas, urlNota, fechaLarga, aTarjeta, type Nota } from '../../../../lib/posts';
+
+export async function getStaticPaths() {
+  const notas = await getNotas();
+  return notas.map((nota) => {
+    const d = nota.data.pubDate;
+    return {
+      params: {
+        year: String(d.getFullYear()),
+        month: String(d.getMonth() + 1).padStart(2, '0'),
+        day: String(d.getDate()).padStart(2, '0'),
+        slug: nota.id,
+      },
+      props: { nota, todas: notas },
+    };
+  });
+}
+
+const { nota, todas } = Astro.props as { nota: Nota; todas: Nota[] };
+const { Content } = await render(nota as any);
+const url = urlNota(nota);
+const accent = colorDeCategoria(nota.data.categoria);
+
+const relacionadas = todas
+  .filter((n) => n.id !== nota.id)
+  .sort((a, b) => {
+    const mismaA = a.data.categoria === nota.data.categoria ? 1 : 0;
+    const mismaB = b.data.categoria === nota.data.categoria ? 1 : 0;
+    return mismaB - mismaA;
+  })
+  .slice(0, 3);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: nota.data.title,
+    description: nota.data.description,
+    image: nota.data.heroImage ? [nota.data.heroImage] : undefined,
+    datePublished: nota.data.pubDate.toISOString(),
+    dateModified: (nota.data.updatedDate ?? nota.data.pubDate).toISOString(),
+    author: { '@type': 'Organization', name: nota.data.autor },
+    publisher: {
+      '@type': 'NewsMediaOrganization',
+      name: 'Voces Campesinas',
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/logos/Logo Voces Campesinas Final.png` },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(url, SITE_URL).href },
+    articleSection: nota.data.categoriaLabel,
+    keywords: nota.data.tags.map((t) => t.name).join(', '),
+    inLanguage: 'es-CO',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: nota.data.categoriaLabel, item: `${SITE_URL}/category/${nota.data.categoria}/` },
+      { '@type': 'ListItem', position: 3, name: nota.data.title },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={nota.data.title}
+  description={nota.data.description}
+  image={nota.data.heroImage}
+  type="article"
+  currentPath={url}
+  jsonLd={jsonLd}
+>
+  <article class="articulo-wrap">
+    <div class="container">
+      <nav class="migas" aria-label="Ruta">
+        <a href="/">Inicio</a>
+        <span>/</span>
+        <a href={`/category/${nota.data.categoria}/`}>{nota.data.categoriaLabel}</a>
+      </nav>
+
+      <header class="encabezado">
+        <a class="cat" href={`/category/${nota.data.categoria}/`} style={`--accent:${accent}`}>
+          {nota.data.categoriaLabel}
+        </a>
+        <h1>{nota.data.title}</h1>
+        <p class="bajada">{nota.data.description}</p>
+        <div class="datos">
+          <span>{nota.data.autor}</span>
+          <time datetime={nota.data.pubDate.toISOString()}>{fechaLarga(nota.data.pubDate)}</time>
+          {nota.data.updatedDate && (
+            <span class="act">Actualizado: {fechaLarga(nota.data.updatedDate)}</span>
+          )}
+        </div>
+      </header>
+
+      {nota.data.heroImage && (
+        <figure class="portada">
+          <img src={nota.data.heroImage} alt={nota.data.heroAlt ?? nota.data.title} />
+          {nota.data.heroAlt && <figcaption>{nota.data.heroAlt}</figcaption>}
+        </figure>
+      )}
+
+      <div class="cuerpo">
+        <ListenBar />
+        <div class="texto"><Content /></div>
+
+        {nota.data.tags.length > 0 && (
+          <div class="tags">
+            <span class="tags-label">Etiquetas</span>
+            {nota.data.tags.map((t) => (
+              <a class="tag" href={`/tag/${t.slug}/`}>#{t.name}</a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {relacionadas.length > 0 && (
+        <section class="relacionadas">
+          <h2>Sigue leyendo</h2>
+          <div class="grid-3">
+            {relacionadas.map((n) => <NewsCard {...aTarjeta(n)} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .articulo-wrap {
+    padding-bottom: 3rem;
+  }
+  .container {
+    max-width: 860px;
+  }
+  .migas {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    padding: 1rem 0 0.75rem;
+  }
+  .migas a {
+    color: var(--green-700);
+    text-decoration: none;
+  }
+  .encabezado {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .cat {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    text-decoration: none;
+    margin-bottom: 0.75rem;
+  }
+  .encabezado h1 {
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+    line-height: 1.18;
+    color: var(--green-900);
+  }
+  .bajada {
+    margin-top: 0.7rem;
+    font-size: 1.02rem;
+    color: var(--gray-600);
+    line-height: 1.55;
+  }
+  .datos {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+  }
+  .datos .act {
+    color: var(--earth-600);
+  }
+  .portada {
+    margin: 1.25rem 0 1.5rem;
+  }
+  .portada img {
+    width: 100%;
+    border-radius: 8px;
+    max-height: 480px;
+    object-fit: cover;
+  }
+  .portada figcaption {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+    padding-top: 0.4rem;
+    font-style: italic;
+  }
+  .cuerpo {
+    max-width: 100%;
+  }
+  .texto {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--gray-800);
+  }
+  .texto :global(p) {
+    margin-bottom: 1.1rem;
+  }
+  .texto :global(h2) {
+    font-size: 1.3rem;
+    margin: 1.8rem 0 0.7rem;
+    color: var(--green-900);
+  }
+  .texto :global(h3) {
+    font-size: 1.1rem;
+    margin: 1.4rem 0 0.6rem;
+  }
+  .texto :global(ul),
+  .texto :global(ol) {
+    margin: 0 0 1.1rem 1.3rem;
+  }
+  .texto :global(li) {
+    margin-bottom: 0.35rem;
+  }
+  .texto :global(blockquote) {
+    border-left: 4px solid var(--gold-500);
+    padding: 0.4rem 0 0.4rem 1rem;
+    margin: 1.2rem 0;
+    color: var(--gray-600);
+    font-style: italic;
+  }
+  .texto :global(a) {
+    color: var(--green-700);
+    text-decoration: underline;
+  }
+  .texto :global(figure) {
+    margin: 1.4rem 0;
+  }
+  .texto :global(figcaption) {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: var(--gray-500);
+    padding-top: 0.35rem;
+  }
+  .texto :global(img) {
+    border-radius: 6px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-200);
+  }
+  .tags-label {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-500);
+    margin-right: 0.25rem;
+  }
+  .tag {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    text-decoration: none;
+  }
+  .tag:hover {
+    background: var(--green-100);
+    color: var(--green-800);
+  }
+
+  .relacionadas {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--green-700);
+  }
+  .relacionadas h2 {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--green-800);
+    margin-bottom: 1rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+</style>

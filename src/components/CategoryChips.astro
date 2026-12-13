@@ -1,0 +1,59 @@
+---
+/** Chips de categorías, con la activa resaltada. */
+import { CATEGORIES } from '../consts';
+
+const { activa = null, todasHref = '/noticias' } = Astro.props as {
+  activa?: string | null;
+  todasHref?: string;
+};
+---
+
+<nav class="chips" aria-label="Categorías">
+  <a class:list={['chip', { on: activa === null }]} href={todasHref}>Todas</a>
+  {CATEGORIES.map((cat) => (
+    <a
+      class:list={['chip', { on: activa === cat.slug }]}
+      href={`/category/${cat.slug}/`}
+      style={activa === cat.slug ? `--c:${cat.color}` : `--c:${cat.color}`}
+    >
+      {cat.label}
+      <span class="n">{cat.count}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.15rem 0;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: 20px;
+    border: 1px solid var(--c, var(--green-700));
+    color: var(--c, var(--green-700));
+    background: color-mix(in srgb, var(--c, #1a6b3c) 10%, #fff);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .chip:hover {
+    background: var(--c, var(--green-700));
+    color: #fff;
+  }
+  .chip.on {
+    background: var(--c, var(--green-700));
+    color: #fff;
+  }
+  .chip .n {
+    font-size: 0.68rem;
+    opacity: 0.75;
+    font-weight: 700;
+  }
+</style>

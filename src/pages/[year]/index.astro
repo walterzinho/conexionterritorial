@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNotas, agruparPorAnioMes, aTarjeta } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const notas = await getNotas();
+  const anios = [...new Set(notas.map((n) => n.data.pubDate.getFullYear()))];
+  return anios.map((anio) => ({
+    params: { year: String(anio) },
+    props: { anio, notas },
+  }));
+}
+
+const { anio, notas } = Astro.props;
+const delAnio = notas.filter((n) => n.data.pubDate.getFullYear() === anio);
+const bloques = agruparPorAnioMes(delAnio).filter((b) => b.anio === anio);
+---
+
+<BaseLayout
+  title={`Noticias de ${anio}`}
+  description={`Todas las notas publicadas por Voces Campesinas durante ${anio}.`}
+  currentPath={`/${anio}/`}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Archivo</p>
+      <h1>Notas de {anio}</h1>
+      <p class="sub">{delAnio.length} notas publicadas este año</p>
+    </div>
+  </div>
+
+  <div class="container">
+    {bloques.map((b) =>
+      b.meses.map((mes) => (
+        <section class="mes">
+          <h2 class="mes-titulo">
+            <a href={`/${anio}/${String(mes.mes + 1).padStart(2, '0')}/`}>
+              {mes.nombre} {anio}
+            </a>
+            <span>{mes.total}</span>
+          </h2>
+          <div class="grid">
+            {mes.notas.map((n) => <NewsCard {...aTarjeta(n)} />)}
+          </div>
+        </section>
+      ))
+    )}
+    <div class="volver"><a href="/archivo">← Archivo completo</a></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-800));
+    color: #fff;
+    padding: 2.1rem 0 1.6rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin-top: 0.2rem;
+  }
+  .sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .mes {
+    padding: 1.5rem 0 0.5rem;
+  }
+  .mes-titulo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-transform: capitalize;
+    color: var(--green-800);
+    border-bottom: 2px solid var(--green-700);
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.9rem;
+  }
+  .mes-titulo a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mes-titulo span {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .volver {
+    padding: 2rem 0 3rem;
+  }
+  .volver a {
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

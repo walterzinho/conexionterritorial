@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import CategoryChips from '../../components/CategoryChips.astro';
+import { CATEGORIES, colorDeCategoria, SITE_URL } from '../../consts';
+import { getNotas, aTarjeta } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((cat) => ({ params: { slug: cat.slug }, props: { cat } }));
+}
+
+const { cat } = Astro.props;
+const notas = await getNotas();
+const lista = notas.filter((n) => n.data.categoria === cat.slug).map(aTarjeta);
+const accent = colorDeCategoria(cat.slug);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${cat.label} — Voces Campesinas`,
+  url: `${SITE_URL}/category/${cat.slug}/`,
+  numberOfItems: lista.length,
+};
+---
+
+<BaseLayout
+  title={`${cat.label}`}
+  description={`Notas de ${cat.label} publicadas por Voces Campesinas, la emisora digital del campo colombiano.`}
+  currentPath={`/category/${cat.slug}/`}
+  jsonLd={jsonLd}
+>
+  <div class="hero" style={`--accent:${accent}`}>
+    <div class="container">
+      <p class="kicker">Categoría</p>
+      <h1>{cat.label}</h1>
+      <p class="sub">{lista.length} {lista.length === 1 ? 'nota publicada' : 'notas publicadas'}</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <CategoryChips activa={cat.slug} />
+
+    {lista.length > 0 ? (
+      <div class="grid">
+        {lista.map((t) => <NewsCard {...t} />)}
+      </div>
+    ) : (
+      <div class="vacio">
+        <h2>Todavía no hay notas en {cat.label}</h2>
+        <p>Estamos preparando contenido para esta sección.</p>
+        <a href="/noticias">Ver todas las noticias →</a>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--green-900), color-mix(in srgb, var(--accent) 55%, var(--green-900)));
+    color: var(--white);
+    padding: 2.25rem 0 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: #fff;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+    padding: 1.5rem 0 3rem;
+  }
+  .vacio {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--gray-500);
+  }
+  .vacio h2 {
+    font-size: 1.15rem;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+  }
+  .vacio a {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

@@ -1,5 +1,27 @@
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
+/** Notas importadas desde WordPress (ver scripts/import-wp.mjs). */
+const noticias = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/noticias' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    heroImage: z.string().url().optional(),
+    heroAlt: z.string().optional(),
+    categoria: z.string(),
+    categoriaLabel: z.string(),
+    tags: z.array(z.object({ slug: z.string(), name: z.string() })).default([]),
+    destacado: z.boolean().default(false),
+    autor: z.string().default('Conexión Territorial'),
+    wpId: z.number().optional(),
+    wpUrl: z.string().optional(),
+  }),
+});
+
+/** Colección heredada del starter (posts de ejemplo). */
 const blog = defineCollection({
   type: 'content',
   schema: z.object({
@@ -8,7 +30,9 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
-    categoria: z.enum(['agricultura', 'ganaderia', 'deportes', 'medio-ambiente', 'rit', 'cultura', 'comunidad']).default('comunidad'),
+    categoria: z
+      .enum(['agricultura', 'ganaderia', 'deportes', 'medio-ambiente', 'rit', 'cultura', 'comunidad'])
+      .default('comunidad'),
     destacado: z.boolean().default(false),
     autor: z.string().default('Redacción Voces Campesinas'),
     tags: z.array(z.string()).default([]),
@@ -39,4 +63,4 @@ const paginas = defineCollection({
   }),
 });
 
-export const collections = { blog, programas, paginas };
+export const collections = { noticias, blog, programas, paginas };

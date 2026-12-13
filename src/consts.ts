@@ -1,8 +1,12 @@
 // ConexiónTerritorial - Voces Campesinas
+import taxo from './data/taxonomias.json';
+
 export const SITE_TITLE = 'ConexiónTerritorial';
-export const SITE_DESCRIPTION = 'Portal de noticias y programación de Voces Campesinas — La Emisora Digital del Campo Colombiano';
-export const SITE_URL = 'https://www.vocescampesinas.co';
+export const SITE_DESCRIPTION =
+  'Portal de noticias y programación de Voces Campesinas — La Emisora Digital del Campo Colombiano';
+export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
+export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';
 export const SLOGAN_SECONDARY = 'La Emisora Digital del Campo Colombiano';
 
@@ -14,9 +18,6 @@ export interface ProgramacionActual {
 }
 
 // TODO: contrato Backend — GET programacion/actual { name, starts_at, ends_at }
-// Mock tipado: no hay llamada de red ni endpoint inventado. starts_at/ends_at llegan
-// null hasta que Diego publique el contrato; `name` es provisional (la línea que hoy
-// muestra StreamPlayer), no un dato real de emisión.
 export const PROGRAMACION_ACTUAL: ProgramacionActual = {
   name: 'Voces Campesinas — El Campo Nos Une',
   starts_at: null,
@@ -30,21 +31,43 @@ export const SOCIAL = {
   tiktok: 'https://tiktok.com/@vocescampesinas',
 };
 
-export const CATEGORIES = [
-  { slug: 'agricultura', label: 'Agricultura', color: '#1a6b3c' },
-  { slug: 'ganaderia', label: 'Ganadería', color: '#8B5E3C' },
-  { slug: 'deportes', label: 'Deportes', color: '#2563eb' },
-  { slug: 'medio-ambiente', label: 'Medio Ambiente', color: '#059669' },
-  { slug: 'rit', label: 'RIT', color: '#7c3aed' },
-  { slug: 'cultura', label: 'Cultura', color: '#d97706' },
-  { slug: 'comunidad', label: 'Comunidad', color: '#dc2626' },
-] as const;
+/** Paleta de acentos; se rota por categoría para que cada una tenga color propio. */
+const PALETA = [
+  '#1a6b3c', // verde
+  '#8B5E3C', // tierra
+  '#2563eb', // azul
+  '#059669', // esmeralda
+  '#7c3aed', // morado
+  '#d97706', // ámbar
+  '#dc2626', // rojo
+  '#0e7490', // petróleo
+  '#166534', // bosque
+  '#9a3412', // terracota
+];
+
+export interface Categoria {
+  slug: string;
+  label: string;
+  count: number;
+  color: string;
+}
+
+/** Categorías reales del portal (generadas desde WordPress por scripts/import-wp.mjs). */
+export const CATEGORIES: Categoria[] = taxo.categorias.map((c, i) => ({
+  ...c,
+  color: PALETA[i % PALETA.length],
+}));
+
+export const ETIQUETAS: { slug: string; label: string; count: number }[] = taxo.etiquetas;
+
+export const TAXONOMIA_GENERADA = taxo.generado;
 
 export const NAV_ITEMS = [
   { href: '/', label: 'Inicio' },
   { href: '/noticias', label: 'Noticias' },
+  { href: '/category/deporte/', label: 'Deporte' },
   { href: '/programacion', label: 'Programación' },
-  { href: '/secciones/rit', label: 'RIT' },
+  { href: '/archivo', label: 'Archivo' },
   { href: '/about', label: 'Quiénes Somos' },
   { href: '/contacto', label: 'Contacto' },
 ] as const;
@@ -53,3 +76,8 @@ export const FRANJAS_MUSICALES = [
   { nombre: 'Alborada Campesina', hora: '05:00 - 06:00', desc: 'Música campesina para empezar el día' },
   { nombre: 'Tardes Campesinas', hora: '17:00 - 18:00', desc: 'Tarde musical en el campo colombiano' },
 ];
+
+/** Slug de categoría → color, para badges. */
+export function colorDeCategoria(slug: string): string {
+  return CATEGORIES.find((c) => c.slug === slug)?.color ?? '#1a6b3c';
+}

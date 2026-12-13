@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { SITE_URL } from '../../consts';
+import { getNotas, aTarjeta } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const notas = await getNotas();
+  const mapa = new Map<string, { slug: string; name: string; total: number }>();
+  for (const n of notas) {
+    for (const t of n.data.tags) {
+      const prev = mapa.get(t.slug);
+      mapa.set(t.slug, { slug: t.slug, name: t.name, total: (prev?.total ?? 0) + 1 });
+    }
+  }
+  return [...mapa.values()].map((tag) => ({ params: { slug: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const notas = await getNotas();
+const lista = notas
+  .filter((n) => n.data.tags.some((t) => t.slug === tag.slug))
+  .map(aTarjeta);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `#${tag.name} — Voces Campesinas`,
+  url: `${SITE_URL}/tag/${tag.slug}/`,
+  numberOfItems: lista.length,
+};
+---
+
+<BaseLayout
+  title={`#${tag.name}`}
+  description={`Notas etiquetadas con #${tag.name} en Voces Campesinas.`}
+  currentPath={`/tag/${tag.slug}/`}
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Etiqueta</p>
+      <h1>#{tag.name}</h1>
+      <p class="sub">{lista.length} {lista.length === 1 ? 'nota' : 'notas'}</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      {lista.map((t) => <NewsCard {...t} />)}
+    </div>
+    <div class="volver">
+      <a href="/noticias">← Todas las noticias</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-800));
+    color: var(--white);
+    padding: 2.1rem 0 1.6rem;
+    margin-bottom: 1rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    color: #fff;
+    margin-top: 0.2rem;
+  }
+  .sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+    padding: 1.5rem 0 2rem;
+  }
+  .volver {
+    padding-bottom: 3rem;
+  }
+  .volver a {
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

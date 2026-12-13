@@ -6,14 +6,13 @@ import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
-import { PROGRAMACION, getDiaActual, getProgramaActual } from '../data/schedule';
+import { PROGRAMACION, getDiaActual } from '../data/schedule';
 
 const notas = await getNotas();
 const panel = await getDestacadas(5);
 const recientes = notas.slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
 const etiquetasTop = ETIQUETAS.filter((e) => e.count > 1).slice(0, 14);
-const programaActual = getProgramaActual();
 const diaHoy = getDiaActual();
 const hoyProg = PROGRAMACION.find((d) => d.dia === diaHoy);
 
@@ -37,20 +36,6 @@ const jsonLd = {
 
 <BaseLayout title={`${SITE_TITLE} — Noticias del campo colombiano`} description={SITE_DESCRIPTION} currentPath="/" jsonLd={jsonLd}>
   <Ticker items={tickerItems} />
-
-  <section class="franja-aire">
-    <div class="container franja-aire-in">
-      <div class="aire-izq">
-        <span class="pulse"></span>
-        <div>
-          <strong>Al aire ahora</strong>
-          <span>{programaActual ? programaActual.nombre : 'Programación musical'}</span>
-        </div>
-        <span class="aire-hora">{diaHoy}{programaActual ? ` · ${programaActual.horaInicio} – ${programaActual.horaFin}` : ''}</span>
-      </div>
-      <a href="/programacion" class="aire-link">Ver parrilla semanal →</a>
-    </div>
-  </section>
 
   <main class="container bloque">
     <div class="bloque-cab">

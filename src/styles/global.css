@@ -1,34 +1,46 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap');
 
 :root {
-  --green-900: #0a1f14;
-  --green-800: #0f2e1d;
-  --green-700: #1a6b3c;
-  --green-600: #228b4a;
-  --green-500: #2ecc71;
-  --green-400: #5de08d;
-  --green-100: #e8f5ee;
+  /* --- Paleta "tierra" (periódico rural) --- */
+  --paper: #f7f3ec;
+  --ink: #1c1917;
+  --ink-2: #2b2521;
+  --terracota: #a63d1f;
+  --terracota-osc: #7f2d16;
+  --ocre: #c08a2e;
+  --ocre-claro: #d9a94e;
+  --oliva: #4a5d3a;
+  --linea: #e3dbcc;
 
-  --gold-600: #c8a43e;
-  --gold-500: #d4b34a;
-  --gold-400: #e2c66a;
+  /* Alias heredados: el CSS viejo sigue funcionando, ahora con tonos tierra. */
+  --green-900: var(--ink);
+  --green-800: var(--ink-2);
+  --green-700: var(--terracota);
+  --green-600: #b8502c;
+  --green-500: #c9663f;
+  --green-400: #d98b63;
+  --green-100: #f3e6dc;
 
-  --earth-600: #8B5E3C;
-  --earth-500: #b8845a;
-  --earth-400: #d4742e;
+  --gold-600: #a8752a;
+  --gold-500: var(--ocre);
+  --gold-400: var(--ocre-claro);
 
-  --dark: #0f1a14;
-  --dark-2: #1a2a22;
-  --gray-900: #111827;
-  --gray-800: #1f2937;
-  --gray-700: #374151;
-  --gray-600: #4b5563;
-  --gray-500: #6b7280;
-  --gray-400: #9ca3af;
-  --gray-300: #d1d5db;
-  --gray-200: #e5e7eb;
-  --gray-100: #f3f4f6;
-  --cream: #f5f0e8;
+  --earth-600: #7a5230;
+  --earth-500: #9c6b3f;
+  --earth-400: #b9834d;
+
+  --dark: var(--ink);
+  --dark-2: var(--ink-2);
+  --gray-900: #1c1917;
+  --gray-800: #2f2926;
+  --gray-700: #4a423d;
+  --gray-600: #6b615a;
+  --gray-500: #8a7f76;
+  --gray-400: #a89d93;
+  --gray-300: #cfc5b8;
+  --gray-200: var(--linea);
+  --gray-100: #f0eade;
+  --cream: var(--paper);
   --white: #ffffff;
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -36,7 +48,7 @@
 
   --max-width: 1200px;
   --header-height: 72px;
-  --player-height: 72px;
+  --player-height: 60px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

@@ -33,16 +33,16 @@ export const SOCIAL = {
 
 /** Paleta de acentos; se rota por categoría para que cada una tenga color propio. */
 const PALETA = [
-  '#1a6b3c', // verde
-  '#8B5E3C', // tierra
-  '#2563eb', // azul
-  '#059669', // esmeralda
-  '#7c3aed', // morado
-  '#d97706', // ámbar
-  '#dc2626', // rojo
-  '#0e7490', // petróleo
-  '#166534', // bosque
-  '#9a3412', // terracota
+  '#a63d1f', // terracota
+  '#7a5230', // café
+  '#4a5d3a', // oliva
+  '#c08a2e', // ocre
+  '#7f2d16', // vino
+  '#6b7f4a', // verde seco
+  '#46586b', // pizarra
+  '#b9834d', // arcilla
+  '#a8752a', // mostaza
+  '#6b615a', // gris cálido
 ];
 
 export interface Categoria {

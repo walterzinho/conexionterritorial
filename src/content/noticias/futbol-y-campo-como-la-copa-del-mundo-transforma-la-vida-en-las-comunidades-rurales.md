@@ -5,6 +5,8 @@ pubDate: "2026-07-22T15:22:26"
 updatedDate: "2026-11-07T20:52:24"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Campesinos_playing_soccer_in_mou…_03185ad2_2K-1024x765.jpg"
 heroAlt: "Fútbol y Campo: Copa del Mundo Transformó la Vida en la Ruralidad"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Campesinos_playing_soccer_in_mou…_03185ad2_2K-1024x765.jpg"
 categoria: "deporte"
 categoriaLabel: "Deporte"
 tags: []

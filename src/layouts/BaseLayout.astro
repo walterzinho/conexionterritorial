@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StreamPlayer from '../components/BarraEmisora.astro';
+import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from '../consts';
 
 interface Props {
@@ -32,6 +33,7 @@ const fullTitle = title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITL
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter />
     <link rel="icon" type="image/png" href="/logos/Logo Voces 4 mini.png" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

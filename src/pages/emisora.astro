@@ -1,0 +1,283 @@
+---
+/**
+ * Página de la emisora: la marca madre. El portal de noticias es la portada,
+ * pero la radio conserva su casa propia aquí.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MEDIO, SLOGAN_PORTAL, SLOGAN_SECONDARY, SITE_URL, SITE_DESCRIPTION } from '../consts';
+import prog from '../data/programacion.json';
+
+const emisora = prog.emisora;
+const programas = prog.programas;
+const totalProgramas = programas.length;
+const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+const porDia = dias.map((nombre, i) => ({
+  nombre,
+  lista: programas
+    .filter((p) => p.dias.includes(i))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio)),
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RadioStation',
+  name: MEDIO,
+  slogan: SLOGAN_SECONDARY,
+  url: `${SITE_URL}/emisora/`,
+  broadcastAffiliateOf: { '@type': 'Organization', name: 'Voces Campesinas' },
+};
+---
+
+<BaseLayout
+  title={`${MEDIO} — ${SLOGAN_SECONDARY}`}
+  description={`${MEDIO}: ${SLOGAN_SECONDARY}. ${SLOGAN_PORTAL}.`}
+  currentPath="/emisora"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container hero-in">
+      <img src="/logos/Logo Voces Campesinas Final.png" alt={MEDIO} width="96" height="96" />
+      <div>
+        <p class="kicker">La emisora</p>
+        <h1>{MEDIO}</h1>
+        <p class="slogan">{SLOGAN_SECONDARY}</p>
+        <p class="desc">
+          Somos la emisora digital del campo colombiano. La programación, las noticias y la voz de
+          las comunidades rurales se encuentran aquí: escúchanos desde la barra inferior, en
+          cualquier página del portal.
+        </p>
+        <div class="acciones">
+          <a class="btn btn--primary" href="/programacion">Ver programación</a>
+          <a class="btn" href="/noticias">Ir al portal de noticias</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container bloques">
+    <section class="bloque">
+      <h2>Cómo escucharnos</h2>
+      <p>
+        El botón de reproducción vive en la barra de abajo y no se detiene cuando cambias de página:
+        puedes leer una nota, revisar la parrilla o mirar el archivo sin cortar el audio.
+      </p>
+      <ul class="datos">
+        <li><strong>Stream directo</strong> <code>{emisora.streamUrl}</code></li>
+        <li><strong>Programas en parrilla</strong> {totalProgramas}</li>
+        <li><strong>Sin programa al aire</strong> {emisora.sinPrograma.titulo}</li>
+      </ul>
+    </section>
+
+    <section class="bloque">
+      <h2>Parrilla de la semana</h2>
+      <div class="dias">
+        {porDia.map((d) => (
+          <div class="dia">
+            <h3>{d.nombre}</h3>
+            {d.lista.length === 0 ? (
+              <p class="vacio">Música continua</p>
+            ) : (
+              <ul>
+                {d.lista.map((p) => (
+                  <li>
+                    <span class="h">{p.inicio}</span>
+                    <span class="t">{p.titulo}</span>
+                    {p.esReemision && <span class="re">reemisión</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <a class="mas" href="/programacion">Parrilla completa con conductores →</a>
+    </section>
+
+    <section class="bloque">
+      <h2>La emisora y el portal</h2>
+      <p>
+        {MEDIO} es el medio; <strong>Conexión Territorial</strong> es su portal de noticias:
+        «{SLOGAN_PORTAL}». Las notas se publican primero en el portal para que el contenido circule
+        y la emisora llegue a más oyentes.
+      </p>
+      <div class="acciones">
+        <a class="btn" href="/noticias">Leer las noticias</a>
+        <a class="btn" href="/contacto">Escribir a la emisora</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.5rem 0 2.25rem;
+  }
+  .hero-in {
+    display: flex;
+    gap: 1.75rem;
+    align-items: flex-start;
+  }
+  .hero-in img {
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    margin: 0.1rem 0 0.2rem;
+  }
+  .slogan {
+    color: var(--ocre-claro);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .desc {
+    margin-top: 0.7rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 62ch;
+  }
+  .acciones {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 1.1rem;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .btn--primary {
+    background: var(--terracota);
+    border-color: var(--terracota);
+  }
+  .btn:hover {
+    opacity: 0.88;
+  }
+
+  .bloques {
+    padding: 2rem 0 3rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .bloque {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.25rem 1.35rem 1.4rem;
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+  .bloque p {
+    font-size: 0.9rem;
+    color: var(--gray-700);
+    max-width: 78ch;
+  }
+  .datos {
+    list-style: none;
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--gray-700);
+  }
+  .datos code {
+    font-size: 0.75rem;
+    background: var(--gray-100);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  .dias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 1rem;
+  }
+  .dia h3 {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--oliva);
+    margin-bottom: 0.3rem;
+  }
+  .dia ul {
+    list-style: none;
+    display: grid;
+    gap: 0.18rem;
+  }
+  .dia li {
+    display: flex;
+    gap: 0.4rem;
+    align-items: baseline;
+    font-size: 0.78rem;
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.15rem;
+  }
+  .dia .h {
+    color: var(--earth-600);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .dia .t {
+    color: var(--gray-700);
+  }
+  .dia .re {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    letter-spacing: 0.04em;
+    margin-left: auto;
+  }
+  .vacio {
+    font-size: 0.78rem;
+    color: var(--gray-500);
+  }
+  .mas {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--terracota);
+  }
+  .bloque .acciones .btn {
+    border-color: var(--linea);
+    color: var(--terracota-osc);
+  }
+  @media (max-width: 640px) {
+    .hero-in {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .hero-in img {
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>

@@ -1,9 +1,16 @@
 // ConexiónTerritorial - Voces Campesinas
 import taxo from './data/taxonomias.json';
 
-export const SITE_TITLE = 'ConexiónTerritorial';
-export const SITE_DESCRIPTION =
-  'Portal de noticias y programación de Voces Campesinas — La Emisora Digital del Campo Colombiano';
+export const SITE_TITLE = 'Conexión Territorial';
+export const SITE_NOMBRE_COMPLETO = 'Portal de Noticias Conexión Territorial';
+export const SLOGAN_PORTAL = 'Noticias e Información del Campo, Para el Campo';
+export const MEDIO = 'Voces Campesinas';
+export const SITE_DESCRIPTION = `${SLOGAN_PORTAL}. Portal de noticias de Voces Campesinas, la emisora digital del campo colombiano.`;
+export const CREDITOS = {
+  desarrollo: 'Poporo Design',
+  copyright: (anio: number) =>
+    `© ${anio} Voces Campesinas · Conexión Territorial. Todos los derechos reservados.`,
+};
 export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
 export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
@@ -67,8 +74,8 @@ export const NAV_ITEMS = [
   { href: '/noticias', label: 'Noticias' },
   { href: '/category/deporte/', label: 'Deporte' },
   { href: '/programacion', label: 'Programación' },
+  { href: '/emisora', label: 'La Emisora' },
   { href: '/archivo', label: 'Archivo' },
-  { href: '/about', label: 'Quiénes Somos' },
   { href: '/contacto', label: 'Contacto' },
 ] as const;
 

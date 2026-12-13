@@ -5,6 +5,8 @@ pubDate: "2026-01-09T06:37:00"
 updatedDate: "2026-11-04T08:29:14"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/01/Mercado-Internacional-1024x576.jpg"
 heroAlt: "En 3 Años, Colombia Conquista 48 Mercados Internacionales"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/01/Mercado-Internacional-1024x576.jpg"
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags:

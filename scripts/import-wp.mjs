@@ -121,6 +121,8 @@ async function main() {
       updatedDate: post.modified !== post.date ? post.modified : undefined,
       heroImage: hero ?? undefined,
       heroAlt,
+      referencia: true,
+      descargaImage: hero ?? undefined,
       categoria: catSlug,
       categoriaLabel: catLabel,
       tags: tagList,

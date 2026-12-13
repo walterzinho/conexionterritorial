@@ -4,6 +4,8 @@ description: "Reportes de Analac y Bancolombia advierten que El Niño podría re
 pubDate: "2026-11-28T13:05:22"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Farmer_pouring_milk_into_churn_9a41ca54-1024x576.jpg"
 heroAlt: "Vacas lecheras pastando en un potrero colombiano durante temporada seca con baja disponibilidad de forraje."
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Farmer_pouring_milk_into_churn_9a41ca54-1024x576.jpg"
 categoria: "ganaderia"
 categoriaLabel: "Ganadería"
 tags:

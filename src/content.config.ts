@@ -11,6 +11,10 @@ const noticias = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().url().optional(),
     heroAlt: z.string().optional(),
+    /** true si la imagen es ilustrativa/generada: se avisa en el pie de foto. */
+    referencia: z.boolean().default(false),
+    /** Versión con sello para descarga; si falta, se usa heroImage. */
+    descargaImage: z.string().url().optional(),
     categoria: z.string(),
     categoriaLabel: z.string(),
     tags: z.array(z.object({ slug: z.string(), name: z.string() })).default([]),

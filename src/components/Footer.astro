@@ -1,12 +1,13 @@
 ---
-import { SITE_TITLE, SLOGAN_PRIMARY, SOCIAL, NAV_ITEMS } from '../consts';
+import { SITE_TITLE, SLOGAN_PORTAL, SLOGAN_PRIMARY, MEDIO, SOCIAL, NAV_ITEMS, CATEGORIES, CREDITOS } from '../consts';
+const anio = new Date().getFullYear();
 ---
 
 <footer class="footer">
   <div class="footer-grid">
     <div class="footer-brand">
       <h3>{SITE_TITLE}</h3>
-      <p>{SLOGAN_PRIMARY} — {SITE_TITLE} es el portal de noticias y programación de Voces Campesinas, la emisora digital del campo colombiano.</p>
+      <p>{SLOGAN_PORTAL}. Portal de noticias de {MEDIO} — {SLOGAN_PRIMARY}.</p>
       <div class="footer-social">
         <a href={SOCIAL.facebook} target="_blank" rel="noopener" aria-label="Facebook">f</a>
         <a href={SOCIAL.instagram} target="_blank" rel="noopener" aria-label="Instagram">ig</a>
@@ -25,23 +26,23 @@ import { SITE_TITLE, SLOGAN_PRIMARY, SOCIAL, NAV_ITEMS } from '../consts';
     <div>
       <h4>Categorías</h4>
       <ul class="footer-links">
-        <li><a href="/secciones/agricultura">Agricultura</a></li>
-        <li><a href="/secciones/ganaderia">Ganadería</a></li>
-        <li><a href="/secciones/deportes">Deportes</a></li>
-        <li><a href="/secciones/medio-ambiente">Medio Ambiente</a></li>
-        <li><a href="/secciones/rit">RIT</a></li>
+        {CATEGORIES.slice(0, 6).map(cat => (
+          <li><a href={`/category/${cat.slug}/`}>{cat.label}</a></li>
+        ))}
       </ul>
     </div>
     <div>
       <h4>Contacto</h4>
       <ul class="footer-links">
         <li><a href="/contacto">Escríbenos</a></li>
-        <li><a href="/about">Quiénes Somos</a></li>
+        <li><a href="/emisora">La Emisora</a></li>
+        <li><a href="/programacion">Programación</a></li>
       </ul>
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© {new Date().getFullYear()} {SITE_TITLE} — Voces Campesinas. Todos los derechos reservados.</p>
+    <p>{CREDITOS.copyright(anio)}</p>
+    <p class="credito">Desarrollo y diseño: <strong>{CREDITOS.desarrollo}</strong></p>
   </div>
 </footer>
 
@@ -55,5 +56,14 @@ import { SITE_TITLE, SLOGAN_PRIMARY, SOCIAL, NAV_ITEMS } from '../consts';
   }
   .footer-links a {
     text-decoration: none;
+  }
+  .credito {
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+  .credito strong {
+    color: var(--gold-400);
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 </style>

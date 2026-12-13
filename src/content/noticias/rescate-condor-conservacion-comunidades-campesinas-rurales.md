@@ -5,6 +5,8 @@ pubDate: "2026-11-14T10:19:44"
 updatedDate: "2026-11-14T10:22:47"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/condor-1-1024x572.jpg"
 heroAlt: "Paisaje rural montañoso donde conviven parcelas campesinas y fauna silvestre protegida."
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/condor-1-1024x572.jpg"
 categoria: "medio-ambiente"
 categoriaLabel: "Medio Ambiente"
 tags:

@@ -5,6 +5,8 @@ pubDate: "2026-06-08T16:22:36"
 updatedDate: "2026-11-08T11:42:26"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Diomedez-Cantando-1024x576.jpg"
 heroAlt: "El Cacique de la Junta: se Escucha en Voces Campesinas"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Diomedez-Cantando-1024x576.jpg"
 categoria: "musica"
 categoriaLabel: "Música"
 tags:

@@ -5,6 +5,8 @@ pubDate: "2026-06-11T15:35:29"
 updatedDate: "2026-11-08T10:19:20"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Jorge-Velosa-Gemini-2-1024x576.jpg"
 heroAlt: "Jorge Velosa, &#8220;El Carranguero Mayor&#8221;, Esencial en Voces Campesinas"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Jorge-Velosa-Gemini-2-1024x576.jpg"
 categoria: "musica"
 categoriaLabel: "Música"
 tags:

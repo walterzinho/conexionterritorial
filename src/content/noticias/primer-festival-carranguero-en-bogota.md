@@ -5,6 +5,8 @@ pubDate: "2026-11-03T20:51:51"
 updatedDate: "2026-11-03T21:07:20"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/images-1.jpg"
 heroAlt: "Primer Festival Carranguero en Bogotá"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/images-1.jpg"
 categoria: "eventos"
 categoriaLabel: "Eventos"
 tags:

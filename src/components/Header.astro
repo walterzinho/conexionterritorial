@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, SLOGAN_SECONDARY, NAV_ITEMS } from '../consts';
+import { SITE_TITLE, SLOGAN_PORTAL, SLOGAN_PRIMARY, MEDIO, NAV_ITEMS } from '../consts';
 const { currentPath } = Astro.props as { currentPath?: string };
 ---
 
@@ -9,7 +9,8 @@ const { currentPath } = Astro.props as { currentPath?: string };
       <img src="/logos/Logo Voces Campesinas Final.png" alt="Voces Campesinas" width="44" height="44" />
       <div class="header-logo-text">
         <span class="header-logo-title">{SITE_TITLE}</span>
-        <span class="header-logo-sub">{SLOGAN_SECONDARY}</span>
+        <span class="header-logo-sub">{SLOGAN_PORTAL}</span>
+        <span class="header-logo-medio">por {MEDIO} · {SLOGAN_PRIMARY}</span>
       </div>
     </a>
     <nav class="header-nav">
@@ -68,6 +69,12 @@ const { currentPath } = Astro.props as { currentPath?: string };
     font-size: 0.65rem;
     color: var(--gold-400);
     letter-spacing: 0.5px;
+  }
+  .header-logo-medio {
+    font-size: 0.58rem;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .header-nav {
     display: flex;

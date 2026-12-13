@@ -5,6 +5,8 @@ pubDate: "2026-11-03T20:41:01"
 updatedDate: "2026-11-08T11:53:36"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Campesino-1024x576.jpg"
 heroAlt: "#Campesino Sujeto de Derechos, Dignidad y Soberanía"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Campesino-1024x576.jpg"
 categoria: "soycampesino"
 categoriaLabel: "#SoyCampesino"
 tags:

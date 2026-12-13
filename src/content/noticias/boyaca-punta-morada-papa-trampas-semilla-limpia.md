@@ -5,6 +5,8 @@ pubDate: "2026-11-03T23:32:23"
 updatedDate: "2026-11-07T20:50:55"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Papa-enfermedad-1024x576.jpg"
 heroAlt: "Presencia de Punta Morada Genera Alerta en Boyacá"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Papa-enfermedad-1024x576.jpg"
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags: []

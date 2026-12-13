@@ -2,7 +2,6 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import NewsCard from '../../../../components/NewsCard.astro';
-import ListenBar from '../../../../components/ListenBar.astro';
 import { colorDeCategoria, SITE_URL, SITE_TITLE } from '../../../../consts';
 import { getNotas, urlNota, fechaLarga, aTarjeta, type Nota } from '../../../../lib/posts';
 
@@ -102,12 +101,22 @@ const jsonLd = [
       {nota.data.heroImage && (
         <figure class="portada">
           <img src={nota.data.heroImage} alt={nota.data.heroAlt ?? nota.data.title} />
-          {nota.data.heroAlt && <figcaption>{nota.data.heroAlt}</figcaption>}
+          <figcaption>
+            <span class="pie">{nota.data.heroAlt}</span>
+            {nota.data.referencia && <span class="ref">Imagen de referencia</span>}
+            <a
+              class="descarga"
+              href={nota.data.descargaImage ?? nota.data.heroImage}
+              download
+              rel="noopener"
+            >
+              ↓ Descargar imagen
+            </a>
+          </figcaption>
         </figure>
       )}
 
       <div class="cuerpo">
-        <ListenBar />
         <div class="texto"><Content /></div>
 
         {nota.data.tags.length > 0 && (
@@ -202,10 +211,44 @@ const jsonLd = [
     object-fit: cover;
   }
   .portada figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.72rem;
     color: var(--gray-500);
-    padding-top: 0.4rem;
+    padding-top: 0.45rem;
     font-style: italic;
+  }
+  .portada .pie {
+    flex: 1 1 60%;
+  }
+  .ref {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--terracota);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.05rem 0.35rem;
+    white-space: nowrap;
+  }
+  .descarga {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--gray-400);
+    white-space: nowrap;
+  }
+  .descarga:hover {
+    color: var(--terracota);
+    border-color: var(--terracota);
   }
   .cuerpo {
     max-width: 100%;

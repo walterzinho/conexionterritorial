@@ -5,6 +5,8 @@ pubDate: "2026-11-12T09:12:29"
 updatedDate: "2026-11-28T12:56:09"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Simijaca-768x432.jpg"
 heroAlt: "Simijaca implementa 46 parcelas de abonos verdes y 10 biofábricas"
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Simijaca-768x432.jpg"
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags:

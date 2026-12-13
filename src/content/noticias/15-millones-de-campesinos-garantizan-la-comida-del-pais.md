@@ -5,6 +5,8 @@ pubDate: "2026-11-26T23:51:24"
 updatedDate: "2026-11-29T18:02:22"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Farmers_loading_sacks_onto_truck_8a2e2f6b-1024x576.jpg"
 heroAlt: "Familia campesina colombiana trabajando en su parcela de montaña con cultivos tradicionales y herramientas de labranza."
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Farmers_loading_sacks_onto_truck_8a2e2f6b-1024x576.jpg"
 categoria: "soycampesino"
 categoriaLabel: "#SoyCampesino"
 tags:

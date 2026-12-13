@@ -5,6 +5,8 @@ pubDate: "2026-01-15T06:55:00"
 updatedDate: "2026-11-07T20:53:59"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/01/Ganaderia-1024x576.jpg"
 heroAlt: "Ganadería Sostenible de Puracé Conquista Mercados Globales."
+referencia: true
+descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/01/Ganaderia-1024x576.jpg"
 categoria: "ganaderia"
 categoriaLabel: "Ganadería"
 tags:

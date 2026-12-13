@@ -10,7 +10,7 @@ const emisora = prog.emisora;
 const total = prog.programas.length;
 ---
 
-<div class="vcbar" id="vcBar">
+<div class="vcbar" id="vcBar" transition:persist>
   <div class="vcbar-in">
     <div class="vc-on">
       <button class="vc-play" id="vcPlay" type="button" aria-label="Reproducir en vivo">
@@ -42,12 +42,24 @@ const total = prog.programas.length;
       <a class="vc-link" href="/programacion">Programación</a>
     </div>
   </div>
-  <audio id="vcAudio" preload="none" src={emisora.streamUrl}></audio>
 </div>
 
 <script define:vars={{ PROGRAMAS: prog.programas, SIN: emisora.sinPrograma, STREAM: emisora.streamUrl, TOTAL: total }}>
   const $ = (id) => document.getElementById(id);
-  const audio = $('vcAudio');
+
+  // El <audio> se crea por JS y cuelga de <html>, no de <body>: el router de Astro
+  // solo reemplaza el contenido de <body>, así que la reproducción sigue viva
+  // cuando el visitante pasa de una nota a otra.
+  const audio = (() => {
+    if (!window.__vcAudio) {
+      const a = new Audio();
+      a.preload = 'none';
+      a.id = 'vcAudio';
+      document.documentElement.appendChild(a);
+      window.__vcAudio = a;
+    }
+    return window.__vcAudio;
+  })();
   const btn = $('vcPlay');
   const icon = $('vcIcon');
   const dot = $('vcDot');
@@ -79,6 +91,11 @@ const total = prog.programas.length;
   }
 
   function pintar() {
+    const elTitle = $('vcTitle');
+    const elSub = $('vcSub');
+    const elNext = $('vcNextTxt');
+    if (!elTitle) return;
+
     const now = new Date();
     const dia = now.getDay();
     const ahora = now.getHours() * 60 + now.getMinutes();
@@ -87,51 +104,73 @@ const total = prog.programas.length;
     if (actual) {
       elTitle.textContent = actual.titulo;
       elSub.textContent = actual.conductor || `${actual.inicio} – ${actual.fin}`;
-      document.title = document.title.includes(' | ')
-        ? document.title.replace(/\s\|.*$/, ` | ${actual.titulo}`)
-        : document.title;
     } else {
       elTitle.textContent = SIN.titulo;
       elSub.textContent = SIN.conductor;
     }
 
-    const sig = proximo(dia, ahora);
-    elNext.textContent = sig
-      ? `${sig.p.inicio} · ${sig.p.titulo}${sig.dia === 'hoy' ? '' : ` (${sig.dia})`}`
-      : `${TOTAL} programas en parrilla`;
+    if (elNext) {
+      const sig = proximo(dia, ahora);
+      elNext.textContent = sig
+        ? `${sig.p.inicio} · ${sig.p.titulo}${sig.dia === 'hoy' ? '' : ` (${sig.dia})`}`
+        : `${TOTAL} programas en parrilla`;
+    }
   }
 
-  let suena = false;
-  btn.addEventListener('click', () => {
-    if (suena) {
+  function sincronizarUI() {
+    const sonando = !audio.paused && !audio.ended;
+    const b = $('vcPlay');
+    const i = $('vcIcon');
+    const d = $('vcDot');
+    if (i) i.textContent = sonando ? '❚❚' : '▶';
+    if (b) {
+      b.classList.toggle('on', sonando);
+      b.setAttribute('aria-label', sonando ? 'Pausar la emisora' : 'Reproducir en vivo');
+    }
+    if (d) d.classList.toggle('live', sonando);
+  }
+
+  function alternar() {
+    if (!audio.paused) {
       audio.pause();
-      icon.textContent = '▶';
-      btn.classList.remove('on');
-      dot.classList.remove('live');
-      suena = false;
+      sincronizarUI();
       return;
     }
     audio.src = STREAM + (STREAM.includes('?') ? '&' : '?') + 't=' + Date.now();
     audio
       .play()
-      .then(() => {
-        icon.textContent = '❚❚';
-        btn.classList.add('on');
-        dot.classList.add('live');
-        suena = true;
-      })
+      .then(sincronizarUI)
       .catch(() => {
-        icon.textContent = '▶';
+        sincronizarUI();
         alert('No se pudo iniciar el audio. Revisa tu conexión e inténtalo de nuevo.');
       });
-  });
+  }
 
-  $('vcVol').addEventListener('input', (e) => {
-    audio.volume = Number(e.target.value);
-  });
+  let tic = null;
 
-  pintar();
-  setInterval(pintar, 30000);
+  function iniciar() {
+    const b = $('vcPlay');
+    const vol = $('vcVol');
+    if (!b) return;
+    b.onclick = alternar;
+    if (vol) {
+      vol.value = String(audio.volume);
+      vol.oninput = () => {
+        audio.volume = Number(vol.value);
+      };
+    }
+    pintar();
+    sincronizarUI();
+    if (tic) clearInterval(tic);
+    tic = setInterval(pintar, 30000);
+  }
+
+  audio.addEventListener('play', sincronizarUI);
+  audio.addEventListener('pause', sincronizarUI);
+  audio.addEventListener('error', sincronizarUI);
+
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
 </script>
 
 <style>

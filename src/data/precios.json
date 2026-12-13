@@ -1,0 +1,5 @@
+{
+  "_nota": "Precios del campo. Lo llena el script semanal desde el boletín SIPSA/DANE o Agronet. 'semana' es el corte del boletín. Sin items, la franja no muestra precios.",
+  "semana": null,
+  "items": []
+}

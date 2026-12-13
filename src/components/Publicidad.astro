@@ -17,7 +17,9 @@ const {
   etiqueta = 'Publicidad',
 } = Astro.props as { variante?: 'lateral' | 'franja'; etiqueta?: string };
 
-const piezas = ((publicidad.items ?? []) as Pieza[]).filter((p) => p.activo !== false);
+const piezas = ((publicidad as Record<string, Pieza[] | string>)[variante] as Pieza[] | undefined ?? []).filter(
+  (p) => p.activo !== false
+);
 const primera = piezas[0];
 const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
 ---
@@ -60,9 +62,10 @@ const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
       if (!piezas.length) return;
 
       const n = piezas.length;
-      let i = Number(sessionStorage.getItem('pubIdx'));
+      const clave = 'pubIdx_' + (el.closest('.pub')?.className || 'x');
+      let i = Number(sessionStorage.getItem(clave));
       i = Number.isFinite(i) && i >= 0 ? (i + 1) % n : 0;
-      sessionStorage.setItem('pubIdx', String(i));
+      sessionStorage.setItem(clave, String(i));
 
       const pieza = piezas[i];
       el.setAttribute('href', pieza.enlace || '#');

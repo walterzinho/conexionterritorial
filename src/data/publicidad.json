@@ -1,5 +1,14 @@
 {
-  "_nota": "Inventario de piezas publicitarias. Cada archivo debe existir en public/publicidad/. El portal rota una distinta en cada cambio de página.",
+  "_nota": "Inventario de piezas publicitarias. Archivos en public/publicidad/. El portal rota una pieza distinta en cada cambio de página.",
   "carpeta": "/publicidad",
-  "items": []
+  "franja": [
+    { "imagen": "/publicidad/franja-01-en-vivo.png", "enlace": "/emisora", "titulo": "Escúchanos en vivo" },
+    { "imagen": "/publicidad/franja-02-parrilla.png", "enlace": "/programacion", "titulo": "La parrilla de la semana" },
+    { "imagen": "/publicidad/franja-03-pauta.png", "enlace": "/contacto", "titulo": "Pauta en Conexión Territorial" }
+  ],
+  "lateral": [
+    { "imagen": "/publicidad/lateral-01-en-vivo.png", "enlace": "/emisora", "titulo": "Escúchanos en vivo" },
+    { "imagen": "/publicidad/lateral-02-noticia.png", "enlace": "/contacto", "titulo": "Tienes una noticia del campo" },
+    { "imagen": "/publicidad/lateral-03-pauta.png", "enlace": "/contacto", "titulo": "Pauta en esta emisora" }
+  ]
 }

@@ -6,6 +6,7 @@ import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
 import Publicidad from '../components/Publicidad.astro';
 import PromosProgramas from '../components/PromosProgramas.astro';
+import Indicadores from '../components/Indicadores.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
 import prog from '../data/programacion.json';
@@ -42,6 +43,7 @@ const jsonLd = {
 
 <BaseLayout title={`${SITE_TITLE} — Noticias del campo colombiano`} description={SITE_DESCRIPTION} currentPath="/" jsonLd={jsonLd}>
   <Ticker items={tickerItems} />
+  <Indicadores />
 
   <main class="container bloque">
     <div class="bloque-cab">

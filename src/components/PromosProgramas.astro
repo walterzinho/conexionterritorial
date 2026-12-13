@@ -1,0 +1,185 @@
+---
+/**
+ * Carrusel de promoción de programas (el que en WordPress estaba al pie).
+ * Se alimenta de programacion.json: si un programa cambia de imagen en el panel,
+ * cambia aquí después de correr scripts/sync-programacion.mjs.
+ */
+import prog from '../data/programacion.json';
+
+const programas = [...prog.programas].sort((a, b) => a.inicio.localeCompare(b.inicio));
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const { titulo = 'Programación destacada' } = Astro.props as { titulo?: string };
+---
+
+<section class="promos" aria-label={titulo}>
+  <div class="container promos-cab">
+    <h2>{titulo}</h2>
+    <div class="flechas">
+      <button type="button" data-paso="-1" aria-label="Anterior">‹</button>
+      <button type="button" data-paso="1" aria-label="Siguiente">›</button>
+      <a href="/programacion">Ver parrilla →</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="carril" id="carril">
+      {programas.map((p) => (
+        <a class="promo" href="/programacion">
+          <div class="promo-media">
+            {p.imagen ? (
+              <img src={p.imagen} alt={p.titulo} loading="lazy" decoding="async" />
+            ) : (
+              <div class="sinimg">{p.titulo.slice(0, 1)}</div>
+            )}
+            <span class="promo-hora">{p.inicio}</span>
+          </div>
+          <div class="promo-body">
+            <h3>{p.titulo}</h3>
+            <p>{p.conductor}</p>
+            <span class="dias">
+              {p.dias.map((d) => DIAS[d]).join(' · ')}
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const carril = document.getElementById('carril');
+  document.querySelectorAll('[data-paso]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const paso = Number(btn.getAttribute('data-paso')) || 1;
+      carril?.scrollBy({ left: paso * 320, behavior: 'smooth' });
+    });
+  });
+</script>
+
+<style>
+  .promos {
+    background: var(--ink);
+    color: #fff;
+    padding: 1.5rem 0 1.75rem;
+    margin-top: 1.5rem;
+    border-top: 3px solid var(--ocre);
+  }
+  .promos-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+  .promos-cab h2 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ocre-claro);
+  }
+  .flechas {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .flechas button {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .flechas button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .flechas a {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ocre-claro);
+    margin-left: 0.4rem;
+  }
+
+  .carril {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+  .promo {
+    flex: 0 0 230px;
+    scroll-snap-align: start;
+    background: #221d19;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s, border-color 0.18s;
+  }
+  .promo:hover {
+    transform: translateY(-3px);
+    border-color: var(--ocre);
+  }
+  .promo-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #2b2521;
+  }
+  .promo-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sinimg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    color: var(--ocre);
+  }
+  .promo-hora {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    background: rgba(0, 0, 0, 0.75);
+    font-size: 0.62rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    padding: 0.08rem 0.32rem;
+    border-radius: 3px;
+  }
+  .promo-body {
+    padding: 0.5rem 0.65rem 0.6rem;
+  }
+  .promo-body h3 {
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    line-height: 1.28;
+    color: #fff;
+  }
+  .promo-body p {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 0.15rem;
+  }
+  .dias {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ocre-claro);
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,5 @@
+{
+  "_nota": "Inventario de piezas publicitarias. Cada archivo debe existir en public/publicidad/. El portal rota una distinta en cada cambio de página.",
+  "carpeta": "/publicidad",
+  "items": []
+}

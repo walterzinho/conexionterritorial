@@ -1,0 +1,166 @@
+---
+/**
+ * Espacio publicitario. Rota una pieza distinta en cada cambio de página.
+ * Inventario: src/data/publicidad.json · archivos en public/publicidad/.
+ */
+import publicidad from '../data/publicidad.json';
+
+interface Pieza {
+  imagen: string;
+  enlace?: string;
+  titulo?: string;
+  activo?: boolean;
+}
+
+const {
+  variante = 'lateral',
+  etiqueta = 'Publicidad',
+} = Astro.props as { variante?: 'lateral' | 'franja'; etiqueta?: string };
+
+const piezas = ((publicidad.items ?? []) as Pieza[]).filter((p) => p.activo !== false);
+const primera = piezas[0];
+const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
+---
+
+<aside class={`pub pub--${variante}`} aria-label="Espacio publicitario">
+  <span class="pub-tag">{etiqueta}</span>
+
+  {piezas.length > 0 ? (
+    <a
+      class="pub-item"
+      href={primera.enlace ?? '#'}
+      data-pub={JSON.stringify(piezas)}
+      target={primera.enlace ? '_blank' : undefined}
+      rel={primera.enlace ? 'noopener sponsored' : undefined}
+    >
+      <img src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+    </a>
+  ) : (
+    <a class="pub-item" href="#" data-pub={JSON.stringify(piezas)} hidden></a>
+  )}
+
+  {piezas.length === 0 && (
+    <div class="pub-hueco">
+      <strong>Espacio publicitario</strong>
+      <span>{medidas}</span>
+      <small>public/publicidad/</small>
+    </div>
+  )}
+</aside>
+
+<script>
+  function rotar() {
+    document.querySelectorAll('[data-pub]').forEach((el) => {
+      let piezas = [];
+      try {
+        piezas = JSON.parse(el.getAttribute('data-pub') || '[]');
+      } catch {
+        return;
+      }
+      if (!piezas.length) return;
+
+      const n = piezas.length;
+      let i = Number(sessionStorage.getItem('pubIdx'));
+      i = Number.isFinite(i) && i >= 0 ? (i + 1) % n : 0;
+      sessionStorage.setItem('pubIdx', String(i));
+
+      const pieza = piezas[i];
+      el.setAttribute('href', pieza.enlace || '#');
+      const img = el.querySelector('img');
+      if (img) {
+        img.src = pieza.imagen;
+        img.alt = pieza.titulo || 'Publicidad';
+      }
+      el.hidden = false;
+      const hueco = el.parentElement?.querySelector('.pub-hueco');
+      if (hueco) hueco.remove();
+    });
+  }
+
+  rotar();
+  document.addEventListener('astro:page-load', rotar);
+</script>
+
+<style>
+  .pub {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pub-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.1rem 0.3rem;
+    border-bottom-right-radius: 4px;
+  }
+  .pub-item {
+    display: block;
+  }
+  .pub-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .pub-hueco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    text-align: center;
+    color: var(--gray-400);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--gray-100),
+      var(--gray-100) 10px,
+      #fff 10px,
+      #fff 20px
+    );
+    border: 1px dashed var(--gray-300);
+    border-radius: 8px;
+  }
+  .pub-hueco strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+  }
+  .pub-hueco span {
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pub-hueco small {
+    font-size: 0.58rem;
+    opacity: 0.7;
+  }
+
+  .pub--lateral {
+    margin-bottom: 1.1rem;
+  }
+  .pub--lateral .pub-hueco {
+    min-height: 250px;
+  }
+
+  .pub--franja {
+    margin: 1.5rem 0 0.5rem;
+  }
+  .pub--franja .pub-hueco {
+    min-height: 110px;
+  }
+  @media (max-width: 720px) {
+    .pub--franja .pub-hueco {
+      min-height: 90px;
+    }
+  }
+</style>

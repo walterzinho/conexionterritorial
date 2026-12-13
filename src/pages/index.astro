@@ -4,17 +4,23 @@ import Ticker from '../components/Ticker.astro';
 import FeaturedPanel from '../components/FeaturedPanel.astro';
 import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
+import Publicidad from '../components/Publicidad.astro';
+import PromosProgramas from '../components/PromosProgramas.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
-import { PROGRAMACION, getDiaActual } from '../data/schedule';
+import prog from '../data/programacion.json';
+
+const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 const notas = await getNotas();
 const panel = await getDestacadas(5);
 const recientes = notas.slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
 const etiquetasTop = ETIQUETAS.filter((e) => e.count > 1).slice(0, 14);
-const diaHoy = getDiaActual();
-const hoyProg = PROGRAMACION.find((d) => d.dia === diaHoy);
+const diaHoy = DIAS_LARGOS[new Date().getDay()];
+const programasHoy = prog.programas
+  .filter((p) => p.dias.includes(new Date().getDay()))
+  .sort((a, b) => a.inicio.localeCompare(b.inicio));
 
 const tickerItems = notas.slice(0, 8).map((n) => ({
   href: urlNota(n),
@@ -60,6 +66,8 @@ const jsonLd = {
       <div class="grid-3">
         {recientes.map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
       </div>
+
+      <Publicidad variante="franja" />
     </div>
 
     <aside class="col-lateral">
@@ -78,6 +86,8 @@ const jsonLd = {
         </ul>
       </div>
 
+      <Publicidad variante="lateral" />
+
       <div class="caja">
         <h3 class="caja-titulo">Temas</h3>
         <div class="nube">
@@ -87,14 +97,14 @@ const jsonLd = {
         </div>
       </div>
 
-      {hoyProg && (
+      {programasHoy.length > 0 && (
         <div class="caja">
           <h3 class="caja-titulo">Programación de hoy ({diaHoy})</h3>
           <ul class="lista-prog">
-            {hoyProg.programas.slice(0, 5).map((p) => (
+            {programasHoy.slice(0, 5).map((p) => (
               <li>
-                <span class="hp">{p.horaInicio}</span>
-                <span class="np">{p.nombre}</span>
+                <span class="hp">{p.inicio}</span>
+                <span class="np">{p.titulo}</span>
               </li>
             ))}
           </ul>
@@ -109,6 +119,8 @@ const jsonLd = {
       </div>
     </aside>
   </div>
+
+  <PromosProgramas titulo="Programas de la emisora" />
 </BaseLayout>
 
 <style>

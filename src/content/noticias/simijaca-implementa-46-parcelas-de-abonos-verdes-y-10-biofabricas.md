@@ -3,10 +3,9 @@ title: "Simijaca implementa 46 parcelas de abonos verdes y 10 biofábricas"
 description: "\"Cincuenta y seis familias productoras del municipio de Simijaca, en el departamento de Cundinamarca, recibieron insumos para recuperar la fertilidad de sus suelos y reducir la compra de agroquímicos costosos. Con una in"
 pubDate: "2026-11-12T09:12:29"
 updatedDate: "2026-11-28T12:56:09"
-heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Simijaca-768x432.jpg"
+heroImage: "/noticias/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas.webp"
 heroAlt: "Simijaca implementa 46 parcelas de abonos verdes y 10 biofábricas"
 referencia: true
-descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Simijaca-768x432.jpg"
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags:

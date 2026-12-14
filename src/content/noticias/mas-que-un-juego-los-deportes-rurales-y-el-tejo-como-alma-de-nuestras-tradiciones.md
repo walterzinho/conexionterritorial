@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Tejo-Ju
 heroAlt: "El Tejo, más que un Juego, Deportes Rurales como Alma de Nuestras Tradiciones"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Tejo-Juego.jpg"
-categoria: "deporte"
-categoriaLabel: "Deporte"
+categoria: "soycampesino"
+categoriaLabel: "#SoyCampesino"
 tags:
   - slug: "deporte"
     name: "Deporte"

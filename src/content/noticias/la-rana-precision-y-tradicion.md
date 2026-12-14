@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/05/Juego-d
 heroAlt: "La Rana, Precisión y Tradición"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/05/Juego-de-la-Rana-1024x576.jpg"
-categoria: "deporte"
-categoriaLabel: "Deporte"
+categoria: "soycampesino"
+categoriaLabel: "#SoyCampesino"
 tags:
   - slug: "rana"
     name: "Rana"

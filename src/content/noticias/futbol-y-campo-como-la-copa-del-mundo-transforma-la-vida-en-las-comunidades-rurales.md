@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Campesi
 heroAlt: "Fútbol y Campo: Copa del Mundo Transformó la Vida en la Ruralidad"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Campesinos_playing_soccer_in_mou…_03185ad2_2K-1024x765.jpg"
-categoria: "deporte"
-categoriaLabel: "Deporte"
+categoria: "soycampesino"
+categoriaLabel: "#SoyCampesino"
 tags: []
 destacado: false
 autor: "Conexión Territorial"

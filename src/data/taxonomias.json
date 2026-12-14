@@ -1,11 +1,11 @@
 {
-  "generado": "2026-12-13T23:11:37.058Z",
-  "origen": "https://portal.vocescampesinas.co",
+  "generado": "2026-12-14T03:13:31.192Z",
+  "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
-      "slug": "deporte",
-      "label": "Deporte",
-      "count": 4
+      "slug": "soycampesino",
+      "label": "#SoyCampesino",
+      "count": 5
     },
     {
       "slug": "produccion",
@@ -13,29 +13,24 @@
       "count": 3
     },
     {
-      "slug": "soycampesino",
-      "label": "#SoyCampesino",
-      "count": 2
-    },
-    {
       "slug": "ganaderia",
       "label": "Ganadería",
       "count": 2
     },
     {
-      "slug": "musica",
-      "label": "Música",
+      "slug": "medio-ambiente",
+      "label": "Medio ambiente",
+      "count": 1
+    },
+    {
+      "slug": "musicografias",
+      "label": "Musicografías",
       "count": 2
     },
     {
       "slug": "eventos",
       "label": "Eventos",
-      "count": 1
-    },
-    {
-      "slug": "medio-ambiente",
-      "label": "Medio Ambiente",
-      "count": 1
+      "count": 2
     },
     {
       "slug": "programacion",
@@ -50,21 +45,6 @@
   ],
   "etiquetas": [
     {
-      "slug": "carranga",
-      "label": "carranga",
-      "count": 2
-    },
-    {
-      "slug": "ica",
-      "label": "ICA",
-      "count": 2
-    },
-    {
-      "slug": "musica",
-      "label": "Música",
-      "count": 2
-    },
-    {
       "slug": "soberania-alimentaria",
       "label": "Soberanía alimentaria",
       "count": 2
@@ -75,33 +55,43 @@
       "count": 2
     },
     {
-      "slug": "abonos-verdes",
-      "label": "Abonos verdes",
+      "slug": "ica",
+      "label": "ICA",
+      "count": 2
+    },
+    {
+      "slug": "carranga",
+      "label": "carranga",
+      "count": 2
+    },
+    {
+      "slug": "musica",
+      "label": "Música",
+      "count": 2
+    },
+    {
+      "slug": "campesinos",
+      "label": "Campesinos",
       "count": 1
     },
     {
-      "slug": "analac",
-      "label": "Analac",
+      "slug": "dane",
+      "label": "Dane",
       "count": 1
     },
     {
-      "slug": "anuc",
-      "label": "ANUC",
+      "slug": "hogar-rural",
+      "label": "Hogar Rural",
       "count": 1
     },
     {
-      "slug": "biodiversidad",
-      "label": "Biodiversidad",
+      "slug": "seguridad-alimentaria",
+      "label": "Seguridad Alimentaria",
       "count": 1
     },
     {
-      "slug": "biofabricas-campesinas",
-      "label": "Biofábricas campesinas",
-      "count": 1
-    },
-    {
-      "slug": "bogota",
-      "label": "Bogotá",
+      "slug": "vias-terciarias",
+      "label": "Vías Terciarias",
       "count": 1
     },
     {
@@ -110,18 +100,158 @@
       "count": 1
     },
     {
+      "slug": "capcacitacion",
+      "label": "Capcacitación",
+      "count": 1
+    },
+    {
+      "slug": "inclusion-digital",
+      "label": "Inclusión Digital",
+      "count": 1
+    },
+    {
+      "slug": "mujeres-campesinas",
+      "label": "Mujeres Campesinas",
+      "count": 1
+    },
+    {
+      "slug": "secretaria-de-la-mujer",
+      "label": "Secretaría de la Mujer",
+      "count": 1
+    },
+    {
       "slug": "campesinado-colombiano",
       "label": "Campesinado colombiano",
       "count": 1
     },
     {
-      "slug": "campesinos",
-      "label": "Campesinos",
+      "slug": "reforma-agraria",
+      "label": "Reforma agraria",
       "count": 1
     },
     {
-      "slug": "capcacitacion",
-      "label": "Capcacitación",
+      "slug": "sujetos-de-derechos",
+      "label": "Sujetos de derechos",
+      "count": 1
+    },
+    {
+      "slug": "el-cacique",
+      "label": "el Cacique",
+      "count": 1
+    },
+    {
+      "slug": "vallenato",
+      "label": "Vallenato",
+      "count": 1
+    },
+    {
+      "slug": "investigacion",
+      "label": "Investigación",
+      "count": 1
+    },
+    {
+      "slug": "mercados-internacionales",
+      "label": "Mercados Internacionales",
+      "count": 1
+    },
+    {
+      "slug": "analac",
+      "label": "Analac",
+      "count": 1
+    },
+    {
+      "slug": "fenomeno-de-el-nino",
+      "label": "Fenómeno de El Niño",
+      "count": 1
+    },
+    {
+      "slug": "ganaderia-colombiana",
+      "label": "Ganadería Colombiana",
+      "count": 1
+    },
+    {
+      "slug": "leche",
+      "label": "Leche",
+      "count": 1
+    },
+    {
+      "slug": "sequia",
+      "label": "Sequía",
+      "count": 1
+    },
+    {
+      "slug": "fao",
+      "label": "FAO",
+      "count": 1
+    },
+    {
+      "slug": "mercados-globales",
+      "label": "Mercados Globales",
+      "count": 1
+    },
+    {
+      "slug": "anuc",
+      "label": "ANUC",
+      "count": 1
+    },
+    {
+      "slug": "la-palma",
+      "label": "La Palma",
+      "count": 1
+    },
+    {
+      "slug": "magazin",
+      "label": "Magazín",
+      "count": 1
+    },
+    {
+      "slug": "jorge-velosa",
+      "label": "Jorge Velosa",
+      "count": 1
+    },
+    {
+      "slug": "musica-campesina",
+      "label": "Musica Campesina",
+      "count": 1
+    },
+    {
+      "slug": "rana",
+      "label": "Rana",
+      "count": 1
+    },
+    {
+      "slug": "deporte",
+      "label": "Deporte",
+      "count": 1
+    },
+    {
+      "slug": "deporte-rural",
+      "label": "Deporte Rural",
+      "count": 1
+    },
+    {
+      "slug": "tejo",
+      "label": "Tejo",
+      "count": 1
+    },
+    {
+      "slug": "turmeque",
+      "label": "Turmequé",
+      "count": 1
+    },
+    {
+      "slug": "bogota",
+      "label": "Bogotá",
+      "count": 1
+    },
+    {
+      "slug": "media-torta",
+      "label": "Media Torta",
+      "count": 1
+    },
+    {
+      "slug": "biodiversidad",
+      "label": "Biodiversidad",
       "count": 1
     },
     {
@@ -140,128 +270,18 @@
       "count": 1
     },
     {
+      "slug": "abonos-verdes",
+      "label": "Abonos verdes",
+      "count": 1
+    },
+    {
+      "slug": "biofabricas-campesinas",
+      "label": "Biofábricas campesinas",
+      "count": 1
+    },
+    {
       "slug": "cuenca-rio-suarez",
       "label": "Cuenca Río Suárez",
-      "count": 1
-    },
-    {
-      "slug": "dane",
-      "label": "Dane",
-      "count": 1
-    },
-    {
-      "slug": "deporte",
-      "label": "Deporte",
-      "count": 1
-    },
-    {
-      "slug": "deporte-rural",
-      "label": "Deporte Rural",
-      "count": 1
-    },
-    {
-      "slug": "el-cacique",
-      "label": "el Cacique",
-      "count": 1
-    },
-    {
-      "slug": "fao",
-      "label": "FAO",
-      "count": 1
-    },
-    {
-      "slug": "fenomeno-de-el-nino",
-      "label": "Fenómeno de El Niño",
-      "count": 1
-    },
-    {
-      "slug": "ganaderia-colombiana",
-      "label": "Ganadería Colombiana",
-      "count": 1
-    },
-    {
-      "slug": "hogar-rural",
-      "label": "Hogar Rural",
-      "count": 1
-    },
-    {
-      "slug": "inclusion-digital",
-      "label": "Inclusión Digital",
-      "count": 1
-    },
-    {
-      "slug": "investigacion",
-      "label": "Investigación",
-      "count": 1
-    },
-    {
-      "slug": "jorge-velosa",
-      "label": "Jorge Velosa",
-      "count": 1
-    },
-    {
-      "slug": "la-palma",
-      "label": "La Palma",
-      "count": 1
-    },
-    {
-      "slug": "leche",
-      "label": "Leche",
-      "count": 1
-    },
-    {
-      "slug": "magazin",
-      "label": "Magazín",
-      "count": 1
-    },
-    {
-      "slug": "media-torta",
-      "label": "Media Torta",
-      "count": 1
-    },
-    {
-      "slug": "mercados-globales",
-      "label": "Mercados Globales",
-      "count": 1
-    },
-    {
-      "slug": "mercados-internacionales",
-      "label": "Mercados Internacionales",
-      "count": 1
-    },
-    {
-      "slug": "mujeres-campesinas",
-      "label": "Mujeres Campesinas",
-      "count": 1
-    },
-    {
-      "slug": "musica-campesina",
-      "label": "Musica Campesina",
-      "count": 1
-    },
-    {
-      "slug": "rana",
-      "label": "Rana",
-      "count": 1
-    },
-    {
-      "slug": "reforma-agraria",
-      "label": "Reforma agraria",
-      "count": 1
-    },
-    {
-      "slug": "secretaria-de-la-mujer",
-      "label": "Secretaría de la Mujer",
-      "count": 1
-    },
-    {
-      "slug": "seguridad-alimentaria",
-      "label": "Seguridad Alimentaria",
-      "count": 1
-    },
-    {
-      "slug": "sequia",
-      "label": "Sequía",
       "count": 1
     },
     {
@@ -272,31 +292,6 @@
     {
       "slug": "suelos-agricolas",
       "label": "Suelos agrícolas",
-      "count": 1
-    },
-    {
-      "slug": "sujetos-de-derechos",
-      "label": "Sujetos de derechos",
-      "count": 1
-    },
-    {
-      "slug": "tejo",
-      "label": "Tejo",
-      "count": 1
-    },
-    {
-      "slug": "turmeque",
-      "label": "Turmequé",
-      "count": 1
-    },
-    {
-      "slug": "vallenato",
-      "label": "Vallenato",
-      "count": 1
-    },
-    {
-      "slug": "vias-terciarias",
-      "label": "Vías Terciarias",
       "count": 1
     }
   ]

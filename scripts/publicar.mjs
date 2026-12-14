@@ -73,7 +73,20 @@ const comillas = (s) => `"${String(s ?? '').replace(/"/g, '\\"')}"`;
 const cuenta = await leerCuenta();
 const mapaCategorias = JSON.parse(await readFile(path.join(RAIZ, 'src/data/categorias-sheet.json'), 'utf8'));
 const taxonomias = JSON.parse(await readFile(path.join(RAIZ, 'src/data/taxonomias.json'), 'utf8'));
-const etiquetaDe = Object.fromEntries(taxonomias.categorias.map((c) => [c.slug, c.label]));
+const etiquetaDe = {
+  // Etiquetas fijas de las secciones: una sección puede estar vacía hoy (personajes)
+  // y aun así tiene que poder recibir notas.
+  soycampesino: '#SoyCampesino',
+  produccion: 'Producción',
+  ganaderia: 'Ganadería',
+  'medio-ambiente': 'Medio ambiente',
+  personajes: 'Personajes',
+  musicografias: 'Musicografías',
+  eventos: 'Eventos',
+  programacion: 'Programación',
+  tecnologia: 'Tecnología',
+  ...Object.fromEntries(taxonomias.categorias.map((c) => [c.slug, c.label])),
+};
 
 // Guardia contra republicar: lo que ya está en el sitio (o ya tiene URL en el Sheet)
 // no se vuelve a escribir, aunque alguien marque la fila por error.

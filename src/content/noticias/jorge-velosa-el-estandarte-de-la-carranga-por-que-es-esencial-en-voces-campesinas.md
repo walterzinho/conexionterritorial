@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Jorge-V
 heroAlt: "Jorge Velosa, &#8220;El Carranguero Mayor&#8221;, Esencial en Voces Campesinas"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Jorge-Velosa-Gemini-2-1024x576.jpg"
-categoria: "musica"
-categoriaLabel: "Música"
+categoria: "musicografias"
+categoriaLabel: "Musicografías"
 tags:
   - slug: "carranga"
     name: "carranga"

@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Diomede
 heroAlt: "El Cacique de la Junta: se Escucha en Voces Campesinas"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/06/Diomedez-Cantando-1024x576.jpg"
-categoria: "musica"
-categoriaLabel: "Música"
+categoria: "musicografias"
+categoriaLabel: "Musicografías"
 tags:
   - slug: "el-cacique"
     name: "el Cacique"

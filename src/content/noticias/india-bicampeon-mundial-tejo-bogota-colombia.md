@@ -7,8 +7,8 @@ heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Tejo-Ju
 heroAlt: "India Bicampeona Mundial de Tejo"
 referencia: true
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Tejo-Juego-2-1024x576.jpg"
-categoria: "deporte"
-categoriaLabel: "Deporte"
+categoria: "eventos"
+categoriaLabel: "Eventos"
 tags: []
 destacado: true
 autor: "Conexión Territorial"

@@ -85,8 +85,11 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 npm install                 # dependencias
 npm run dev                 # servidor local
 npm run build               # genera dist/
+npm run publicar            # simulación: qué se publicaría del Sheet
+npm run publicar:aplicar    # publica y marca Publicado + URL Portal
+npm run loteria             # resultados de loterías
 node scripts/sync-programacion.mjs
-node scripts/loteria.mjs
+node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
 ```
 
@@ -104,8 +107,68 @@ node scripts/import-wp.mjs  # solo para reimportar el WordPress
 
 ## 7. Pendientes
 
-1. **Llave del service account** (JSON) → permite marcar `Publicado` automáticamente.
-2. **Programar la corrida diaria** de loterías (cron de Hermes o tarea de Windows).
+1. **Publicación en el servidor** (Contabo VPS, Nginx + NPM) y redirección 301 de `portal.` a `www`.
+   Se hace cuando el equipo de desarrollo termine la revisión.
+2. **Cron de publicación**: mientras no exista, la publicación es manual (ver sección 9).
 3. **Canales de contacto**: WhatsApp, teléfonos y emisoras aliadas para `/contacto`.
-4. **Publicación en el servidor** (Contabo VPS, Nginx + NPM) y redirección 301 de `portal.` a `www`.
-5. Imágenes locales en `imagenes-entrada/` para dejar de depender del WordPress.
+4. Imágenes locales en `imagenes-entrada/` para dejar de depender del WordPress.
+
+---
+
+## 8. Secciones del portal
+
+Una sola categoría por nota. La lista se mantiene en `scripts/normalizar-categorias.mjs` y los
+conteos se recalculan con ese script; la traducción desde las etiquetas del Sheet vive en
+`src/data/categorias-sheet.json`.
+
+| Sección | Slug | Notas hoy |
+|---|---|---|
+| #SoyCampesino | `soycampesino` | 5 |
+| Producción | `produccion` | 3 |
+| Ganadería | `ganaderia` | 2 |
+| Medio ambiente | `medio-ambiente` | 1 |
+| Personajes | `personajes` | 0 (aparece con la primera nota) |
+| Musicografías | `musicografias` | 2 |
+| Eventos | `eventos` | 2 |
+| Programación | `programacion` | 1 |
+| Tecnología | `tecnologia` | 1 |
+
+Se retiraron **Deporte** (sus notas pasaron a #SoyCampesino y Eventos) y **Música** (pasó a
+Musicografías).
+
+---
+
+## 9. Cómo se publica hoy (manual) y mañana (automático)
+
+**Hoy, manual.** El editor marca `Aprobado Para Publicar = TRUE` en el Sheet y alguien corre
+`npm run publicar:aplicar`. El script:
+
+1. lee la hoja `Portal Noticias` con la cuenta de servicio;
+2. toma las filas aprobadas y no publicadas;
+3. traduce la primera categoría a una sección (si no la conoce, no publica la fila y avisa);
+4. copia la imagen desde `imagenes-entrada/` a `public/noticias/<slug>/`;
+5. escribe `src/content/noticias/<slug>.md`;
+6. marca `Publicado = TRUE` y llena `URL Portal` en el Sheet.
+
+Guardias: no republica si ya hay URL, si el slug ya existe o si el título se parece al 62 % o más
+a una nota publicada. `--forzar` las salta.
+
+**Mañana, automático.** El mismo comando desde un cron (6:30 a. m.), seguido de `npm run build` y
+el despliegue. La publicación manual y el cron usan exactamente el mismo script, así que no hay dos
+caminos que se puedan desincronizar.
+
+---
+
+## 10. Traspaso al equipo de desarrollo
+
+- Repositorio: `~/conexionterritorial` (Astro 7, salida estática).
+- Nada de base de datos ni servidor de aplicaciones: `dist/` se sirve con Nginx.
+- Scripts en `scripts/`: `publicar.mjs` (Sheet), `loteria.mjs`, `sync-programacion.mjs`,
+  `normalizar-categorias.mjs`, `import-wp.mjs`, `generar-publicidad.mjs`.
+- La llave del Sheet **no** está en el repositorio. Vive en
+  `…\hermes\profiles\walter-sosa---jefe-editor-orquestador\equipo-voces\credenciales\service_account.json`
+  y se lee por `GOOGLE_APPLICATION_CREDENTIALS`. En el servidor debe ir fuera del árbol web,
+  con permisos solo para el usuario que corre el cron.
+- El contenido no se edita a mano: sale del Sheet. Las secciones se cambian en
+  `src/data/categorias-sheet.json` y `scripts/normalizar-categorias.mjs`.
+

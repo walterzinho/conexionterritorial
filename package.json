@@ -19,7 +19,8 @@
     "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
     "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar",
     "baloto": "node scripts/baloto.mjs",
-    "mercados": "node scripts/mercados.mjs"
+    "mercados": "node scripts/mercados.mjs",
+    "publicidad": "node scripts/importar-publicidad.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

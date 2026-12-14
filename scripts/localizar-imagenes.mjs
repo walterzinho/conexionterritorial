@@ -31,7 +31,15 @@ const TODAS = process.argv.includes('--todas');
 
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.JPG', '.JPEG', '.PNG'];
 const disponibles = (await readdir(ENTRADA)).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f));
-const porNombre = new Map(disponibles.map((f) => [f.toLowerCase(), f]));
+/** Clave tolerante: "Tejo Juego.jpg" y "Tejo-Juego.jpg" son la misma foto. */
+const claveFoto = (nombre) =>
+  String(nombre ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[\s_-]+/g, '');
+const porNombre = new Map(disponibles.map((f) => [claveFoto(f), f]));
+const buscarFoto = (nombre) => (nombre ? porNombre.get(claveFoto(nombre)) : undefined);
 
 const sinAcentos = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const palabras = (s) => new Set(sinAcentos(s).toLowerCase().match(/[a-z]{4,}/g) ?? []);
@@ -82,14 +90,14 @@ for (const archivo of archivos) {
       .filter((r) => r.score >= 0.4)
       .sort((a, b) => b.score - a.score)[0];
 
-  let encontrado = filaNota ? porNombre.get(filaNota.archivo.toLowerCase()) : undefined;
+  let encontrado = filaNota ? buscarFoto(filaNota.archivo) : undefined;
   let origenDe = filaNota ? `Sheet fila ${filaNota.fila}` : '';
 
   // 1b) La última foto usada queda anotada en la nota (heroFuente): así se puede
   //     volver a optimizar la misma nota cuando cambie el criterio de imagen.
   const fuenteGuardada = texto.match(/^heroFuente:\s*"?(.*?)"?$/m)?.[1] ?? '';
   if (!encontrado && fuenteGuardada) {
-    const guardado = porNombre.get(fuenteGuardada.toLowerCase());
+    const guardado = buscarFoto(fuenteGuardada);
     if (guardado) {
       encontrado = guardado;
       origenDe = 'heroFuente';
@@ -103,7 +111,7 @@ for (const archivo of archivos) {
       const base = path.basename(hero.split('?')[0]);
       candidatos.push(base, base.replace(/-\d+x\d+(?=\.)/, ''));
     }
-    const directo = candidatos.map((c) => porNombre.get(c.toLowerCase())).find(Boolean);
+    const directo = candidatos.map((c) => buscarFoto(c)).find(Boolean);
     if (directo) {
       encontrado = directo;
       origenDe = 'nombre del archivo';

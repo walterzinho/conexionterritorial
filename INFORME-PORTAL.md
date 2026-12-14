@@ -89,7 +89,7 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 | Clima | Open-Meteo + geolocalización del visitante | `ClimaBarra.astro` (en la barra fija del reproductor) | cada visita |
 | Loterías en el sidebar | `src/data/loteria.json` | `IndicadoresMini.astro` | con cada `npm run loteria` + build |
 | Precios del campo | SIPSA/DANE (boletín semanal) | pendiente de cargar | semanal |
-| Publicidad | `src/data/publicidad.json` + `public/publicidad/` | se edita a mano | cuando cambie la campaña |
+| Publicidad | banners en `imagenes-entrada/` (los que empiezan con «Banner» van a la franja horizontal; «FICT - Banner» es la pieza lateral) | `npm run publicidad` → WebP en `public/publicidad/` + `src/data/publicidad.json` | cuando cambie la campaña |
 
 ---
 
@@ -104,6 +104,7 @@ npm run publicar:aplicar    # publica y marca Publicado + URL Portal
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
 npm run mercados            # dólar, euro, oro, plata y bitcoin
+npm run publicidad          # banners desde imagenes-entrada/ a la franja y el lateral
 node scripts/sync-programacion.mjs
 node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
@@ -123,7 +124,9 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
   propias o enviadas llevan **"Imagen propia"**; los afiches oficiales y las piezas de promoción
   **no llevan sello**.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
-- La publicidad rota una pieza distinta por cada cambio de página.
+- La publicidad rota una pieza distinta por cada cambio de página. Las piezas de la franja se
+  normalizan a 1280×253 y las laterales a 300 px de ancho; si un banner es más alto que esa
+  proporción se le rellena con su propio fondo desenfocado, nunca se recorta.
 
 ---
 

@@ -4,7 +4,7 @@
  * pero la radio conserva su casa propia aquí.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import IndicadoresMini from '../components/IndicadoresMini.astro';
+import Sidebar from '../components/Sidebar.astro';
 import { MEDIO, SLOGAN_PORTAL, SLOGAN_SECONDARY, SITE_URL, SITE_DESCRIPTION } from '../consts';
 import prog from '../data/programacion.json';
 
@@ -56,7 +56,8 @@ const jsonLd = {
     </div>
   </section>
 
-  <div class="container bloques">
+  <div class="container layout-2col">
+    <div class="bloques">
     <section class="bloque">
       <h2>Cómo escucharnos</h2>
       <p>
@@ -107,10 +108,9 @@ const jsonLd = {
         <a class="btn" href="/contacto">Escribir a la emisora</a>
       </div>
     </section>
-  </div>
+    </div>
 
-  <div class="container bloque-indicadores">
-    <IndicadoresMini />
+    <Sidebar />
   </div>
 </BaseLayout>
 
@@ -177,7 +177,7 @@ const jsonLd = {
   }
 
   .bloques {
-    padding: 2rem 0 3rem;
+    padding: 0 0 1rem;
     display: grid;
     gap: 1.5rem;
   }

@@ -5,7 +5,7 @@
  * basta con volver a correr scripts/sync-programacion.mjs.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import IndicadoresMini from '../components/IndicadoresMini.astro';
+import Sidebar from '../components/Sidebar.astro';
 import prog from '../data/programacion.json';
 import { SITE_TITLE, MEDIO, IMAGEN_MUSICA } from '../consts';
 
@@ -104,7 +104,8 @@ const porDia = SEMANA.map((d) => {
     </div>
   </div>
 
-  <div class="container">
+  <div class="container layout-2col">
+    <div>
     {porDia.map((d) => (
       <section class="dia-bloque">
         <header class="dia-cab">
@@ -143,8 +144,7 @@ const porDia = SEMANA.map((d) => {
     </p>
   </div>
 
-  <div class="container bloque-indicadores">
-    <IndicadoresMini />
+    <Sidebar />
   </div>
 </BaseLayout>
 

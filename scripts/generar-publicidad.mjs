@@ -155,8 +155,9 @@ for (const p of piezas) {
   const logoBuf = p.tipo === 'franja' ? await sharp(logo).resize({ height: 62 }).toBuffer() : await sharp(logo).resize({ height: 72 }).toBuffer();
   const meta = await sharp(logoBuf).metadata();
 
-  const x = p.tipo === 'franja' ? 26 : 24;
-  const y = p.tipo === 'franja' ? 44 : 176;
+  // Lateral: el logo va arriba a la derecha, lejos del botón (abajo a la izquierda).
+  const x = p.tipo === 'franja' ? 26 : Math.round(width - meta.width - 20);
+  const y = p.tipo === 'franja' ? 44 : 16;
 
   await base
     .composite([{ input: logoBuf, left: x, top: y }])

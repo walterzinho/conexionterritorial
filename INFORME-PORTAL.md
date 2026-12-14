@@ -27,7 +27,7 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Portada: ticker, destacados, menú de categorías, últimas, sidebar |
+| `/` | Portada: ticker (titulares con los indicadores del día intercalados), destacados, menú de categorías, últimas, sidebar |
 | `/noticias` | Todas las notas |
 | `/category/<slug>/` | Sección por categoría |
 | `/tag/<slug>/` | Etiqueta |

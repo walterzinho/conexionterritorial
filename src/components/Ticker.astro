@@ -1,33 +1,89 @@
 ---
 /**
- * Ticker de titulares: cinta horizontal con las últimas notas.
+ * Ticker de titulares: cinta horizontal con las últimas notas y, entre ellas,
+ * los indicadores del día (dólar, euro, oro, plata y bitcoin) enlazados a /indicadores.
  * CSS puro (sin JS); se pausa al pasar el mouse y respeta prefers-reduced-motion.
  */
+import mercados from '../data/mercados.json';
+
 interface Item {
   href: string;
   title: string;
   categoriaLabel?: string;
 }
 
+type Pieza =
+  | { tipo: 'nota'; href: string; title: string; categoriaLabel?: string }
+  | { tipo: 'dato'; href: string; etiqueta: string; valor: string; variacion: number };
+
 const { items = [], label = 'Noticias' } = Astro.props as { items: Item[]; label?: string };
-const loop = [...items, ...items];
+
+const entero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+const dosDec = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const datos = (
+  (mercados.items ?? []) as {
+    id: string;
+    nombre: string;
+    unidad: string;
+    precio: number;
+    cop: number | null;
+    variacion: number;
+  }[]
+)
+  .filter((m) => m.cop)
+  .map((m) => ({
+    etiqueta: m.nombre,
+    valor:
+      m.id === 'dolar' || m.id === 'euro'
+        ? `$ ${entero.format(m.cop as number)}`
+        : `$ ${entero.format(m.cop as number)} · ${m.unidad}`,
+    variacion: m.variacion,
+  }));
+
+// Notas con un indicador intercalado. Si hay más notas que indicadores, se reparten
+// uno tras cada nota hasta agotarlos (con menos notas, se espacian cada dos o tres).
+const secuencia: Pieza[] = [];
+const cada = Math.max(1, Math.floor(items.length / Math.max(1, datos.length)));
+let d = 0;
+items.forEach((it, i) => {
+  secuencia.push({ tipo: 'nota', ...it });
+  if (datos.length && (i + 1) % cada === 0 && d < datos.length) {
+    secuencia.push({ tipo: 'dato', href: '/indicadores', ...datos[d] });
+    d += 1;
+  }
+});
+
+const loop = [...secuencia, ...secuencia];
+const flecha = (v: number) => (v > 0 ? '▲' : v < 0 ? '▼' : '·');
 ---
 
 {items.length > 0 && (
-  <div class="ticker" role="region" aria-label="Titulares recientes">
+  <div class="ticker" role="region" aria-label="Titulares e indicadores del día">
     <div class="ticker-label">
       <span class="ticker-dot"></span>
       {label}
     </div>
     <div class="ticker-viewport">
       <div class="ticker-track">
-        {loop.map((item) => (
-          <a class="ticker-item" href={item.href}>
-            <span class="ticker-cat">{item.categoriaLabel}</span>
-            {item.title}
-            <span class="ticker-sep">•</span>
-          </a>
-        ))}
+        {loop.map((p) =>
+          p.tipo === 'nota' ? (
+            <a class="ticker-item" href={p.href}>
+              <span class="ticker-cat">{p.categoriaLabel}</span>
+              {p.title}
+              <span class="ticker-sep">•</span>
+            </a>
+          ) : (
+            <a class="ticker-item ticker-dato" href={p.href} title="Ver todos los indicadores">
+              <span class="ticker-dato-et">{p.etiqueta}</span>
+              <b>{p.valor}</b>
+              <span class:list={['ticker-var', p.variacion > 0 ? 'sube' : p.variacion < 0 ? 'baja' : '']}>
+                {flecha(p.variacion)} {dosDec.format(Math.abs(p.variacion))} %
+              </span>
+              <span class="ticker-sep">•</span>
+            </a>
+          )
+        )}
       </div>
     </div>
   </div>
@@ -56,7 +112,6 @@ const loop = [...items, ...items];
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-
     white-space: nowrap;
   }
   .ticker-dot {
@@ -77,7 +132,7 @@ const loop = [...items, ...items];
     display: flex;
     align-items: center;
     white-space: nowrap;
-    animation: ticker-scroll 110s linear infinite;
+    animation: ticker-scroll 130s linear infinite;
   }
   .ticker:hover .ticker-track {
     animation-play-state: paused;
@@ -99,9 +154,34 @@ const loop = [...items, ...items];
   .ticker-cat {
     color: var(--gold-400);
     font-size: 0.68rem;
-
     letter-spacing: 0.04em;
     font-weight: 800;
+  }
+  .ticker-dato {
+    gap: 0.4rem;
+    font-size: 0.78rem;
+  }
+  .ticker-dato-et {
+    color: var(--gold-400);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .ticker-dato b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ticker-var {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+    font-variant-numeric: tabular-nums;
+  }
+  .ticker-var.sube {
+    color: #86efac;
+  }
+  .ticker-var.baja {
+    color: #fca5a5;
   }
   .ticker-sep {
     color: rgba(255, 255, 255, 0.35);

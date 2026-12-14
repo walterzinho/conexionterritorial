@@ -172,3 +172,27 @@ caminos que se puedan desincronizar.
 - El contenido no se edita a mano: sale del Sheet. Las secciones se cambian en
   `src/data/categorias-sheet.json` y `scripts/normalizar-categorias.mjs`.
 
+---
+
+## 11. Lista de paso a producción (no ejecutada)
+
+Nada de esto se toca mientras el portal esté en desarrollo.
+
+1. **Dominio.** Hoy `vocescampesinas.co` apunta a Google Sites (162.215.226.4) y
+   `portal.vocescampesinas.co` al VPS. En producción el portal vive en `www.vocescampesinas.co`:
+   cambiar el DNS del dominio hacia el VPS y dejar `portal.` como redirección 301 permanente.
+2. **URL del sitio en el código.** `src/consts.ts` (`SITE_URL`) y `astro.config.mjs` (`site`).
+   Con eso se regeneran solos canonical, Open Graph, sitemap y RSS.
+3. **Imágenes propias.** Las 17 notas todavía cargan la portada desde
+   `wp-content/uploads`. Al retirar WordPress se rompen, y con ellas la vista previa al compartir.
+   Antes de apagar WordPress hay que copiarlas a `public/noticias/`.
+4. **Google Analytics.** Pegar el `G-XXXXXXXXXX` en `GA_ID` (`src/consts.ts`). El código ya está.
+5. **Search Console.** Verificar el dominio y enviar `https://www.vocescampesinas.co/sitemap-index.xml`.
+6. **Cron.** Primero una corrida manual con `--aplicar` sobre una fila aprobada, revisar la nota
+   publicada, y solo entonces programar el cron (6:30 a. m.: `publicar:aplicar` → `build` → subida).
+   **No está programado**: hoy no existe ninguna tarea activa.
+7. **Redes.** Facebook: basta la URL del artículo, la tarjeta la arma el Open Graph.
+   Instagram: no acepta publicaciones de solo enlace; necesita imagen (4:5), texto y el enlace en
+   la biografía. Conviene tener las imágenes locales antes de automatizar.
+
+

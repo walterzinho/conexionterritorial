@@ -4,6 +4,8 @@ description: "La estrategia móvil de los Centros de Inclusión Digital de la Se
 pubDate: "2026-11-25T23:03:46"
 updatedDate: "2026-11-28T12:49:15"
 heroImage: "/noticias/bogota-formacion-digital-mujeres-campesinas-rurales-2026/bogota-formacion-digital-mujeres-campesinas-rurales-2026.webp"
+heroFuente: "mujeres_digital.jpg"
+
 heroAlt: "Mujeres campesinas aprendiendo a manejar computadores portátiles en un aula móvil rural en Bogotá."
 referencia: true
 categoria: "tecnologia"

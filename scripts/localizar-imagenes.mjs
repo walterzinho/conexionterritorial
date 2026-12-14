@@ -85,6 +85,17 @@ for (const archivo of archivos) {
   let encontrado = filaNota ? porNombre.get(filaNota.archivo.toLowerCase()) : undefined;
   let origenDe = filaNota ? `Sheet fila ${filaNota.fila}` : '';
 
+  // 1b) La última foto usada queda anotada en la nota (heroFuente): así se puede
+  //     volver a optimizar la misma nota cuando cambie el criterio de imagen.
+  const fuenteGuardada = texto.match(/^heroFuente:\s*"?(.*?)"?$/m)?.[1] ?? '';
+  if (!encontrado && fuenteGuardada) {
+    const guardado = porNombre.get(fuenteGuardada.toLowerCase());
+    if (guardado) {
+      encontrado = guardado;
+      origenDe = 'heroFuente';
+    }
+  }
+
   // 2) Nombre directo en la carpeta
   if (!encontrado) {
     const candidatos = EXTS.map((e) => `${slug}${e}`);
@@ -124,7 +135,8 @@ for (const archivo of archivos) {
   );
 
   texto = texto
-    .replace(/^heroImage:.*$/m, `heroImage: "${destinoRel}"`)
+    .replace(/^heroFuente:.*\n?/m, '')
+    .replace(/^heroImage:.*$/m, `heroImage: "${destinoRel}"\nheroFuente: "${encontrado}"`)
     .replace(/^descargaImage:.*\n?/m, '');
   await writeFile(ruta, texto, 'utf8');
 }

@@ -4,6 +4,8 @@ description: "\"Cincuenta y seis familias productoras del municipio de Simijaca,
 pubDate: "2026-11-12T09:12:29"
 updatedDate: "2026-11-28T12:56:09"
 heroImage: "/noticias/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas.webp"
+heroFuente: "simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas.jpg"
+
 heroAlt: "Simijaca implementa 46 parcelas de abonos verdes y 10 biofábricas"
 referencia: true
 categoria: "produccion"

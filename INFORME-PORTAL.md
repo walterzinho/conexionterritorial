@@ -54,6 +54,8 @@ Reglas:
 3. El importador publica solo esas filas y luego marca **`Publicado` = TRUE**, para no repetir.
 4. Categorías: se toma **la primera** de la columna `Categoría` (viene con dos separadas por coma).
 5. Imágenes: columna `Imagen archivo` (nombre del archivo). El nombre lo define quien escribe el contenido.
+   Las fotos se optimizan a WebP de 1400 px; las que son más angostas que 16:10 (verticales, cuadradas
+   o 4:3) se montan sobre un lienzo 16:9 con la foto completa y los lados desenfocados, para no recortar nada.
 6. Procedencia de la foto: columna **`Tipo de imagen`** (lista desplegable, va junto a `Imagen archivo`):
    - `Referencia` → ilustrativa o generada con IA. Lleva el sello **"Imagen de referencia"**.
    - `Propia` → foto tomada por la emisora o enviada por la comunidad. Lleva el sello **"Imagen propia"**.

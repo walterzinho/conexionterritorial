@@ -4,6 +4,8 @@ description: "En las dinámicas de las comunidades rurales, el tiempo libre es u
 pubDate: "2026-05-28T14:44:25"
 updatedDate: "2026-11-03T14:10:15"
 heroImage: "/noticias/la-rana-precision-y-tradicion/la-rana-precision-y-tradicion.webp"
+heroFuente: "Juego-de-la-Rana-1024x576.jpg"
+
 heroAlt: "La Rana, Precisión y Tradición"
 referencia: true
 categoria: "soycampesino"

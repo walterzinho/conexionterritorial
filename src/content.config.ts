@@ -11,6 +11,8 @@ const noticias = defineCollection({
     updatedDate: z.coerce.date().optional(),
     /** Ruta local (/noticias/...) o URL absoluta (WordPress). */
     heroImage: z.string().optional(),
+    /** Nombre del archivo original en imagenes-entrada/ (para reoptimizar la nota). */
+    heroFuente: z.string().optional(),
     heroAlt: z.string().optional(),
     /** true si la imagen es ilustrativa/generada: se avisa en el pie de foto. */
     referencia: z.boolean().default(false),

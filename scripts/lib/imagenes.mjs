@@ -7,7 +7,7 @@
  */
 import sharp from 'sharp';
 
-const RELACION_MINIMA = 1.25; // por debajo de esto se considera "no horizontal"
+const RELACION_MINIMA = 1.6; // por debajo de esto el recorte 16:9 se nota: se arma lienzo
 const RELACION_SALIDA = 16 / 9;
 
 export async function optimizarImagen(origen, destino, { ancho = 1400, calidad = 82 } = {}) {

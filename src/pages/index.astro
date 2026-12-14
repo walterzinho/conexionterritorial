@@ -43,7 +43,6 @@ const jsonLd = {
 
 <BaseLayout title={`${SITE_TITLE} — Noticias del campo colombiano`} description={SITE_DESCRIPTION} currentPath="/" jsonLd={jsonLd}>
   <Ticker items={tickerItems} />
-  <Indicadores />
 
   <main class="container bloque">
     <div class="bloque-cab">
@@ -52,6 +51,8 @@ const jsonLd = {
     </div>
     <FeaturedPanel items={panel.map((n) => aTarjeta(n))} />
   </main>
+
+  <Indicadores />
 
   <section class="seccion-chips">
     <div class="container">
@@ -150,7 +151,6 @@ const jsonLd = {
     display: block;
     font-size: 0.64rem;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--gold-400);
   }
   .aire-izq span {
@@ -195,7 +195,6 @@ const jsonLd = {
     font-family: var(--font-sans);
     font-size: 1.05rem;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--green-800);
   }
@@ -238,7 +237,6 @@ const jsonLd = {
     font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--green-800);
     border-bottom: 1px solid var(--gray-200);

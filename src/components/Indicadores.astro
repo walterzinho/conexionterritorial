@@ -10,10 +10,17 @@ import loteria from '../data/loteria.json';
 const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' };
 
 type Precio = { producto: string; valor: string; unidad?: string; tendencia?: 'sube' | 'baja' | 'igual' };
-type Loterias = { sorteo: string; fecha?: string; premio?: string };
+type Loteria = { sorteo: string; numero?: string; serie?: string; fecha?: string; numeroSorteo?: string };
 
 const listaPrecios = ((precios as { items?: Precio[] }).items ?? []).slice(0, 3);
-const listaLoterias = ((loteria as { items?: Loterias[] }).items ?? []).slice(0, 3);
+const listaLoterias = ((loteria as { items?: Loteria[] }).items ?? []).slice(0, 3);
+const fechaLoterias = (loteria as { fecha?: string }).fecha;
+
+const fechaCorta = (iso?: string | null) => {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-');
+  return `${Number(d)}/${Number(m)}/${y}`;
+};
 ---
 
 <section class="ind" aria-label="Indicadores">
@@ -48,12 +55,13 @@ const listaLoterias = ((loteria as { items?: Loterias[] }).items ?? []).slice(0,
         <ul>
           {listaLoterias.map((l) => (
             <li>
-              <span>{l.sorteo}</span>
-              {l.premio && <strong>{l.premio}</strong>}
+              <span>{l.sorteo.replace('Lotería de ', '')}</span>
+              <strong>{l.numero}</strong>
+              {l.serie && <em>serie {l.serie}</em>}
             </li>
           ))}
         </ul>
-        {listaLoterias[0]?.fecha && <span class="ind-sub">{listaLoterias[0].fecha}</span>}
+        {fechaLoterias && <span class="ind-sub">Sorteo del {fechaCorta(fechaLoterias)}</span>}
       </div>
     )}
   </div>
@@ -178,7 +186,7 @@ const listaLoterias = ((loteria as { items?: Loterias[] }).items ?? []).slice(0,
     font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.09em;
-    text-transform: uppercase;
+
     color: var(--terracota);
   }
   .ind-val {

@@ -1,5 +1,23 @@
 {
-  "_nota": "Resultados de loterías. Se actualiza manualmente o desde el Sheet mientras no exista una fuente estable. Sin items, la franja no muestra loterías.",
-  "fecha": null,
-  "items": []
+  "_nota": "Resultados de loterías. Generado por scripts/loteria.mjs desde fuentes oficiales.",
+  "actualizado": "2026-12-14T00:52:49.088Z",
+  "fecha": "2026-12-12",
+  "items": [
+    {
+      "sorteo": "Lotería de Boyacá",
+      "numero": "5612",
+      "serie": "366",
+      "fecha": "2026-12-12",
+      "numeroSorteo": "4654",
+      "fuente": "https://loteriadeboyaca.gov.co/resultados/"
+    },
+    {
+      "sorteo": "Lotería de Cundinamarca",
+      "numero": "6843",
+      "serie": "019",
+      "fecha": "2026-12-07",
+      "numeroSorteo": "4832",
+      "fuente": "https://www.loteriadecundinamarca.com/"
+    }
+  ]
 }

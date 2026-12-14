@@ -218,7 +218,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
+
   letter-spacing: 0.5px;
   margin-bottom: 0.5rem;
 }
@@ -270,7 +270,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 16px;
   font-size: 0.65rem;
   font-weight: 700;
-  text-transform: uppercase;
+
   margin-bottom: 0.3rem;
 }
 
@@ -334,7 +334,7 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
+
   letter-spacing: 0.5px;
   color: var(--green-700);
   margin-bottom: 0.4rem;
@@ -552,7 +552,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   font-size: 0.75rem;
   color: var(--green-400);
-  text-transform: uppercase;
+
   letter-spacing: 1px;
 }
 

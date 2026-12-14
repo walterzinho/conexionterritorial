@@ -6,6 +6,7 @@ updatedDate: "2026-11-07T20:53:59"
 heroImage: "/noticias/ganaderia-sostenible-de-purace-conquista-mercados-globales-con-sello-de-calidad/ganaderia-sostenible-de-purace-conquista-mercados-globales-con-sello-de-calidad.webp"
 heroFuente: "Ganaderia-1024x576.jpg"
 
+
 heroAlt: "Ganadería Sostenible de Puracé Conquista Mercados Globales."
 referencia: true
 categoria: "ganaderia"

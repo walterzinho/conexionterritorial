@@ -6,6 +6,7 @@ updatedDate: "2026-11-08T11:53:36"
 heroImage: "/noticias/campesinado-sujeto-derechos-dignidad-soberania-alimentaria/campesinado-sujeto-derechos-dignidad-soberania-alimentaria.webp"
 heroFuente: "Campesino-1024x576.jpg"
 
+
 heroAlt: "#Campesino Sujeto de Derechos, Dignidad y Soberanía"
 referencia: true
 categoria: "soycampesino"

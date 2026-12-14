@@ -6,6 +6,7 @@ updatedDate: "2026-11-29T18:02:22"
 heroImage: "/noticias/15-millones-de-campesinos-garantizan-la-comida-del-pais/15-millones-de-campesinos-garantizan-la-comida-del-pais.webp"
 heroFuente: "15-millones-de-campesinos-garantizan-la-comida-del-pais.jpg"
 
+
 heroAlt: "Familia campesina colombiana trabajando en su parcela de montaña con cultivos tradicionales y herramientas de labranza."
 referencia: true
 categoria: "soycampesino"

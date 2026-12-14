@@ -6,6 +6,7 @@ updatedDate: "2026-11-07T20:50:55"
 heroImage: "/noticias/boyaca-punta-morada-papa-trampas-semilla-limpia/boyaca-punta-morada-papa-trampas-semilla-limpia.webp"
 heroFuente: "punta_morada_papa.jpg"
 
+
 heroAlt: "Presencia de Punta Morada Genera Alerta en Boyacá"
 referencia: true
 

@@ -6,7 +6,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import prog from '../data/programacion.json';
-import { SITE_TITLE, MEDIO } from '../consts';
+import { SITE_TITLE, MEDIO, IMAGEN_MUSICA } from '../consts';
 
 const emisora = prog.emisora;
 const programas = prog.programas;
@@ -23,13 +23,69 @@ const SEMANA = [
 ];
 
 const hoy = new Date().getDay();
-const porDia = SEMANA.map((d) => ({
-  ...d,
-  esHoy: d.idx === hoy,
-  lista: programas
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+const aHora = (min: number) =>
+  `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+type Bloque = {
+  tipo: 'programa' | 'musica';
+  inicio: string;
+  fin: string;
+  titulo: string;
+  conductor: string;
+  imagen?: string;
+  esReemision?: boolean;
+};
+
+/** Cada día se arma con la programación real y los huecos rellenos con la franja musical. */
+const porDia = SEMANA.map((d) => {
+  const lista = programas
     .filter((p) => p.dias.includes(d.idx))
-    .sort((a, b) => a.inicio.localeCompare(b.inicio)),
-}));
+    .map((p) => ({ ...p, ini: toMin(p.inicio), finMin: toMin(p.fin) }))
+    .sort((a, b) => a.ini - b.ini);
+
+  const bloques: Bloque[] = [];
+  let cursor = 0;
+
+  for (const p of lista) {
+    if (p.ini - cursor >= 30) {
+      bloques.push({
+        tipo: 'musica',
+        inicio: aHora(cursor),
+        fin: aHora(p.ini),
+        titulo: emisora.sinPrograma.titulo,
+        conductor: emisora.sinPrograma.conductor,
+        imagen: IMAGEN_MUSICA,
+      });
+    }
+    bloques.push({
+      tipo: 'programa',
+      inicio: p.inicio,
+      fin: p.fin,
+      titulo: p.titulo,
+      conductor: p.conductor,
+      imagen: p.imagen,
+      esReemision: p.esReemision,
+    });
+    cursor = Math.max(cursor, p.finMin);
+  }
+
+  if (24 * 60 - cursor >= 30) {
+    bloques.push({
+      tipo: 'musica',
+      inicio: aHora(cursor),
+      fin: '24:00',
+      titulo: emisora.sinPrograma.titulo,
+      conductor: emisora.sinPrograma.conductor,
+      imagen: IMAGEN_MUSICA,
+    });
+  }
+
+  return { ...d, esHoy: d.idx === hoy, bloques, total: lista.length };
+});
 ---
 
 <BaseLayout
@@ -48,46 +104,35 @@ const porDia = SEMANA.map((d) => ({
   </div>
 
   <div class="container">
-    <div class="tabs" id="tabs" role="tablist">
-      {porDia.map((d) => (
-        <button
-          class:list={['tab', { on: d.esHoy }]}
-          role="tab"
-          data-dia={d.idx}
-          aria-selected={d.esHoy ? 'true' : 'false'}
-        >
-          {d.nombre}
-          {d.esHoy && <span class="hoy">hoy</span>}
-        </button>
-      ))}
-    </div>
-
     {porDia.map((d) => (
-      <section class="panel" data-panel={d.idx} hidden={!d.esHoy}>
-        {d.lista.length === 0 ? (
-          <p class="vacio">Sin programas: música continua de la tierrita.</p>
-        ) : (
-          <div class="grid">
-            {d.lista.map((p) => (
-              <article class="prog">
-                <div class="media">
-                  {p.imagen ? (
-                    <img src={p.imagen} alt={p.titulo} loading="lazy" decoding="async" />
-                  ) : (
-                    <div class="sinimg">{p.titulo.slice(0, 1)}</div>
-                  )}
-                  <span class="hora">{p.inicio}</span>
-                  {p.esReemision && <span class="re">Reemisión</span>}
-                </div>
-                <div class="cuerpo">
-                  <h3>{p.titulo}</h3>
-                  <p class="cond">{p.conductor}</p>
-                  <p class="franja">{p.inicio} – {p.fin}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+      <section class="dia-bloque">
+        <header class="dia-cab">
+          <h2>{d.nombre}</h2>
+          {d.esHoy && <span class="hoy">hoy</span>}
+          <span class="cuenta">{d.total} {d.total === 1 ? 'programa' : 'programas'}</span>
+        </header>
+
+        <div class="grid">
+          {d.bloques.map((b) => (
+            <article class:list={['prog', { 'prog--musica': b.tipo === 'musica' }]}>
+              <div class="media">
+                {b.imagen ? (
+                  <img src={b.imagen} alt={b.titulo} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="sinimg">{b.titulo.slice(0, 1)}</div>
+                )}
+                <span class="hora">{b.inicio}</span>
+                {b.tipo === 'programa' && b.esReemision && <span class="re">Reemisión</span>}
+                {b.tipo === 'musica' && <span class="mus">Música</span>}
+              </div>
+              <div class="cuerpo">
+                <h3>{b.titulo}</h3>
+                <p class="cond">{b.conductor}</p>
+                <p class="franja">{b.inicio} – {b.fin}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
     ))}
 
@@ -97,24 +142,6 @@ const porDia = SEMANA.map((d) => ({
     </p>
   </div>
 </BaseLayout>
-
-<script>
-  const tabs = [...document.querySelectorAll('.tab')];
-  const paneles = [...document.querySelectorAll('.panel')];
-
-  function activar(dia) {
-    tabs.forEach((t) => {
-      const on = t.dataset.dia === dia;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    paneles.forEach((p) => {
-      p.hidden = p.dataset.panel !== dia;
-    });
-  }
-
-  tabs.forEach((t) => t.addEventListener('click', () => activar(t.dataset.dia)));
-</script>
 
 <style>
   .hero {
@@ -270,5 +297,61 @@ const porDia = SEMANA.map((d) => ({
     font-size: 0.74rem;
     color: var(--gray-500);
     padding-bottom: 3rem;
+  }
+
+  .dia-bloque {
+    padding: 1.1rem 0 0.6rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .dia-bloque:first-child {
+    padding-top: 0.25rem;
+  }
+  .dia-cab {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .dia-cab h2 {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--terracota-osc);
+  }
+  .cuenta {
+    font-size: 0.7rem;
+    color: var(--gray-500);
+    margin-left: auto;
+  }
+  .hoy {
+    font-size: 0.58rem;
+    font-weight: 800;
+    background: var(--terracota);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0.05rem 0.35rem;
+  }
+  .mus {
+    position: absolute;
+    right: 0.5rem;
+    top: 0.5rem;
+    background: rgba(28, 25, 23, 0.75);
+    color: #fff;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  .prog--musica {
+    border-style: dashed;
+    background: var(--gray-100);
+  }
+  .prog--musica .media img {
+    filter: saturate(0.55) brightness(0.95);
+  }
+  .prog--musica .cuerpo h3 {
+    color: var(--gray-700);
   }
 </style>

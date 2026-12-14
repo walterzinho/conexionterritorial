@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import NewsCard from '../../../../components/NewsCard.astro';
+import Sidebar from '../../../../components/Sidebar.astro';
 import { colorDeCategoria, SITE_URL, SITE_TITLE } from '../../../../consts';
 import { getNotas, urlNota, fechaLarga, aTarjeta, type Nota } from '../../../../lib/posts';
 
@@ -76,7 +77,8 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <article class="articulo-wrap">
-    <div class="container">
+    <div class="container layout-2col">
+      <div>
       <nav class="migas" aria-label="Ruta">
         <a href="/">Inicio</a>
         <span>/</span>
@@ -137,6 +139,13 @@ const jsonLd = [
           </div>
         </section>
       )}
+      </div>
+
+      <Sidebar
+        categoria={nota.data.categoria}
+        categoriaLabel={nota.data.categoriaLabel}
+        excluirId={nota.id}
+      />
     </div>
   </article>
 </BaseLayout>
@@ -144,9 +153,6 @@ const jsonLd = [
 <style>
   .articulo-wrap {
     padding-bottom: 3rem;
-  }
-  .container {
-    max-width: 860px;
   }
   .migas {
     display: flex;

@@ -84,6 +84,22 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 1.5rem;
 }
 
+/* Estructura de dos columnas con sidebar lateral (todas las páginas) */
+.layout-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 2rem;
+  align-items: start;
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+@media (max-width: 980px) {
+  .layout-2col {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
 /* Header */
 .header {
   background: linear-gradient(135deg, var(--green-900), var(--green-800));

@@ -13,6 +13,7 @@ export const CREDITOS = {
 };
 export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
+export const IMAGEN_MUSICA = '/programacion/musica.jpg';
 export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';
 export const SLOGAN_SECONDARY = 'La Emisora Digital del Campo Colombiano';
@@ -36,6 +37,17 @@ export const SOCIAL = {
   instagram: 'https://instagram.com/vocescampesinas',
   youtube: 'https://youtube.com/@vocescampesinas',
   tiktok: 'https://tiktok.com/@vocescampesinas',
+};
+
+/**
+ * Canales de contacto. Deja en null lo que no exista: la página omite la fila
+ * en lugar de mostrar un dato de relleno.
+ */
+export const CONTACTO = {
+  correo: 'contacto@vocescampesinas.co',
+  whatsapp: null as string | null,
+  telefono: null as string | null,
+  ciudad: 'La Palma, Cundinamarca',
 };
 
 /** Paleta de acentos; se rota por categoría para que cada una tenga color propio. */

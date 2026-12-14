@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import { CATEGORIES, colorDeCategoria, SITE_URL } from '../../consts';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
@@ -37,20 +38,24 @@ const jsonLd = {
     </div>
   </div>
 
-  <div class="container">
-    <CategoryChips activa={cat.slug} />
+  <div class="container layout-2col">
+    <div>
+      <CategoryChips activa={cat.slug} />
 
-    {lista.length > 0 ? (
-      <div class="grid">
-        {lista.map((t) => <NewsCard {...t} />)}
-      </div>
-    ) : (
-      <div class="vacio">
-        <h2>Todavía no hay notas en {cat.label}</h2>
-        <p>Estamos preparando contenido para esta sección.</p>
-        <a href="/noticias">Ver todas las noticias →</a>
-      </div>
-    )}
+      {lista.length > 0 ? (
+        <div class="grid">
+          {lista.map((t) => <NewsCard {...t} />)}
+        </div>
+      ) : (
+        <div class="vacio">
+          <h2>Todavía no hay notas en {cat.label}</h2>
+          <p>Estamos preparando contenido para esta sección.</p>
+          <a href="/noticias">Ver todas las noticias →</a>
+        </div>
+      )}
+    </div>
+
+    <Sidebar categoria={cat.slug} categoriaLabel={cat.label} />
   </div>
 </BaseLayout>
 

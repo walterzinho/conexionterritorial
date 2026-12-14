@@ -5,10 +5,31 @@
  * cambia aquí después de correr scripts/sync-programacion.mjs.
  */
 import prog from '../data/programacion.json';
+import { IMAGEN_MUSICA } from '../consts';
 
-const programas = [...prog.programas].sort((a, b) => a.inicio.localeCompare(b.inicio));
+const { titulo = 'Programas de hoy' } = Astro.props as { titulo?: string };
+
+// Solo la programación de hoy; si el día no tiene programas, queda la franja musical.
+const hoy = new Date().getDay();
+const delDia = prog.programas
+  .filter((p) => p.dias.includes(hoy))
+  .sort((a, b) => a.inicio.localeCompare(b.inicio));
+
+const programas = delDia.length
+  ? delDia
+  : [
+      {
+        id: 'musica',
+        titulo: prog.emisora.sinPrograma.titulo,
+        conductor: prog.emisora.sinPrograma.conductor,
+        inicio: '',
+        fin: '',
+        dias: [hoy],
+        imagen: IMAGEN_MUSICA,
+        esReemision: false,
+      },
+    ];
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-const { titulo = 'Programación destacada' } = Astro.props as { titulo?: string };
 ---
 
 <section class="promos" aria-label={titulo}>
@@ -31,7 +52,7 @@ const { titulo = 'Programación destacada' } = Astro.props as { titulo?: string 
             ) : (
               <div class="sinimg">{p.titulo.slice(0, 1)}</div>
             )}
-            <span class="promo-hora">{p.inicio}</span>
+            {p.inicio && <span class="promo-hora">{p.inicio}</span>}
           </div>
           <div class="promo-body">
             <h3>{p.titulo}</h3>

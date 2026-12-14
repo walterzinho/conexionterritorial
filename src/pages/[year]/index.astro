@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import { getNotas, agruparPorAnioMes, aTarjeta } from '../../lib/posts';
 
@@ -30,8 +31,9 @@ const bloques = agruparPorAnioMes(delAnio).filter((b) => b.anio === anio);
     </div>
   </div>
 
-  <div class="container">
-    {bloques.map((b) =>
+  <div class="container layout-2col">
+    <div>
+      {bloques.map((b) =>
       b.meses.map((mes) => (
         <section class="mes">
           <h2 class="mes-titulo">
@@ -47,6 +49,9 @@ const bloques = agruparPorAnioMes(delAnio).filter((b) => b.anio === anio);
       ))
     )}
     <div class="volver"><a href="/archivo">← Archivo completo</a></div>
+    </div>
+
+    <Sidebar />
   </div>
 </BaseLayout>
 

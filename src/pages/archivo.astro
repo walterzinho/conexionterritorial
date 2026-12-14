@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
 import { getNotas, agruparPorAnioMes, urlNota } from '../lib/posts';
 
 const notas = await getNotas();
@@ -19,36 +20,40 @@ const archivo = agruparPorAnioMes(notas);
     </div>
   </div>
 
-  <div class="container">
-    {archivo.map((bloque) => (
-      <section class="anio">
-        <h2 class="anio-titulo">
-          <a href={`/${bloque.anio}/`}>{bloque.anio}</a>
-          <span>{bloque.total} notas</span>
-        </h2>
+  <div class="container layout-2col">
+    <div>
+      {archivo.map((bloque) => (
+        <section class="anio">
+          <h2 class="anio-titulo">
+            <a href={`/${bloque.anio}/`}>{bloque.anio}</a>
+            <span>{bloque.total} notas</span>
+          </h2>
 
-        {bloque.meses.map((mes) => (
-          <div class="mes">
-            <h3 class="mes-titulo">
-              <a href={`/${bloque.anio}/${String(mes.mes + 1).padStart(2, '0')}/`}>
-                {mes.nombre} <span>{mes.total}</span>
-              </a>
-            </h3>
-            <ul>
-              {mes.notas.map((n) => (
-                <li>
-                  <span class="dia">{String(n.data.pubDate.getDate()).padStart(2, '0')}</span>
-                  <a href={urlNota(n)}>{n.data.title}</a>
-                  <span class="cat">{n.data.categoriaLabel}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
-    ))}
+          {bloque.meses.map((mes) => (
+            <div class="mes">
+              <h3 class="mes-titulo">
+                <a href={`/${bloque.anio}/${String(mes.mes + 1).padStart(2, '0')}/`}>
+                  {mes.nombre} <span>{mes.total}</span>
+                </a>
+              </h3>
+              <ul>
+                {mes.notas.map((n) => (
+                  <li>
+                    <span class="dia">{String(n.data.pubDate.getDate()).padStart(2, '0')}</span>
+                    <a href={urlNota(n)}>{n.data.title}</a>
+                    <span class="cat">{n.data.categoriaLabel}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
 
-    {notas.length === 0 && <p class="vacio">Aún no hay notas publicadas.</p>}
+      {notas.length === 0 && <p class="vacio">Aún no hay notas publicadas.</p>}
+    </div>
+
+    <Sidebar />
   </div>
 </BaseLayout>
 

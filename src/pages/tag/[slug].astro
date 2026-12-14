@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import { SITE_URL } from '../../consts';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
@@ -45,13 +46,17 @@ const jsonLd = {
     </div>
   </div>
 
-  <div class="container">
-    <div class="grid">
-      {lista.map((t) => <NewsCard {...t} />)}
+  <div class="container layout-2col">
+    <div>
+      <div class="grid">
+        {lista.map((t) => <NewsCard {...t} />)}
+      </div>
+      <div class="volver">
+        <a href="/noticias">← Todas las noticias</a>
+      </div>
     </div>
-    <div class="volver">
-      <a href="/noticias">← Todas las noticias</a>
-    </div>
+
+    <Sidebar />
   </div>
 </BaseLayout>
 

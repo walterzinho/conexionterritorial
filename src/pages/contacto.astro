@@ -1,66 +1,324 @@
 ---
-import '../styles/global.css';
+/**
+ * Contacto y escucha. Los canales viven en CONTACTO (src/consts.ts):
+ * si un dato no existe, la fila no se muestra (nada de números de relleno).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { CONTACTO, MEDIO, SLOGAN_PORTAL, SITE_TITLE, SOCIAL, STREAM_URL } from '../consts';
 
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import StreamPlayer from '../components/StreamPlayer.astro';
-import { SITE_TITLE } from '../consts';
+const canales = [
+  CONTACTO.correo && {
+    icono: '✉️',
+    titulo: 'Correo',
+    texto: CONTACTO.correo,
+    href: `mailto:${CONTACTO.correo}`,
+    nota: 'Noticias, denuncias del territorio, colaboraciones y pauta.',
+  },
+  CONTACTO.whatsapp && {
+    icono: '💬',
+    titulo: 'WhatsApp',
+    texto: CONTACTO.whatsapp,
+    href: `https://wa.me/${CONTACTO.whatsapp.replace(/\D/g, '')}`,
+    nota: 'Mensajes de voz y audios para la emisión.',
+  },
+  CONTACTO.telefono && {
+    icono: '📞',
+    titulo: 'Teléfono',
+    texto: CONTACTO.telefono,
+    href: `tel:${CONTACTO.telefono.replace(/\s/g, '')}`,
+    nota: 'Lunes a viernes, horario de oficina.',
+  },
+].filter(Boolean) as { icono: string; titulo: string; texto: string; href: string; nota: string }[];
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="/logos/Logo Voces 4 mini.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contacto — {SITE_TITLE}</title>
-    
-  </head>
-  <body>
-    <Header currentPath="/contacto" />
+<BaseLayout
+  title="Contacto y escucha"
+  description={`Escríbenos, envíanos tu noticia o escucha ${MEDIO} en vivo. ${SLOGAN_PORTAL}.`}
+  currentPath="/contacto"
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Contacto</p>
+      <h1>Escríbenos y escúchanos</h1>
+      <p class="sub">
+        La radio y el portal se alimentan de lo que pasa en el territorio. Cuéntanos qué está
+        pasando en tu vereda o municipio.
+      </p>
+    </div>
+  </div>
 
-    <div class="page-hero">
-      <div class="container">
-        <h1>Contacto y Red de Información Territorial</h1>
-        <p>¿Tienes una noticia, un programa o quieres aportar a la radio comunitaria? Escríbenos.</p>
-      </div>
+  <div class="container layout-2col">
+    <div>
+      <section class="canales">
+        {canales.map((c) => (
+          <a class="canal" href={c.href}>
+            <span class="canal-icono">{c.icono}</span>
+            <span class="canal-txt">
+              <strong>{c.titulo}</strong>
+              <span class="canal-dato">{c.texto}</span>
+              <span class="canal-nota">{c.nota}</span>
+            </span>
+          </a>
+        ))}
+      </section>
+
+      <section class="bloque">
+        <h2>Cómo escucharnos</h2>
+        <ul class="escucha">
+          <li>
+            <strong>Barra inferior del portal</strong>
+            <span>El botón de play sigue sonando mientras navegas entre notas y secciones.</span>
+          </li>
+          <li>
+            <strong>Stream directo</strong>
+            <a href={STREAM_URL} target="_blank" rel="noopener">Abrir el audio en una pestaña</a>
+          </li>
+          <li>
+            <strong>Programación</strong>
+            <a href="/programacion">Ver la parrilla de la semana</a>
+          </li>
+          <li>
+            <strong>La emisora</strong>
+            <a href="/emisora">Quiénes somos y qué hacemos</a>
+          </li>
+        </ul>
+        <p class="fino">
+          Si estás en el celular y el audio no arranca, revisa que el navegador tenga permiso de
+          reproducción con datos móviles.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Redes</h2>
+        <div class="redes">
+          <a href={SOCIAL.facebook} target="_blank" rel="noopener">Facebook</a>
+          <a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram</a>
+          <a href={SOCIAL.youtube} target="_blank" rel="noopener">YouTube</a>
+          <a href={SOCIAL.tiktok} target="_blank" rel="noopener">TikTok</a>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <h2>Enviar un mensaje</h2>
+        <p class="fino">
+          El formulario abre tu correo con los datos ya escritos; así el mensaje sale desde tu
+          propia cuenta y queda copia para ti.
+        </p>
+        <form class="form" id="formContacto" action={`mailto:${CONTACTO.correo}`} method="post">
+          <label>
+            Nombre u organización
+            <input type="text" name="nombre" id="fNombre" required />
+          </label>
+          <label>
+            Tu correo
+            <input type="email" name="correo" id="fCorreo" required />
+          </label>
+          <label>
+            Asunto
+            <select name="asunto" id="fAsunto">
+              <option>Noticia del territorio</option>
+              <option>Colaboración o alianza</option>
+              <option>Pauta y publicidad</option>
+              <option>Saludo a la emisora</option>
+            </select>
+          </label>
+          <label>
+            Mensaje
+            <textarea name="mensaje" id="fMensaje" rows="5" required></textarea>
+          </label>
+          <button type="submit">Abrir correo para enviar</button>
+        </form>
+      </section>
     </div>
 
-    <section class="contact-section">
-      <div class="contact-grid">
-        <div class="contact-info">
-          <h3 style="color: var(--green-900);">Comunícate con Voces Campesinas</h3>
-          <p>Estamos ubicados en Cundinamarca, conectando las veredas y municipios de Colombia con el mundo.</p>
-          
-          <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
-            <div>
-              <strong>📧 Correo electrónico:</strong>
-              <p style="color: var(--green-700);">contacto@vocescampesinas.co</p>
-            </div>
-            <div>
-              <strong>💬 WhatsApp Comunitario:</strong>
-              <p style="color: var(--green-700);">+57 (300) 000-0000</p>
-            </div>
-            <div>
-              <strong>📻 Emisora Digital:</strong>
-              <p style="color: var(--green-700);">Transmisión 24/7 en vivo</p>
-            </div>
-          </div>
-        </div>
+    <Sidebar />
+  </div>
+</BaseLayout>
 
-        <div>
-          <form class="contact-form" onSubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito! Gracias por comunicarte con Voces Campesinas.');">
-            <h3 style="color: var(--green-900); margin-bottom: 0.5rem;">Envíanos un mensaje</h3>
-            <input type="text" placeholder="Tu Nombre o Organización" required />
-            <input type="email" placeholder="Tu Correo Electrónico" required />
-            <input type="text" placeholder="Asunto (ej. Noticia, Colaboración RIT, Saludo)" required />
-            <textarea placeholder="Escribe tu mensaje aquí..." required></textarea>
-            <button type="submit">Enviar Mensaje</button>
-          </form>
-        </div>
-      </div>
-    </section>
+<script>
+  const form = document.getElementById('formContacto') as HTMLFormElement | null;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value ?? '';
+    const asunto = `${v('fAsunto')} — ${v('fNombre')}`;
+    const cuerpo = `${v('fMensaje')}\n\n---\n${v('fNombre')}\n${v('fCorreo')}`;
+    const destino = form.getAttribute('action') ?? '';
+    window.location.href = `${destino}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  });
+</script>
 
-    <Footer />
-    <StreamPlayer />
-  </body>
-</html>
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.2rem 0 1.8rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0.15rem 0 0.3rem;
+  }
+  .sub {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 60ch;
+  }
+
+  .canales {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .canal {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 0.8rem 0.9rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .canal:hover {
+    border-color: var(--terracota);
+  }
+  .canal-icono {
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+  .canal-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .canal-txt strong {
+    font-size: 0.82rem;
+    color: var(--terracota-osc);
+  }
+  .canal-dato {
+    font-size: 0.86rem;
+    color: var(--ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .canal-nota {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+
+  .bloque {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 1rem 1.1rem 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.7rem;
+  }
+  .escucha {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .escucha li {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.84rem;
+    color: var(--gray-700);
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.4rem;
+  }
+  .escucha strong {
+    color: var(--ink);
+    font-size: 0.86rem;
+  }
+  .escucha a {
+    color: var(--terracota);
+    font-weight: 600;
+  }
+  .fino {
+    font-size: 0.76rem;
+    color: var(--gray-500);
+    margin-top: 0.6rem;
+  }
+  .redes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .redes a {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--linea);
+    border-radius: 5px;
+    color: var(--gray-700);
+    text-decoration: none;
+  }
+  .redes a:hover {
+    border-color: var(--terracota);
+    color: var(--terracota);
+  }
+  .form {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 520px;
+  }
+  .form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--gray-600);
+  }
+  .form input,
+  .form select,
+  .form textarea {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--linea);
+    border-radius: 5px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .form input:focus,
+  .form select:focus,
+  .form textarea:focus {
+    outline: 2px solid var(--ocre);
+    outline-offset: 1px;
+  }
+  .form button {
+    justify-self: start;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    background: var(--terracota);
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .form button:hover {
+    background: #c9491f;
+  }
+</style>

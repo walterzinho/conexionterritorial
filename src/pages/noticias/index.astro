@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
 const notas = await getNotas();
@@ -32,12 +33,16 @@ const jsonLd = {
     </div>
   </div>
 
-  <div class="container">
-    <CategoryChips activa={null} todasHref="/noticias" />
+  <div class="container layout-2col">
+    <div>
+      <CategoryChips activa={null} todasHref="/noticias" />
 
-    <div class="grid">
-      {todos.map((t) => <NewsCard {...t} />)}
+      <div class="grid">
+        {todos.map((t) => <NewsCard {...t} />)}
+      </div>
     </div>
+
+    <Sidebar />
   </div>
 </BaseLayout>
 

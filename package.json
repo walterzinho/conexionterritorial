@@ -15,7 +15,9 @@
     "loteria": "node scripts/loteria.mjs",
     "imagenes": "node scripts/localizar-imagenes.mjs",
     "imagenes:aplicar": "node scripts/localizar-imagenes.mjs --aplicar",
-    "conciliar": "node scripts/conciliar-sheet.mjs"
+    "conciliar": "node scripts/conciliar-sheet.mjs",
+    "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
+    "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

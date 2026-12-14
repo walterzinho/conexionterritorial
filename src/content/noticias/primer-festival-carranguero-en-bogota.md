@@ -5,6 +5,7 @@ pubDate: "2026-11-03T20:51:51"
 updatedDate: "2026-11-03T21:07:20"
 heroImage: "/noticias/primer-festival-carranguero-en-bogota/primer-festival-carranguero-en-bogota.webp"
 heroAlt: "Primer Festival Carranguero en Bogotá"
+tipoImagen: "oficial"
 referencia: true
 categoria: "eventos"
 categoriaLabel: "Eventos"

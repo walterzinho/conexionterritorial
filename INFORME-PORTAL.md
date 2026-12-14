@@ -55,11 +55,18 @@ Reglas:
 4. Categorías: se toma **la primera** de la columna `Categoría` (viene con dos separadas por coma).
 5. Imágenes: columnas `Imagen archivo` (nombre del archivo) e `Imagen ruta local` (referencia interna).
    El nombre lo define quien escribe el contenido.
+6. Procedencia de la foto: columna **`Tipo de imagen`** (lista desplegable, última columna):
+   - `Referencia` → ilustrativa o generada con IA. Lleva el sello **"Imagen de referencia"**.
+   - `Oficial` → afiche, cartel o pieza publicada por la entidad. Lleva el sello **"Imagen oficial"**.
+   - `Propia` → foto tomada por la emisora o enviada por la comunidad. **No lleva sello.**
+   - Vacía = `Referencia`. Para las notas ya publicadas, después de marcar la columna se corre
+     `node scripts/sincronizar-tipo-imagen.mjs --aplicar`, que pasa el valor al frontmatter
+     (`tipoImagen`) cruzando `codigoSheet`, slug o título.
 
 Columnas reconocidas: `Item`, `Código`, `Fecha`, `Territorio`, `URL Fuente`, `Título SEO`, `Slug`,
 `Extracto`, `Contenido Artículo`, `Categoría`, `Etiquetas`, `Imagen archivo`, `Imagen ruta local`,
 `Texto Alternativo Imagen Destacada`, `Generado`, `Aprobado Para Publicar`, `Publicado`,
-`Preparado`, `Publicitado`, `URL Portal`.
+`Preparado`, `Publicitado`, `URL Portal`, `Tipo de imagen`.
 
 **Bloqueo actual:** para *escribir* el `Publicado` de vuelta hace falta la llave JSON del service
 account `hermes-sheet@voces-campesinas.iam.gserviceaccount.com`. Leer ya funciona porque el enlace
@@ -91,6 +98,10 @@ npm run loteria             # resultados de loterías
 node scripts/sync-programacion.mjs
 node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
+npm run imagenes            # qué notas ya tienen su foto en imagenes-entrada/
+npm run imagenes:aplicar    # copia la foto, la optimiza y actualiza la nota
+node scripts/sincronizar-tipo-imagen.mjs [--aplicar]   # Tipo de imagen del Sheet → nota
+npm run conciliar           # notas del sitio que no tienen fila en el Sheet
 ```
 
 ---
@@ -99,7 +110,8 @@ node scripts/import-wp.mjs  # solo para reimportar el WordPress
 
 - **Nada en mayúsculas sostenidas**: títulos, botones, categorías y nombres van en caja normal.
   Solo la primera letra; artículos y preposiciones en minúscula.
-- Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto.
+- Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto; los
+  afiches oficiales llevan **"Imagen oficial"**; las fotos propias o enviadas no llevan sello.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
 - La publicidad rota una pieza distinta por cada cambio de página.
 

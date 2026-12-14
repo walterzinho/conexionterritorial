@@ -14,6 +14,13 @@ const noticias = defineCollection({
     heroAlt: z.string().optional(),
     /** true si la imagen es ilustrativa/generada: se avisa en el pie de foto. */
     referencia: z.boolean().default(false),
+    /**
+     * Procedencia de la portada. Si falta, se deduce de `referencia`.
+     *  referencia = ilustrativa o generada con IA (lleva aviso en el pie)
+     *  oficial    = afiche, cartel o pieza publicada por la entidad (lleva sello)
+     *  propia     = foto tomada por la emisora o enviada por la comunidad (sin sello)
+     */
+    tipoImagen: z.enum(['referencia', 'oficial', 'propia']).optional(),
     /** Versión con sello para descarga; si falta, se usa heroImage. */
     descargaImage: z.string().optional(),
     categoria: z.string(),

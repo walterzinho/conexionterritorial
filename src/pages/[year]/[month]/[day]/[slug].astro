@@ -26,6 +26,7 @@ const { nota, todas } = Astro.props as { nota: Nota; todas: Nota[] };
 const { Content } = await render(nota as any);
 const url = urlNota(nota);
 const accent = colorDeCategoria(nota.data.categoria);
+const tipoImagen = nota.data.tipoImagen ?? (nota.data.referencia ? 'referencia' : 'propia');
 
 const relacionadas = todas
   .filter((n) => n.id !== nota.id)
@@ -105,7 +106,8 @@ const jsonLd = [
           <img src={nota.data.heroImage} alt={nota.data.heroAlt ?? nota.data.title} />
           <figcaption>
             <span class="pie">{nota.data.heroAlt}</span>
-            {nota.data.referencia && <span class="ref">Imagen de referencia</span>}
+            {tipoImagen === 'referencia' && <span class="ref">Imagen de referencia</span>}
+            {tipoImagen === 'oficial' && <span class="ref oficial">Imagen oficial</span>}
           </figcaption>
         </figure>
       )}
@@ -220,6 +222,10 @@ const jsonLd = [
   }
   .portada .pie {
     flex: 1 1 60%;
+  }
+  .ref.oficial {
+    color: var(--oliva);
+    border-color: var(--oliva);
   }
   .ref {
     font-family: var(--font-sans);

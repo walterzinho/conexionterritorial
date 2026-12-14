@@ -221,6 +221,13 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
   }
 
   const [anio, mes, dia] = fecha.split('-');
+  // Procedencia de la foto: la decide el equipo en la hoja; si falta, es de referencia.
+  const tipoTexto = String(datos[col['Tipo de imagen']] ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+  const tipoImagen = ['referencia', 'oficial', 'propia'].includes(tipoTexto) ? tipoTexto : 'referencia';
   const urlPortal = `${SITE_URL}/${anio}/${mes}/${dia}/${slug}/`;
   const extracto = String(datos[col['Extracto o Resumen']] ?? '').trim().slice(0, 300);
 
@@ -231,7 +238,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     `pubDate: "${fecha}T08:00:00-05:00"`,
     ...(heroImage ? [`heroImage: ${comillas(heroImage)}`] : []),
     `heroAlt: ${comillas(String(datos[col['Texto Alternativo Imagen Destacada']] ?? titulo))}`,
-    'referencia: true',
+    `tipoImagen: ${comillas(tipoImagen)}`,
     `categoria: ${comillas(categoria)}`,
     `categoriaLabel: ${comillas(etiquetaDe[categoria])}`,
     etiquetas.length ? `tags: [${etiquetas.map((t) => `{ slug: ${comillas(t.slug)}, name: ${comillas(t.name)} }`).join(', ')}]` : 'tags: []',

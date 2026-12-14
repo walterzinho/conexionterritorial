@@ -9,7 +9,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "publicar": "node scripts/publicar.mjs",
+    "publicar:aplicar": "node scripts/publicar.mjs --aplicar",
+    "loteria": "node scripts/loteria.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

@@ -29,6 +29,9 @@ const {
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const fullTitle = title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITLE}`;
 
+// Las imágenes locales ("/noticias/…") tienen que salir absolutas en Open Graph.
+const ogImage = image ? new URL(image, SITE_URL).href : undefined;
+
 // Titulares de la cinta: se generan en el build, así que la cinta aparece en todas las páginas
 // sin pedir nada al navegador.
 const etiquetaDe = (slug?: string) => CATEGORIES.find((c) => c.slug === slug)?.label ?? slug ?? '';
@@ -58,11 +61,11 @@ const titulares = (await getNotas()).slice(0, 8).map((n) => ({
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    {image && <meta name="twitter:image" content={image} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 

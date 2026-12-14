@@ -9,12 +9,13 @@ const noticias = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    heroImage: z.string().url().optional(),
+    /** Ruta local (/noticias/...) o URL absoluta (WordPress). */
+    heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
     /** true si la imagen es ilustrativa/generada: se avisa en el pie de foto. */
     referencia: z.boolean().default(false),
     /** Versión con sello para descarga; si falta, se usa heroImage. */
-    descargaImage: z.string().url().optional(),
+    descargaImage: z.string().optional(),
     categoria: z.string(),
     categoriaLabel: z.string(),
     tags: z.array(z.object({ slug: z.string(), name: z.string() })).default([]),

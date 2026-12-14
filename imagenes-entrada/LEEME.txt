@@ -1,0 +1,2 @@
+Aquí el equipo deja las imágenes con el nombre exacto que escribió en la columna "Imagen archivo" del Sheet.
+El script scripts/publicar.mjs las copia a public/noticias/<slug>/ al publicar.

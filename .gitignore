@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Insumos del equipo editorial (no se versionan)
+imagenes-entrada/*
+!imagenes-entrada/LEEME.txt
+.borrador/

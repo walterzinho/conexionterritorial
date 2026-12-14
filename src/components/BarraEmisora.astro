@@ -31,17 +31,18 @@ const total = prog.programas.length;
 
     <a class="vc-link" href="/programacion">Programación</a>
 
+    <input
+      class="vc-vol"
+      id="vcVol"
+      type="range"
+      min="0"
+      max="1"
+      step="0.05"
+      value="1"
+      aria-label="Volumen"
+    />
+
     <div class="vc-right">
-      <input
-        class="vc-vol"
-        id="vcVol"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value="1"
-        aria-label="Volumen"
-      />
       <ClimaBarra />
     </div>
   </div>

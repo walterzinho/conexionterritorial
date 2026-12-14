@@ -6,6 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
 import loteria from '../data/loteria.json';
+import baloto from '../data/baloto.json';
 import precios from '../data/precios.json';
 
 const sorteos = (loteria.items ?? []) as {
@@ -23,16 +24,25 @@ const listaPrecios = (precios.items ?? []) as {
   unidad?: string;
 }[];
 
+const juegos = (baloto.juegos ?? []) as {
+  juego: string;
+  sorteo?: string;
+  fecha?: string;
+  numeros?: string[];
+  extra?: string;
+  extraEtiqueta?: string;
+  colores?: { color: string; valor: string }[];
+}[];
+
 const fecha = (iso?: string | null) => {
   if (!iso) return '—';
   const [y, m, d] = iso.split('-');
   return `${Number(d)}/${Number(m)}/${y}`;
 };
 
-const actualizado = new Date(loteria.actualizado).toLocaleString('es-CO', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+const actualizado = new Date(loteria.actualizado)
+  .toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+  .replace(/\.$/, '');
 ---
 
 <BaseLayout
@@ -86,6 +96,47 @@ const actualizado = new Date(loteria.actualizado).toLocaleString('es-CO', {
         <p class="fino">
           Datos informativos. Los únicos resultados válidos son los del acta firmada de cada sorteo.
         </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Baloto, Revancha, MiLoto y ColorLOTO</h2>
+        {juegos.length > 0 ? (
+          <div class="tabla-wrap">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Juego</th>
+                  <th>Sorteo</th>
+                  <th>Resultado</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {juegos.map((j) => (
+                  <tr>
+                    <td class="nombre">{j.juego}</td>
+                    <td class="num">{j.sorteo ? `#${j.sorteo}` : '—'}</td>
+                    <td>
+                      <span class="bolas">
+                        {j.numeros?.map((n) => <b class="bola">{n}</b>)}
+                        {j.extra && (
+                          <b class="bola extra" title={`${j.extraEtiqueta ?? ''} ${j.extra}`}>
+                            {j.extra}
+                          </b>
+                        )}
+                        {j.colores?.map((c) => <b class:list={['bola', `c-${c.color}`]}>{c.valor}</b>)}
+                      </span>
+                    </td>
+                    <td class="num">{fecha(j.fecha)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="vacio">Sin resultados cargados de baloto.com.</p>
+        )}
+        <p class="fino">Baloto y Revancha: cinco balotas y una superbalota. MiLoto: cinco balotas.</p>
       </section>
 
       <section class="bloque">
@@ -211,6 +262,60 @@ const actualizado = new Date(loteria.actualizado).toLocaleString('es-CO', {
     white-space: nowrap;
     color: var(--oliva);
     font-weight: 600;
+  }
+  .bolas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+  }
+  .bola {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: #f3ede2;
+    color: var(--ink);
+    border: 1px solid var(--linea);
+  }
+  .bola.extra {
+    background: var(--terracota);
+    color: #fff;
+    border-color: var(--terracota);
+  }
+  .bola.c-yellow {
+    background: #f5c518;
+    border-color: #d9ab00;
+    color: #1c1917;
+  }
+  .bola.c-blue {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .bola.c-red {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .bola.c-white {
+    background: #fff;
+    border-color: #b9b2a6;
+    color: var(--ink);
+  }
+  .bola.c-black {
+    background: #1c1917;
+    border-color: #1c1917;
+    color: #fff;
+  }
+  .bola.c-green {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
   }
   .vacio {
     font-size: 0.82rem;

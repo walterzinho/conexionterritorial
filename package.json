@@ -17,7 +17,8 @@
     "imagenes:aplicar": "node scripts/localizar-imagenes.mjs --aplicar",
     "conciliar": "node scripts/conciliar-sheet.mjs",
     "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
-    "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar"
+    "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar",
+    "baloto": "node scripts/baloto.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

@@ -29,8 +29,9 @@ const total = prog.programas.length;
       <span class="vc-next-txt" id="vcNextTxt">—</span>
     </div>
 
+    <a class="vc-link" href="/programacion">Programación</a>
+
     <div class="vc-right">
-      <ClimaBarra />
       <input
         class="vc-vol"
         id="vcVol"
@@ -41,7 +42,7 @@ const total = prog.programas.length;
         value="1"
         aria-label="Volumen"
       />
-      <a class="vc-link" href="/programacion">Programación</a>
+      <ClimaBarra />
     </div>
   </div>
 </div>
@@ -329,6 +330,9 @@ const total = prog.programas.length;
     color: var(--ocre-claro);
     text-decoration: none;
     white-space: nowrap;
+    padding-left: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
   }
   .vc-link:hover {
     text-decoration: underline;

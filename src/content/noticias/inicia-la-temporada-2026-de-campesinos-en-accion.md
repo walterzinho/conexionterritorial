@@ -5,7 +5,7 @@ pubDate: "2026-05-09T11:56:00"
 updatedDate: "2026-11-03T17:49:51"
 heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Imagen-destacada-MCEA-1024x576.png"
 heroAlt: "Inicia La Temporada 2026 de Campesinos en Acción"
-referencia: true
+tipoImagen: "promocion"
 descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/07/Imagen-destacada-MCEA-1024x576.png"
 categoria: "programacion"
 categoriaLabel: "Programación"

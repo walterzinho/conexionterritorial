@@ -17,10 +17,11 @@ const noticias = defineCollection({
     /**
      * Procedencia de la portada. Si falta, se deduce de `referencia`.
      *  referencia = ilustrativa o generada con IA (lleva aviso en el pie)
-     *  oficial    = afiche, cartel o pieza publicada por la entidad (lleva sello)
-     *  propia     = foto tomada por la emisora o enviada por la comunidad (sin sello)
+     *  propia     = foto tomada por la emisora o enviada por la comunidad (lleva sello)
+     *  oficial    = afiche, cartel o pieza publicada por la entidad (sin sello)
+     *  promocion  = pieza gráfica de la propia emisora: promo, portada de programa, pauta (sin sello)
      */
-    tipoImagen: z.enum(['referencia', 'oficial', 'propia']).optional(),
+    tipoImagen: z.enum(['referencia', 'oficial', 'propia', 'promocion']).optional(),
     /** Versión con sello para descarga; si falta, se usa heroImage. */
     descargaImage: z.string().optional(),
     categoria: z.string(),

@@ -42,7 +42,7 @@ const sinCodigo = [];
 for (const r of cuerpo) {
   if (!String(r[col['Código']] ?? '').trim()) continue;
   const tipo = normal(r[col['Tipo de imagen']]);
-  const valor = ['oficial', 'propia', 'referencia'].includes(tipo) ? tipo : null;
+  const valor = ['oficial', 'propia', 'referencia', 'promocion'].includes(tipo) ? tipo : null;
   const registro = {
     codigo: String(r[col['Código']]).trim(),
     slug: String(r[col['Slug']] ?? '').trim(),

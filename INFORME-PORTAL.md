@@ -53,20 +53,21 @@ Reglas:
 2. Redacción revisa y marca **`Aprobado Para Publicar` = TRUE**.
 3. El importador publica solo esas filas y luego marca **`Publicado` = TRUE**, para no repetir.
 4. Categorías: se toma **la primera** de la columna `Categoría` (viene con dos separadas por coma).
-5. Imágenes: columnas `Imagen archivo` (nombre del archivo) e `Imagen ruta local` (referencia interna).
-   El nombre lo define quien escribe el contenido.
-6. Procedencia de la foto: columna **`Tipo de imagen`** (lista desplegable, última columna):
+5. Imágenes: columna `Imagen archivo` (nombre del archivo). El nombre lo define quien escribe el contenido.
+6. Procedencia de la foto: columna **`Tipo de imagen`** (lista desplegable, va junto a `Imagen archivo`):
    - `Referencia` → ilustrativa o generada con IA. Lleva el sello **"Imagen de referencia"**.
    - `Propia` → foto tomada por la emisora o enviada por la comunidad. Lleva el sello **"Imagen propia"**.
    - `Oficial` → afiche, cartel o pieza publicada por la entidad. **No lleva sello.**
+   - `Promoción` → pieza gráfica de la propia emisora (promo de un programa, publicidad, portada
+     institucional). **No lleva sello.**
    - Vacía = `Referencia`. Para las notas ya publicadas, después de marcar la columna se corre
      `node scripts/sincronizar-tipo-imagen.mjs --aplicar`, que pasa el valor al frontmatter
      (`tipoImagen`) cruzando `codigoSheet`, slug o título.
 
 Columnas reconocidas: `Item`, `Código`, `Fecha`, `Territorio`, `URL Fuente`, `Título SEO`, `Slug`,
-`Extracto`, `Contenido Artículo`, `Categoría`, `Etiquetas`, `Imagen archivo`, `Imagen ruta local`,
+`Extracto`, `Contenido Artículo`, `Categoría`, `Etiquetas`, `Imagen archivo`, `Tipo de imagen`,
 `Texto Alternativo Imagen Destacada`, `Generado`, `Aprobado Para Publicar`, `Publicado`,
-`Preparado`, `Publicitado`, `URL Portal`, `Tipo de imagen`.
+`Preparado`, `Publicitado`, `URL Portal`.
 
 **Bloqueo actual:** para *escribir* el `Publicado` de vuelta hace falta la llave JSON del service
 account `hermes-sheet@voces-campesinas.iam.gserviceaccount.com`. Leer ya funciona porque el enlace
@@ -116,7 +117,8 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
 - **Nada en mayúsculas sostenidas**: títulos, botones, categorías y nombres van en caja normal.
   Solo la primera letra; artículos y preposiciones en minúscula.
 - Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto; las fotos
-  propias o enviadas llevan **"Imagen propia"**; los afiches oficiales **no llevan sello**.
+  propias o enviadas llevan **"Imagen propia"**; los afiches oficiales y las piezas de promoción
+  **no llevan sello**.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
 - La publicidad rota una pieza distinta por cada cambio de página.
 

@@ -227,7 +227,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     .replace(/[\u0300-\u036f]/g, '')
     .trim()
     .toLowerCase();
-  const tipoImagen = ['referencia', 'oficial', 'propia'].includes(tipoTexto) ? tipoTexto : 'referencia';
+  const tipoImagen = ['referencia', 'oficial', 'propia', 'promocion'].includes(tipoTexto) ? tipoTexto : 'referencia';
   const urlPortal = `${SITE_URL}/${anio}/${mes}/${dia}/${slug}/`;
   const extracto = String(datos[col['Extracto o Resumen']] ?? '').trim().slice(0, 300);
 

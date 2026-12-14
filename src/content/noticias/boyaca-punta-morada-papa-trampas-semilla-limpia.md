@@ -3,10 +3,10 @@ title: "Presencia de Punta Morada Genera Alerta en Boyacá"
 description: "Alerta fitosanitaria en Boyacá: la respuesta comunitaria ante la punta morada En las cuencas paperas de municipios boyacenses como Toca, Siachoque, Soracá y Ventaquemada, los pequeños productores han encendido las alarma"
 pubDate: "2026-11-03T23:32:23"
 updatedDate: "2026-11-07T20:50:55"
-heroImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Papa-enfermedad-1024x576.jpg"
+heroImage: "/noticias/boyaca-punta-morada-papa-trampas-semilla-limpia/boyaca-punta-morada-papa-trampas-semilla-limpia.webp"
 heroAlt: "Presencia de Punta Morada Genera Alerta en Boyacá"
 referencia: true
-descargaImage: "https://portal.vocescampesinas.co/wp-content/uploads/2026/11/Papa-enfermedad-1024x576.jpg"
+
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags: []

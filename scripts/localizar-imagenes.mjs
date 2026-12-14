@@ -26,6 +26,8 @@ const RAIZ = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([
 const NOTAS = path.join(RAIZ, 'src/content/noticias');
 const ENTRADA = path.join(RAIZ, 'imagenes-entrada');
 const APLICAR = process.argv.includes('--aplicar');
+/** Regenera también las notas que ya tienen imagen local (útil tras cambiar la optimización). */
+const TODAS = process.argv.includes('--todas');
 
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.JPG', '.JPEG', '.PNG'];
 const disponibles = (await readdir(ENTRADA)).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f));
@@ -66,7 +68,7 @@ for (const archivo of archivos) {
   const hero = texto.match(/^heroImage:\s*"?(.*?)"?$/m)?.[1] ?? '';
   const titulo = texto.match(/^title:\s*"?(.*?)"?$/m)?.[1] ?? slug;
 
-  if (hero.startsWith('/noticias/')) {
+  if (hero.startsWith('/noticias/') && !TODAS) {
     yaLocal += 1;
     continue;
   }
@@ -117,7 +119,9 @@ for (const archivo of archivos) {
 
   await mkdir(path.dirname(destino), { recursive: true });
   const r = await optimizarImagen(origen, destino);
-  console.log(`      ${r.original} → ${r.ancho}×${r.alto}  ${kb(r.pesoOriginal)} → ${kb(r.peso)}`);
+  console.log(
+    `      ${r.original} → ${r.ancho}×${r.alto}  ${kb(r.pesoOriginal)} → ${kb(r.peso)}${r.lienzo ? '  (lienzo 16:9 con fondo desenfocado)' : ''}`
+  );
 
   texto = texto
     .replace(/^heroImage:.*$/m, `heroImage: "${destinoRel}"`)

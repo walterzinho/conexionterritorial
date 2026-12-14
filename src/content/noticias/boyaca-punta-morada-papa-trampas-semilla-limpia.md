@@ -12,6 +12,7 @@ categoriaLabel: "Producción"
 tags: []
 destacado: true
 autor: "Conexión Territorial"
+codigoSheet: "VOCES-004-PN-Papa_Boyaca"
 wpId: 1845
 wpUrl: "https://portal.vocescampesinas.co/2026/11/03/boyaca-punta-morada-papa-trampas-semilla-limpia/"
 ---

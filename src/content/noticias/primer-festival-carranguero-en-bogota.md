@@ -19,6 +19,7 @@ tags:
     name: "Música"
 destacado: true
 autor: "Conexión Territorial"
+codigoSheet: "VOCES-001-PN-Festival_Carranguero"
 wpId: 1818
 wpUrl: "https://portal.vocescampesinas.co/2026/11/03/primer-festival-carranguero-en-bogota/"
 ---

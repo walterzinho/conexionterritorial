@@ -19,6 +19,7 @@ tags:
     name: "Conservación"
 destacado: true
 autor: "Conexión Territorial"
+codigoSheet: "VOCES-003-PN-Condor_Comunidades"
 wpId: 2342
 wpUrl: "https://portal.vocescampesinas.co/2026/11/14/rescate-condor-conservacion-comunidades-campesinas-rurales/"
 ---

@@ -21,6 +21,8 @@ const noticias = defineCollection({
     tags: z.array(z.object({ slug: z.string(), name: z.string() })).default([]),
     destacado: z.boolean().default(false),
     autor: z.string().default('Conexión Territorial'),
+    /** Código de la fila del Sheet (VOCES-004-PN-…) para poder rastrear la nota. */
+    codigoSheet: z.string().optional(),
     wpId: z.number().optional(),
     wpUrl: z.string().optional(),
   }),

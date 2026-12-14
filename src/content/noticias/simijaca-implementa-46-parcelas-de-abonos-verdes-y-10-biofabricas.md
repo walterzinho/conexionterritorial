@@ -26,6 +26,7 @@ tags:
     name: "Territorio campesino"
 destacado: true
 autor: "Conexión Territorial"
+codigoSheet: "VOCES-015-PN-Abonos_Simijaca"
 wpId: 2227
 wpUrl: "https://portal.vocescampesinas.co/2026/11/12/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas/"
 ---

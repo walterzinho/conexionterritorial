@@ -1,0 +1,222 @@
+---
+/**
+ * Página de indicadores: clima del visitante, resultados de loterías del día
+ * y precios del campo cuando haya boletín cargado.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Indicadores from '../components/Indicadores.astro';
+import Sidebar from '../components/Sidebar.astro';
+import loteria from '../data/loteria.json';
+import precios from '../data/precios.json';
+
+const sorteos = (loteria.items ?? []) as {
+  sorteo: string;
+  numero?: string;
+  serie?: string;
+  fecha?: string;
+  numeroSorteo?: string;
+  premio?: string;
+}[];
+
+const listaPrecios = (precios.items ?? []) as {
+  producto: string;
+  valor: string;
+  unidad?: string;
+}[];
+
+const fecha = (iso?: string | null) => {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${Number(d)}/${Number(m)}/${y}`;
+};
+
+const actualizado = new Date(loteria.actualizado).toLocaleString('es-CO', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+---
+
+<BaseLayout
+  title="Indicadores"
+  description="Clima, resultados de loterías y precios del campo: los datos del día para el campo colombiano."
+  currentPath="/indicadores"
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Datos del día</p>
+      <h1>Indicadores</h1>
+      <p class="sub">
+        Clima de tu zona, resultados de las loterías y precios del campo, en un solo lugar.
+      </p>
+    </div>
+  </div>
+
+  <Indicadores />
+
+  <div class="container layout-2col">
+    <div>
+      <section class="bloque">
+        <h2>Resultados de loterías</h2>
+        <p class="fino">
+          Últimos sorteos publicados. Actualizado: {actualizado}.
+        </p>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Lotería</th>
+                <th>Sorteo</th>
+                <th>Número</th>
+                <th>Serie</th>
+                <th>Fecha</th>
+                <th>Premio mayor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorteos.map((s) => (
+                <tr>
+                  <td class="nombre">{s.sorteo}</td>
+                  <td class="num">{s.numeroSorteo ?? '—'}</td>
+                  <td class="num destacado">{s.numero ?? '—'}</td>
+                  <td class="num">{s.serie ?? '—'}</td>
+                  <td class="num">{fecha(s.fecha)}</td>
+                  <td class="premio">{s.premio ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="fino">
+          Datos informativos. Los únicos resultados válidos son los del acta firmada de cada sorteo.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Precios del campo</h2>
+        {listaPrecios.length > 0 ? (
+          <>
+            {precios.semana && <p class="fino">Semana del {precios.semana}</p>}
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Precio</th>
+                  <th>Unidad</th>
+                </tr>
+              </thead>
+              <tbody>
+                {listaPrecios.map((p) => (
+                  <tr>
+                    <td class="nombre">{p.producto}</td>
+                    <td class="num destacado">{p.valor}</td>
+                    <td>{p.unidad ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : (
+          <p class="vacio">
+            Todavía no hay boletín cargado. Los precios se publican con corte semanal (SIPSA/DANE).
+          </p>
+        )}
+      </section>
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.2rem 0 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0.15rem 0 0.3rem;
+  }
+  .sub {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .bloque {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 1rem 1.1rem 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .fino {
+    font-size: 0.74rem;
+    color: var(--gray-500);
+    margin-bottom: 0.6rem;
+  }
+  .tabla-wrap {
+    overflow-x: auto;
+  }
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .tabla th {
+    text-align: left;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--gray-500);
+    border-bottom: 2px solid var(--linea);
+    padding: 0.35rem 0.5rem;
+    white-space: nowrap;
+  }
+  .tabla td {
+    padding: 0.42rem 0.5rem;
+    border-bottom: 1px dotted var(--linea);
+    color: var(--gray-700);
+  }
+  .tabla tr:hover td {
+    background: var(--gray-100);
+  }
+  .nombre {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .destacado {
+    font-weight: 800;
+    color: var(--terracota-osc);
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+  }
+  .premio {
+    white-space: nowrap;
+    color: var(--oliva);
+    font-weight: 600;
+  }
+  .vacio {
+    font-size: 0.82rem;
+    color: var(--gray-500);
+  }
+</style>

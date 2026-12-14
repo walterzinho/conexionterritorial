@@ -86,6 +86,7 @@ export const NAV_ITEMS = [
   { href: '/noticias', label: 'Noticias' },
   { href: '/programacion', label: 'Programación' },
   { href: '/emisora', label: 'La emisora' },
+  { href: '/indicadores', label: 'Indicadores' },
   { href: '/archivo', label: 'Archivo' },
   { href: '/about', label: 'Quiénes somos' },
   { href: '/contacto', label: 'Contacto' },

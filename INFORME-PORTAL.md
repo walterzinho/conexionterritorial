@@ -81,6 +81,7 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 | Parrilla de programas | `programacion.json` del panel de Poporo | `scripts/sync-programacion.mjs` | cuando cambie la parrilla |
 | Loterías | nacionalloteria.com (respaldo: Boyacá y Cundinamarca oficiales) | `scripts/loteria.mjs` | diaria, media mañana |
 | Baloto, Revancha, MiLoto y ColorLOTO | baloto.com (HTML servido por el servidor) | `scripts/baloto.mjs` | después de cada sorteo |
+| Dólar, euro, oro, plata y bitcoin | Yahoo Finance (gráficos, sin llave) | `scripts/mercados.mjs` | diaria, con cada build programado |
 | Clima | Open-Meteo + geolocalización del visitante | `ClimaBarra.astro` (en la barra fija del reproductor) | cada visita |
 | Loterías en el sidebar | `src/data/loteria.json` | `IndicadoresMini.astro` | con cada `npm run loteria` + build |
 | Precios del campo | SIPSA/DANE (boletín semanal) | pendiente de cargar | semanal |
@@ -98,6 +99,7 @@ npm run publicar            # simulación: qué se publicaría del Sheet
 npm run publicar:aplicar    # publica y marca Publicado + URL Portal
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
+npm run mercados            # dólar, euro, oro, plata y bitcoin
 node scripts/sync-programacion.mjs
 node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
@@ -206,7 +208,7 @@ Nada de esto se toca mientras el portal esté en desarrollo.
 6. **Cron.** Primero una corrida manual con `--aplicar` sobre una fila aprobada, revisar la nota
    publicada, y solo entonces programar el cron (6:30 a. m.: `publicar:aplicar` → `build` → subida).
    **No está programado**: hoy no existe ninguna tarea activa. Cuando se pase a producción hacen
-   falta tres tareas: publicación (6:30 a. m.), loterías y baloto (`npm run loteria && npm run baloto`
+   falta tres tareas: publicación (6:30 a. m.), loterías, baloto y mercados (`npm run loteria && npm run baloto && npm run mercados`
    dos veces al día, por ejemplo 8:30 y 22:40, porque hay sorteos en la noche) y, si se quiere,
    el respaldo de las imágenes. Las tres terminan con `npm run build` + subida.
 7. **Redes.** Facebook: basta la URL del artículo, la tarjeta la arma el Open Graph.

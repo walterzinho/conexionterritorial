@@ -18,7 +18,8 @@
     "conciliar": "node scripts/conciliar-sheet.mjs",
     "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
     "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar",
-    "baloto": "node scripts/baloto.mjs"
+    "baloto": "node scripts/baloto.mjs",
+    "mercados": "node scripts/mercados.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

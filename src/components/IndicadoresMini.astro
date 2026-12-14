@@ -1,11 +1,8 @@
 ---
 /**
- * Bloque compacto de indicadores para el sidebar: clima y loterías.
- * Los datos de lotería vienen del archivo generado por scripts/loteria.mjs.
- *
- * El clima se pide en el navegador. Se reintenta solo y se vuelve a ejecutar en cada
- * navegación del router de Astro (astro:page-load); si falla, deja el respaldo escrito en HTML
- * en vez de quedar en blanco.
+ * Bloque compacto de indicadores para el sidebar: loterías.
+ * Los datos vienen del archivo generado por scripts/loteria.mjs.
+ * El clima vive en la barra del reproductor (ClimaBarra.astro), que es fija.
  */
 import loteria from '../data/loteria.json';
 
@@ -13,23 +10,13 @@ const sorteos = (
   (loteria.items ?? []) as { sorteo: string; numero?: string; serie?: string; fecha?: string }[]
 ).slice(0, 3);
 
-const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' };
-
 const corto = (nombre: string) => nombre.replace('Lotería de ', '').replace('Lotería del ', '');
 const diaMes = (iso?: string) => (iso ? `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}` : '');
 ---
 
-<section class="im" data-lat={FALLBACK.lat} data-lon={FALLBACK.lon}>
-  <h2 class="im-titulo">Hoy</h2>
-
-  <div class="im-clima">
-    <span class="im-et">Clima</span>
-    <span class="im-temp" data-clima-temp>—</span>
-    <span class="im-cond" data-clima-cond></span>
-    <span class="im-lugar" data-clima-lugar>{FALLBACK.nombre}</span>
-  </div>
-
-  {sorteos.length > 0 && (
+{sorteos.length > 0 && (
+  <section class="im">
+    <h2 class="im-titulo">Hoy</h2>
     <div class="im-lot">
       <span class="im-et">Loterías</span>
       <ul>
@@ -45,134 +32,8 @@ const diaMes = (iso?: string) => (iso ? `${Number(iso.slice(8, 10))}/${Number(is
       </ul>
       <a class="im-mas" href="/indicadores">Ver todas →</a>
     </div>
-  )}
-</section>
-
-<script>
-  const NOMBRES: Record<number, [string, string]> = {
-    0: ['Despejado', '☀️'],
-    1: ['Mayormente despejado', '🌤️'],
-    2: ['Parcialmente nublado', '⛅'],
-    3: ['Nublado', '☁️'],
-    45: ['Niebla', '🌫️'],
-    48: ['Niebla helada', '🌫️'],
-    51: ['Llovizna leve', '🌦️'],
-    53: ['Llovizna', '🌦️'],
-    55: ['Llovizna fuerte', '🌧️'],
-    61: ['Lluvia leve', '🌦️'],
-    63: ['Lluvia', '🌧️'],
-    65: ['Lluvia fuerte', '🌧️'],
-    71: ['Nieve leve', '🌨️'],
-    80: ['Aguaceros', '🌦️'],
-    81: ['Aguaceros fuertes', '🌧️'],
-    82: ['Aguaceros muy fuertes', '⛈️'],
-    95: ['Tormenta', '⛈️'],
-    96: ['Tormenta con granizo', '⛈️'],
-  };
-
-  const TTL = 15 * 60 * 1000;
-
-  function leerCache(): any | null {
-    try {
-      const datos = JSON.parse(sessionStorage.getItem('climaMini') || 'null');
-      if (!datos?.json?.current) return null;
-      return Date.now() - datos.ts < TTL ? datos : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function guardarCache(json: any) {
-    try {
-      sessionStorage.setItem('climaMini', JSON.stringify({ ts: Date.now(), json }));
-    } catch {
-      /* modo privado: se sigue sin caché */
-    }
-  }
-
-  function pintar(caja: HTMLElement, json: any) {
-    const cur = json?.current;
-    if (!cur) return;
-    const [texto, icono] = NOMBRES[cur.weather_code] ?? ['—', ''];
-    const t = caja.querySelector('[data-clima-temp]');
-    const c = caja.querySelector('[data-clima-cond]');
-    if (t) t.textContent = `${Math.round(cur.temperature_2m)}°C ${icono}`.trim();
-    if (c) c.textContent = texto;
-  }
-
-  async function pedirClima(lat: number, lon: number) {
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-      '&current=temperature_2m,weather_code&timezone=auto';
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    if (!json?.current) throw new Error('respuesta sin datos');
-    guardarCache(json);
-    return json;
-  }
-
-  async function cargar(caja: HTMLElement) {
-    const lat0 = Number(caja.dataset.lat);
-    const lon0 = Number(caja.dataset.lon);
-
-    const cache = leerCache();
-    if (cache) {
-      pintar(caja, cache.json);
-    } else {
-      try {
-        pintar(caja, await pedirClima(lat0, lon0));
-      } catch {
-        // un reintento corto: la primera llamada se cae cuando la red aún no está lista
-        setTimeout(() => pedirClima(lat0, lon0).then((j) => pintar(caja, j)).catch(() => {}), 4000);
-      }
-    }
-
-    if (!navigator.geolocation) return;
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          pintar(caja, await pedirClima(latitude, longitude));
-        } catch {
-          /* se queda el respaldo o el clima de La Palma */
-        }
-        try {
-          const r = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`
-          );
-          const d = await r.json();
-          const nombre = d.city || d.locality;
-          const el = caja.querySelector('[data-clima-lugar]');
-          if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
-        } catch {
-          /* el lugar se queda como está */
-        }
-      },
-      () => {
-        /* sin permiso: queda La Palma */
-      },
-      { timeout: 6000, maximumAge: 10 * 60 * 1000 }
-    );
-  }
-
-  function iniciar() {
-    document.querySelectorAll<HTMLElement>('.im').forEach((caja) => {
-      // Con el router de Astro la página se reemplaza sin recargar: si el bloque ya
-      // tiene datos se respeta, si quedó en "—" se vuelve a pedir.
-      const yaTiene = caja.querySelector('[data-clima-temp]')?.textContent?.includes('°');
-      if (yaTiene) return;
-      cargar(caja).catch(() => {});
-    });
-  }
-
-  iniciar();
-  document.addEventListener('astro:page-load', iniciar);
-  window.addEventListener('pageshow', (e) => {
-    if ((e as PageTransitionEvent).persisted) iniciar();
-  });
-</script>
+  </section>
+)}
 
 <style>
   .im {
@@ -197,24 +58,6 @@ const diaMes = (iso?: string) => (iso ? `${Number(iso.slice(8, 10))}/${Number(is
     font-weight: 800;
     letter-spacing: 0.07em;
     color: var(--gray-500);
-  }
-  .im-clima {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding-bottom: 0.55rem;
-    border-bottom: 1px dotted var(--linea);
-    margin-bottom: 0.55rem;
-  }
-  .im-temp {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .im-cond,
-  .im-lugar {
-    font-size: 0.72rem;
-    color: var(--gray-600);
   }
   .im-lot ul {
     list-style: none;

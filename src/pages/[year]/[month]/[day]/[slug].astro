@@ -107,7 +107,7 @@ const jsonLd = [
           <figcaption>
             <span class="pie">{nota.data.heroAlt}</span>
             {tipoImagen === 'referencia' && <span class="ref">Imagen de referencia</span>}
-            {tipoImagen === 'oficial' && <span class="ref oficial">Imagen oficial</span>}
+            {tipoImagen === 'propia' && <span class="ref propia">Imagen propia</span>}
           </figcaption>
         </figure>
       )}
@@ -223,7 +223,7 @@ const jsonLd = [
   .portada .pie {
     flex: 1 1 60%;
   }
-  .ref.oficial {
+  .ref.propia {
     color: var(--oliva);
     border-color: var(--oliva);
   }

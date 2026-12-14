@@ -5,6 +5,7 @@
  * así que el programa del aire se calcula en el cliente y no se congela con el build.
  */
 import prog from '../data/programacion.json';
+import ClimaBarra from './ClimaBarra.astro';
 
 const emisora = prog.emisora;
 const total = prog.programas.length;
@@ -29,6 +30,7 @@ const total = prog.programas.length;
     </div>
 
     <div class="vc-right">
+      <ClimaBarra />
       <input
         class="vc-vol"
         id="vcVol"

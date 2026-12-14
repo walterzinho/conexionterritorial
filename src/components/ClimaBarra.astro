@@ -1,0 +1,178 @@
+---
+/**
+ * Clima compacto dentro de la barra del reproductor: así queda siempre a la vista,
+ * porque la barra es fija y sobrevive a la navegación (transition:persist).
+ * Pide el clima en el navegador (Open-Meteo) con respaldo en La Palma, Cundinamarca.
+ */
+const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma' };
+---
+
+<div class="vc-clima" data-clima data-lat={FALLBACK.lat} data-lon={FALLBACK.lon}>
+  <span class="vc-clima-ico" data-clima-ico></span>
+  <span class="vc-clima-txt">
+    <b data-clima-temp>—</b>
+    <small data-clima-lugar>{FALLBACK.nombre}</small>
+  </span>
+</div>
+
+<script>
+  const NOMBRES: Record<number, [string, string]> = {
+    0: ['Despejado', '☀️'],
+    1: ['Mayormente despejado', '🌤️'],
+    2: ['Parcialmente nublado', '⛅'],
+    3: ['Nublado', '☁️'],
+    45: ['Niebla', '🌫️'],
+    48: ['Niebla helada', '🌫️'],
+    51: ['Llovizna leve', '🌦️'],
+    53: ['Llovizna', '🌦️'],
+    55: ['Llovizna fuerte', '🌧️'],
+    61: ['Lluvia leve', '🌦️'],
+    63: ['Lluvia', '🌧️'],
+    65: ['Lluvia fuerte', '🌧️'],
+    71: ['Nieve leve', '🌨️'],
+    80: ['Aguaceros', '🌦️'],
+    81: ['Aguaceros fuertes', '🌧️'],
+    82: ['Aguaceros muy fuertes', '⛈️'],
+    95: ['Tormenta', '⛈️'],
+    96: ['Tormenta con granizo', '⛈️'],
+  };
+
+  const TTL = 15 * 60 * 1000;
+
+  function leerCache(): any | null {
+    try {
+      const datos = JSON.parse(sessionStorage.getItem('climaMini') || 'null');
+      if (!datos?.json?.current) return null;
+      return Date.now() - datos.ts < TTL ? datos : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function guardarCache(json: any) {
+    try {
+      sessionStorage.setItem('climaMini', JSON.stringify({ ts: Date.now(), json }));
+    } catch {
+      /* modo privado: se sigue sin caché */
+    }
+  }
+
+  function pintar(caja: HTMLElement, json: any) {
+    const cur = json?.current;
+    if (!cur) return;
+    const [texto, icono] = NOMBRES[cur.weather_code] ?? ['—', ''];
+    const t = caja.querySelector('[data-clima-temp]');
+    const ico = caja.querySelector('[data-clima-ico]');
+    if (t) t.textContent = `${Math.round(cur.temperature_2m)}°C`;
+    if (ico) ico.textContent = icono;
+    caja.setAttribute('title', `Clima: ${texto}`);
+  }
+
+  async function pedirClima(lat: number, lon: number) {
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+      '&current=temperature_2m,weather_code&timezone=auto';
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json?.current) throw new Error('respuesta sin datos');
+    guardarCache(json);
+    return json;
+  }
+
+  async function cargar(caja: HTMLElement) {
+    const lat0 = Number(caja.dataset.lat);
+    const lon0 = Number(caja.dataset.lon);
+
+    const cache = leerCache();
+    if (cache) {
+      pintar(caja, cache.json);
+    } else {
+      try {
+        pintar(caja, await pedirClima(lat0, lon0));
+      } catch {
+        setTimeout(() => pedirClima(lat0, lon0).then((j) => pintar(caja, j)).catch(() => {}), 4000);
+      }
+    }
+
+    if (!navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          pintar(caja, await pedirClima(latitude, longitude));
+        } catch {
+          /* se queda el respaldo o el clima de La Palma */
+        }
+        try {
+          const r = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`
+          );
+          const d = await r.json();
+          const nombre = d.city || d.locality;
+          const el = caja.querySelector('[data-clima-lugar]');
+          if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
+        } catch {
+          /* el lugar se queda como está */
+        }
+      },
+      () => {
+        /* sin permiso: queda La Palma */
+      },
+      { timeout: 6000, maximumAge: 10 * 60 * 1000 }
+    );
+  }
+
+  function iniciar() {
+    document.querySelectorAll<HTMLElement>('[data-clima]').forEach((caja) => {
+      const yaTiene = caja.querySelector('[data-clima-temp]')?.textContent?.includes('°');
+      if (yaTiene) return;
+      cargar(caja).catch(() => {});
+    });
+  }
+
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
+  window.addEventListener('pageshow', (e) => {
+    if ((e as PageTransitionEvent).persisted) iniciar();
+  });
+</script>
+
+<style>
+  .vc-clima {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .vc-clima-ico {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .vc-clima-txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .vc-clima-txt b {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .vc-clima-txt small {
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.55);
+    max-width: 16ch;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 780px) {
+    .vc-clima-txt small {
+      display: none;
+    }
+  }
+</style>

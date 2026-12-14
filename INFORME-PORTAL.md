@@ -57,8 +57,8 @@ Reglas:
    El nombre lo define quien escribe el contenido.
 6. Procedencia de la foto: columna **`Tipo de imagen`** (lista desplegable, última columna):
    - `Referencia` → ilustrativa o generada con IA. Lleva el sello **"Imagen de referencia"**.
-   - `Oficial` → afiche, cartel o pieza publicada por la entidad. Lleva el sello **"Imagen oficial"**.
-   - `Propia` → foto tomada por la emisora o enviada por la comunidad. **No lleva sello.**
+   - `Propia` → foto tomada por la emisora o enviada por la comunidad. Lleva el sello **"Imagen propia"**.
+   - `Oficial` → afiche, cartel o pieza publicada por la entidad. **No lleva sello.**
    - Vacía = `Referencia`. Para las notas ya publicadas, después de marcar la columna se corre
      `node scripts/sincronizar-tipo-imagen.mjs --aplicar`, que pasa el valor al frontmatter
      (`tipoImagen`) cruzando `codigoSheet`, slug o título.
@@ -80,7 +80,8 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 |---|---|---|---|
 | Parrilla de programas | `programacion.json` del panel de Poporo | `scripts/sync-programacion.mjs` | cuando cambie la parrilla |
 | Loterías | nacionalloteria.com (respaldo: Boyacá y Cundinamarca oficiales) | `scripts/loteria.mjs` | diaria, media mañana |
-| Clima | Open-Meteo + geolocalización del visitante | componente en vivo | cada visita |
+| Clima | Open-Meteo + geolocalización del visitante | `ClimaBarra.astro` (en la barra fija del reproductor) | cada visita |
+| Loterías en el sidebar | `src/data/loteria.json` | `IndicadoresMini.astro` | con cada `npm run loteria` + build |
 | Precios del campo | SIPSA/DANE (boletín semanal) | pendiente de cargar | semanal |
 | Publicidad | `src/data/publicidad.json` + `public/publicidad/` | se edita a mano | cuando cambie la campaña |
 
@@ -110,8 +111,8 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
 
 - **Nada en mayúsculas sostenidas**: títulos, botones, categorías y nombres van en caja normal.
   Solo la primera letra; artículos y preposiciones en minúscula.
-- Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto; los
-  afiches oficiales llevan **"Imagen oficial"**; las fotos propias o enviadas no llevan sello.
+- Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto; las fotos
+  propias o enviadas llevan **"Imagen propia"**; los afiches oficiales **no llevan sello**.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
 - La publicidad rota una pieza distinta por cada cambio de página.
 

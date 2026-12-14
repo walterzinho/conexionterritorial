@@ -106,14 +106,6 @@ const jsonLd = [
           <figcaption>
             <span class="pie">{nota.data.heroAlt}</span>
             {nota.data.referencia && <span class="ref">Imagen de referencia</span>}
-            <a
-              class="descarga"
-              href={nota.data.descargaImage ?? nota.data.heroImage}
-              download
-              rel="noopener"
-            >
-              ↓ Descargar imagen
-            </a>
           </figcaption>
         </figure>
       )}

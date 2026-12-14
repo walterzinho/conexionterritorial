@@ -83,12 +83,24 @@ export const TAXONOMIA_GENERADA = taxo.generado;
 
 export const NAV_ITEMS = [
   { href: '/', label: 'Inicio' },
-  { href: '/noticias', label: 'Noticias' },
-  { href: '/programacion', label: 'Programación' },
-  { href: '/emisora', label: 'La emisora' },
+  {
+    href: '/noticias',
+    label: 'Noticias',
+    children: [
+      { href: '/noticias', label: 'Todas las noticias' },
+      { href: '/archivo', label: 'Archivo' },
+    ],
+  },
+  {
+    href: '/emisora',
+    label: 'Emisora',
+    children: [
+      { href: '/emisora', label: 'La emisora' },
+      { href: '/programacion', label: 'Programación' },
+      { href: '/about', label: 'Quiénes somos' },
+    ],
+  },
   { href: '/indicadores', label: 'Indicadores' },
-  { href: '/archivo', label: 'Archivo' },
-  { href: '/about', label: 'Quiénes somos' },
   { href: '/contacto', label: 'Contacto' },
 ] as const;
 

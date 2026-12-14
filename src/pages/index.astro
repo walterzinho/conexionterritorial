@@ -6,7 +6,7 @@ import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
 import Publicidad from '../components/Publicidad.astro';
 import PromosProgramas from '../components/PromosProgramas.astro';
-import Indicadores from '../components/Indicadores.astro';
+import IndicadoresMini from '../components/IndicadoresMini.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
 import prog from '../data/programacion.json';
@@ -52,8 +52,6 @@ const jsonLd = {
     <FeaturedPanel items={panel.map((n) => aTarjeta(n))} />
   </main>
 
-  <Indicadores />
-
   <section class="seccion-chips">
     <div class="container">
       <CategoryChips />
@@ -74,6 +72,8 @@ const jsonLd = {
     </div>
 
     <aside class="col-lateral">
+      <IndicadoresMini />
+
       <div class="caja">
         <h3 class="caja-titulo">Por categoría</h3>
         <ul class="lista-cat">

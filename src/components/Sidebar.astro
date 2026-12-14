@@ -6,6 +6,7 @@
  *  - siempre trae publicidad, programación de hoy y temas.
  */
 import Publicidad from './Publicidad.astro';
+import IndicadoresMini from './IndicadoresMini.astro';
 import NewsCard from './NewsCard.astro';
 import { ETIQUETAS } from '../consts';
 import { getNotas, aTarjeta } from '../lib/posts';
@@ -42,6 +43,8 @@ const temas = ETIQUETAS.filter((e) => e.count > 1).slice(0, 12);
 
 <aside class="sb" aria-label="Contenido complementario">
   <Publicidad variante="lateral" />
+
+  <IndicadoresMini />
 
   <section class="sb-caja">
     <h2 class="sb-titulo">{tituloLista}</h2>

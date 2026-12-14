@@ -14,15 +14,40 @@ const { currentPath } = Astro.props as { currentPath?: string };
       </div>
     </a>
     <nav class="header-nav">
-      {NAV_ITEMS.map(item => (
-        <a
-          href={item.href}
-          class:list={{ active: currentPath === item.href || (item.href !== '/' && currentPath?.startsWith(item.href)) }}
-        >
-          {item.label}
-        </a>
-      ))}
+      {NAV_ITEMS.map((item) =>
+        'children' in item && item.children ? (
+          <details class="nav-grupo">
+            <summary class:list={{ active: currentPath?.startsWith(item.href) }}>{item.label}</summary>
+            <div class="nav-sub">
+              {item.children.map((hijo) => (
+                <a href={hijo.href} class:list={{ active: currentPath === hijo.href }}>{hijo.label}</a>
+              ))}
+            </div>
+          </details>
+        ) : (
+          <a
+            href={item.href}
+            class:list={{ active: currentPath === item.href }}
+          >
+            {item.label}
+          </a>
+        )
+      )}
     </nav>
+
+    <details class="nav-movil">
+      <summary aria-label="Abrir menú">Menú</summary>
+      <div class="nav-movil-panel">
+        {NAV_ITEMS.map((item) => (
+          <>
+            <a class="mm-top" href={item.href}>{item.label}</a>
+            {'children' in item && item.children
+              ? item.children.map((hijo) => <a class="mm-sub" href={hijo.href}>{hijo.label}</a>)
+              : null}
+          </>
+        ))}
+      </div>
+    </details>
   </div>
 </header>
 
@@ -95,7 +120,112 @@ const { currentPath } = Astro.props as { currentPath?: string };
     color: var(--white);
     background: rgba(255,255,255,0.1);
   }
-  @media (max-width: 768px) {
-    .header-nav { display: none; }
+
+  /* Menú con desplegables */
+  .nav-grupo {
+    position: relative;
+  }
+  .nav-grupo > summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--gray-300);
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    user-select: none;
+  }
+  .nav-grupo > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-grupo > summary::after {
+    content: '▾';
+    font-size: 0.62rem;
+    margin-left: 0.3rem;
+    opacity: 0.65;
+  }
+  .nav-grupo > summary:hover,
+  .nav-grupo > summary.active,
+  .nav-grupo[open] > summary {
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .nav-sub {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.35rem;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    z-index: 300;
+  }
+  .nav-sub a {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.82rem;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  /* Menú móvil */
+  .nav-movil {
+    display: none;
+    position: relative;
+  }
+  .nav-movil > summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+  }
+  .nav-movil > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-movil-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 240px;
+    max-height: 70vh;
+    overflow-y: auto;
+    background: var(--ink-2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 400;
+  }
+  .mm-top {
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 0.45rem 0.5rem 0.2rem;
+  }
+  .mm-sub {
+    color: var(--gray-300);
+    font-size: 0.8rem;
+    padding: 0.3rem 0.5rem 0.3rem 1.1rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.12);
+    margin-left: 0.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .header-nav {
+      display: none;
+    }
+    .nav-movil {
+      display: block;
+    }
   }
 </style>

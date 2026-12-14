@@ -4,7 +4,6 @@
  * y precios del campo cuando haya boletín cargado.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Indicadores from '../components/Indicadores.astro';
 import Sidebar from '../components/Sidebar.astro';
 import loteria from '../data/loteria.json';
 import precios from '../data/precios.json';
@@ -50,8 +49,6 @@ const actualizado = new Date(loteria.actualizado).toLocaleString('es-CO', {
       </p>
     </div>
   </div>
-
-  <Indicadores />
 
   <div class="container layout-2col">
     <div>

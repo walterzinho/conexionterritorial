@@ -2,14 +2,24 @@
 /**
  * Bloque compacto de indicadores para el sidebar: clima y loterías.
  * Los datos de lotería vienen del archivo generado por scripts/loteria.mjs.
+ *
+ * El clima se pide en el navegador. Se reintenta solo y se vuelve a ejecutar en cada
+ * navegación del router de Astro (astro:page-load); si falla, deja el respaldo escrito en HTML
+ * en vez de quedar en blanco.
  */
 import loteria from '../data/loteria.json';
 
-const sorteos = ((loteria.items ?? []) as { sorteo: string; numero?: string; serie?: string; fecha?: string }[]).slice(0, 3);
+const sorteos = (
+  (loteria.items ?? []) as { sorteo: string; numero?: string; serie?: string; fecha?: string }[]
+).slice(0, 3);
+
 const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' };
+
+const corto = (nombre: string) => nombre.replace('Lotería de ', '').replace('Lotería del ', '');
+const diaMes = (iso?: string) => (iso ? `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}` : '');
 ---
 
-<section class="im" id="indMini" data-lat={FALLBACK.lat} data-lon={FALLBACK.lon}>
+<section class="im" data-lat={FALLBACK.lat} data-lon={FALLBACK.lon}>
   <h2 class="im-titulo">Hoy</h2>
 
   <div class="im-clima">
@@ -25,7 +35,10 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
       <ul>
         {sorteos.map((s) => (
           <li>
-            <span class="im-nombre">{s.sorteo.replace('Lotería de ', '').replace('Lotería del ', '')}</span>
+            <span class="im-nombre">
+              {corto(s.sorteo)}
+              {s.fecha && <em class="im-fecha">{diaMes(s.fecha)}</em>}
+            </span>
             <strong>{s.numero}</strong>
           </li>
         ))}
@@ -57,62 +70,108 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
     96: ['Tormenta con granizo', '⛈️'],
   };
 
-  const caja = document.getElementById('indMini');
+  const TTL = 15 * 60 * 1000;
 
-  async function clima(lat: number, lon: number) {
-    if (!caja) return;
-    const cache = sessionStorage.getItem('climaMini');
-    let datos = cache ? JSON.parse(cache) : null;
-
-    if (!datos || Date.now() - datos.ts > 15 * 60 * 1000) {
-      const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,weather_code&timezone=auto`
-      );
-      datos = { ts: Date.now(), json: await res.json() };
-      sessionStorage.setItem('climaMini', JSON.stringify(datos));
+  function leerCache(): any | null {
+    try {
+      const datos = JSON.parse(sessionStorage.getItem('climaMini') || 'null');
+      if (!datos?.json?.current) return null;
+      return Date.now() - datos.ts < TTL ? datos : null;
+    } catch {
+      return null;
     }
+  }
 
-    const cur = datos.json?.current;
+  function guardarCache(json: any) {
+    try {
+      sessionStorage.setItem('climaMini', JSON.stringify({ ts: Date.now(), json }));
+    } catch {
+      /* modo privado: se sigue sin caché */
+    }
+  }
+
+  function pintar(caja: HTMLElement, json: any) {
+    const cur = json?.current;
     if (!cur) return;
     const [texto, icono] = NOMBRES[cur.weather_code] ?? ['—', ''];
     const t = caja.querySelector('[data-clima-temp]');
     const c = caja.querySelector('[data-clima-cond]');
-    if (t) t.textContent = `${Math.round(cur.temperature_2m)}°C ${icono}`;
+    if (t) t.textContent = `${Math.round(cur.temperature_2m)}°C ${icono}`.trim();
     if (c) c.textContent = texto;
   }
 
-  async function lugar(lat: number, lon: number) {
-    if (!caja) return;
-    try {
-      const res = await fetch(
-        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`
-      );
-      const d = await res.json();
-      const nombre = d.city || d.locality;
-      const el = caja.querySelector('[data-clima-lugar]');
-      if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
-    } catch {
-      /* se queda el respaldo */
-    }
+  async function pedirClima(lat: number, lon: number) {
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+      '&current=temperature_2m,weather_code&timezone=auto';
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json?.current) throw new Error('respuesta sin datos');
+    guardarCache(json);
+    return json;
   }
 
-  function iniciar() {
-    const lat0 = Number(caja?.dataset.lat);
-    const lon0 = Number(caja?.dataset.lon);
-    clima(lat0, lon0).catch(() => {});
+  async function cargar(caja: HTMLElement) {
+    const lat0 = Number(caja.dataset.lat);
+    const lon0 = Number(caja.dataset.lon);
+
+    const cache = leerCache();
+    if (cache) {
+      pintar(caja, cache.json);
+    } else {
+      try {
+        pintar(caja, await pedirClima(lat0, lon0));
+      } catch {
+        // un reintento corto: la primera llamada se cae cuando la red aún no está lista
+        setTimeout(() => pedirClima(lat0, lon0).then((j) => pintar(caja, j)).catch(() => {}), 4000);
+      }
+    }
 
     if (!navigator.geolocation) return;
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        clima(pos.coords.latitude, pos.coords.longitude).catch(() => {});
-        lugar(pos.coords.latitude, pos.coords.longitude);
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          pintar(caja, await pedirClima(latitude, longitude));
+        } catch {
+          /* se queda el respaldo o el clima de La Palma */
+        }
+        try {
+          const r = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`
+          );
+          const d = await r.json();
+          const nombre = d.city || d.locality;
+          const el = caja.querySelector('[data-clima-lugar]');
+          if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
+        } catch {
+          /* el lugar se queda como está */
+        }
       },
-      () => {},
-      { timeout: 5000, maximumAge: 10 * 60 * 1000 }
+      () => {
+        /* sin permiso: queda La Palma */
+      },
+      { timeout: 6000, maximumAge: 10 * 60 * 1000 }
     );
   }
 
+  function iniciar() {
+    document.querySelectorAll<HTMLElement>('.im').forEach((caja) => {
+      // Con el router de Astro la página se reemplaza sin recargar: si el bloque ya
+      // tiene datos se respeta, si quedó en "—" se vuelve a pedir.
+      const yaTiene = caja.querySelector('[data-clima-temp]')?.textContent?.includes('°');
+      if (yaTiene) return;
+      cargar(caja).catch(() => {});
+    });
+  }
+
   iniciar();
+  document.addEventListener('astro:page-load', iniciar);
+  window.addEventListener('pageshow', (e) => {
+    if ((e as PageTransitionEvent).persisted) iniciar();
+  });
 </script>
 
 <style>
@@ -167,6 +226,7 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
   .im-lot li {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 0.4rem;
     font-size: 0.76rem;
     border-bottom: 1px dotted var(--linea);
@@ -174,6 +234,12 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
   }
   .im-nombre {
     color: var(--gray-700);
+  }
+  .im-fecha {
+    font-style: normal;
+    font-size: 0.62rem;
+    color: var(--gray-500);
+    margin-left: 0.3rem;
   }
   .im-lot strong {
     color: var(--terracota-osc);

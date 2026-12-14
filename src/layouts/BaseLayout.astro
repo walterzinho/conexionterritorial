@@ -3,8 +3,10 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StreamPlayer from '../components/BarraEmisora.astro';
+import Ticker from '../components/Ticker.astro';
 import { ClientRouter } from 'astro:transitions';
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID } from '../consts';
+import { getNotas, urlNota } from '../lib/posts';
 
 interface Props {
   title: string;
@@ -26,6 +28,15 @@ const {
 
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const fullTitle = title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITLE}`;
+
+// Titulares de la cinta: se generan en el build, así que la cinta aparece en todas las páginas
+// sin pedir nada al navegador.
+const etiquetaDe = (slug?: string) => CATEGORIES.find((c) => c.slug === slug)?.label ?? slug ?? '';
+const titulares = (await getNotas()).slice(0, 8).map((n) => ({
+  href: urlNota(n),
+  title: n.data.title,
+  categoriaLabel: etiquetaDe(n.data.categoria),
+}));
 ---
 
 <!doctype html>
@@ -54,9 +65,37 @@ const fullTitle = title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITL
     {image && <meta name="twitter:image" content={image} />}
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    {GA_ID && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+        <script is:inline define:vars={{ GA_ID }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          // El router de Astro cambia el contenido sin recargar la página, así que gtag
+          // no ve las navegaciones internas: se envían a mano, una sola vez por ruta.
+          gtag('config', GA_ID, { send_page_view: false });
+          var __ultimaVista = '';
+          function __vista() {
+            var ruta = location.pathname + location.search;
+            if (ruta === __ultimaVista) return;
+            __ultimaVista = ruta;
+            gtag('event', 'page_view', {
+              page_title: document.title,
+              page_location: location.href,
+              page_path: location.pathname,
+            });
+          }
+          __vista();
+          document.addEventListener('astro:page-load', __vista);
+        </script>
+      </>
+    )}
   </head>
   <body>
     <Header currentPath={currentPath} />
+    <Ticker items={titulares} />
     <slot />
     <Footer />
     <StreamPlayer />

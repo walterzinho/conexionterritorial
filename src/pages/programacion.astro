@@ -5,6 +5,7 @@
  * basta con volver a correr scripts/sync-programacion.mjs.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import IndicadoresMini from '../components/IndicadoresMini.astro';
 import prog from '../data/programacion.json';
 import { SITE_TITLE, MEDIO, IMAGEN_MUSICA } from '../consts';
 
@@ -140,6 +141,10 @@ const porDia = SEMANA.map((d) => {
       La parrilla se mantiene en el panel de programación de {emisora.nombre}. Última actualización
       del archivo: {new Date(prog.actualizado).toLocaleDateString('es-CO', { dateStyle: 'long' })}.
     </p>
+  </div>
+
+  <div class="container bloque-indicadores">
+    <IndicadoresMini />
   </div>
 </BaseLayout>
 

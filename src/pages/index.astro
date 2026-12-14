@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Ticker from '../components/Ticker.astro';
 import FeaturedPanel from '../components/FeaturedPanel.astro';
 import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
@@ -23,12 +22,6 @@ const programasHoy = prog.programas
   .filter((p) => p.dias.includes(new Date().getDay()))
   .sort((a, b) => a.inicio.localeCompare(b.inicio));
 
-const tickerItems = notas.slice(0, 8).map((n) => ({
-  href: urlNota(n),
-  title: n.data.title,
-  categoriaLabel: n.data.categoriaLabel,
-}));
-
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsMediaOrganization',
@@ -42,8 +35,6 @@ const jsonLd = {
 ---
 
 <BaseLayout title={`${SITE_TITLE} — Noticias del campo colombiano`} description={SITE_DESCRIPTION} currentPath="/" jsonLd={jsonLd}>
-  <Ticker items={tickerItems} />
-
   <main class="container bloque">
     <div class="bloque-cab">
       <h1 class="bloque-titulo">Destacados del campo</h1>

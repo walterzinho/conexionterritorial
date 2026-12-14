@@ -13,6 +13,8 @@ export const CREDITOS = {
 };
 export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
+/** Google Analytics 4. Vacío = el portal no carga ningún script de medición. */
+export const GA_ID = '';
 export const IMAGEN_MUSICA = '/programacion/musica.jpg';
 export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';

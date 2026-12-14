@@ -1,49 +1,112 @@
 ---
-import '../styles/global.css';
+/**
+ * Quiénes somos. Contenido institucional provisional: el equipo editorial lo reemplaza
+ * más adelante (está reservado para ellos).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE_TITLE, SLOGAN_PRIMARY, SITE_DESCRIPTION, SITE_URL } from '../consts';
 
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import StreamPlayer from '../components/StreamPlayer.astro';
-import { SITE_TITLE, SLOGAN_PRIMARY } from '../consts';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `Quiénes somos — ${SITE_TITLE}`,
+  url: `${SITE_URL}/about/`,
+  description: SITE_DESCRIPTION,
+  isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: SITE_URL },
+};
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="/logos/Logo Voces 4 mini.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quiénes Somos — {SITE_TITLE}</title>
-    
-  </head>
-  <body>
-    <Header currentPath="/about" />
+<BaseLayout
+  title="Quiénes somos"
+  description={`Quiénes somos: ${SITE_DESCRIPTION}`}
+  currentPath="/about"
+  jsonLd={jsonLd}
+>
+  <div class="page-hero">
+    <div class="container">
+      <h1>Quiénes somos</h1>
+      <p>{SLOGAN_PRIMARY} — la emisora digital del campo colombiano.</p>
+    </div>
+  </div>
 
-    <div class="page-hero">
-      <div class="container">
-        <h1>Quiénes Somos</h1>
-        <p>{SLOGAN_PRIMARY} — La Emisora Digital del Campo Colombiano.</p>
-      </div>
+  <div class="container layout-2col">
+    <div>
+      <section class="bloque">
+        <p>
+          <strong>{SITE_TITLE} (Voces Campesinas)</strong> nace con el firme propósito de ser el
+          puente de comunicación, cultura y desarrollo para las comunidades rurales de Colombia.
+          Creemos en el valor de la tierra, la soberanía alimentaria, la paz territorial y la
+          preservación de nuestras tradiciones musicales y campesinas.
+        </p>
+
+        <h2>Nuestra emisora</h2>
+        <p>
+          Transmitimos 24 horas al día desde la digitalidad para llegar a cada rincón donde haya un
+          campesino, un productor agropecuario o un apasionado por el campo. A través de nuestra
+          programación institucional, magacines informativos, música andina y espacios colaborativos
+          como la Red de Información Territorial (RIT), damos voz a quienes construyen país desde
+          las regiones.
+        </p>
+
+        <h2>¿Qué nos mueve?</h2>
+        <ul>
+          <li><strong>El fortalecimiento del agro colombiano</strong> y el apoyo a los productores locales.</li>
+          <li><strong>La construcción de paz</strong> y tejido social desde las veredas y municipios.</li>
+          <li><strong>La cultura andina y campesina</strong> como identidad viva de nuestra nación.</li>
+          <li><strong>La innovación radial</strong> conectando la radio tradicional con las nuevas plataformas digitales.</li>
+        </ul>
+      </section>
     </div>
 
-    <section class="section">
-      <div class="container" style="max-width: 800px;">
-        <h2 style="color: var(--green-900); margin-bottom: 1rem;">Nuestra Misión</h2>
-        <p style="margin-bottom: 1.5rem; font-size: 1.05rem;">**{SITE_TITLE} (Voces Campesinas)** nace con el firme propósito de ser el puente de comunicación, cultura y desarrollo para las comunidades rurales de Colombia. Creemos en el valor de la tierra, la soberanía alimentaria, la paz territorial y la preservación de nuestras tradiciones musicales y campesinas.</p>
+    <Sidebar />
+  </div>
+</BaseLayout>
 
-        <h2 style="color: var(--green-900); margin-bottom: 1rem; margin-top: 2rem;">Nuestra Emisora</h2>
-        <p style="margin-bottom: 1.5rem; font-size: 1.05rem;">Transmitimos 24 horas al día desde la digitalidad para llegar a cada rincón donde haya un campesino, un productor agropecuario o un apasionado por el campo. A través de nuestra programación institucional, magazínes informativos, música andina y espacios colaborativos como la Red de Información Territorial (RIT), damos voz a quienes construyen país desde las regiones.</p>
-
-        <h2 style="color: var(--green-900); margin-bottom: 1rem; margin-top: 2rem;">¿Qué nos mueve?</h2>
-        <ul style="margin-left: 1.5rem; margin-bottom: 2rem; display: flex; flexDirection: column; gap: 0.75rem; font-size: 1.05rem;">
-          <li>🌾 **El fortalecimiento del agro colombiano** y el apoyo a los productores locales.</li>
-          <li>🕊️ **La construcción de paz** y tejido social desde las veredas y municipios.</li>
-          <li>🎵 **La cultura andina y campesina** como identidad viva de nuestra nación.</li>
-          <li>📻 **La innovación radial** conectando la radio tradicional con las nuevas plataformas digitales.</li>
-        </ul>
-      </div>
-    </section>
-
-    <Footer />
-    <StreamPlayer />
-  </body>
-</html>
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.4rem 0 2rem;
+    margin-bottom: 1.4rem;
+  }
+  .page-hero h1 {
+    color: #fff;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin-bottom: 0.3rem;
+  }
+  .page-hero p {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.9rem;
+  }
+  .bloque {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 1.4rem 1.5rem;
+  }
+  .bloque p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--gray-700);
+    margin-bottom: 1rem;
+  }
+  .bloque h2 {
+    font-size: 1.05rem;
+    color: var(--terracota-osc);
+    margin: 1.6rem 0 0.7rem;
+  }
+  .bloque ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .bloque li {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    border-left: 3px solid var(--ocre);
+    padding-left: 0.8rem;
+  }
+</style>

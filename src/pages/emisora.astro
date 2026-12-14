@@ -4,6 +4,7 @@
  * pero la radio conserva su casa propia aquí.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import IndicadoresMini from '../components/IndicadoresMini.astro';
 import { MEDIO, SLOGAN_PORTAL, SLOGAN_SECONDARY, SITE_URL, SITE_DESCRIPTION } from '../consts';
 import prog from '../data/programacion.json';
 
@@ -106,6 +107,10 @@ const jsonLd = {
         <a class="btn" href="/contacto">Escribir a la emisora</a>
       </div>
     </section>
+  </div>
+
+  <div class="container bloque-indicadores">
+    <IndicadoresMini />
   </div>
 </BaseLayout>
 

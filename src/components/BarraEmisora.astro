@@ -291,7 +291,34 @@ const total = prog.programas.length;
   }
   .vc-vol {
     width: 80px;
+    height: 3px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 2px;
     accent-color: var(--ocre);
+    cursor: pointer;
+  }
+  .vc-vol::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ocre-claro);
+    border: none;
+    cursor: pointer;
+  }
+  .vc-vol::-moz-range-track {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 2px;
+  }
+  .vc-vol::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: none;
+    border-radius: 50%;
+    background: var(--ocre-claro);
     cursor: pointer;
   }
   .vc-link {

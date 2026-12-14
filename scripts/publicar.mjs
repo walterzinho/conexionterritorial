@@ -17,6 +17,7 @@ import { readFile, writeFile, mkdir, copyFile, stat, readdir } from 'node:fs/pro
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
+import { optimizarImagen } from './lib/imagenes.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Portal Noticias';
@@ -206,10 +207,13 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
   if (archivoImagen) {
     const origen = path.join(RAIZ, 'imagenes-entrada', archivoImagen);
     if (existsSync(origen)) {
-      const destinoRel = path.posix.join('noticias', slug, archivoImagen.replace(/\s+/g, '-'));
+      const destinoRel = path.posix.join('noticias', slug, `${slug}.webp`);
       const destino = path.join(RAIZ, 'public', destinoRel);
       await mkdir(path.dirname(destino), { recursive: true });
-      if (APLICAR) await copyFile(origen, destino);
+      if (APLICAR) {
+        const r = await optimizarImagen(origen, destino);
+        console.log(`  imagen: ${archivoImagen} ${r.original} → ${r.ancho}×${r.alto} (${Math.round(r.peso / 1024)} KB)`);
+      }
       heroImage = `/${destinoRel}`;
     } else {
       avisos.push(`fila ${fila}: no se encontró imagenes-entrada/${archivoImagen} — la nota sale sin foto`);

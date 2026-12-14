@@ -109,6 +109,14 @@ export async function escribir(cuenta, id, cambios) {
   });
 }
 
+/** Agrega filas al final de la tabla. */
+export async function anexar(cuenta, id, rango, filas) {
+  return api(cuenta, `${id}/values/${encodeURIComponent(rango)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+    method: 'POST',
+    body: JSON.stringify({ values: filas }),
+  });
+}
+
 /** Convierte 1 → A, 27 → AA */
 export function columna(n) {
   let s = '';

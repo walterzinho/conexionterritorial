@@ -26,4 +26,5 @@ pnpm-debug.log*
 # Insumos del equipo editorial (no se versionan)
 imagenes-entrada/*
 !imagenes-entrada/LEEME.txt
+!imagenes-entrada/NOMBRES.txt
 .borrador/

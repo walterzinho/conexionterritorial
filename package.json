@@ -12,7 +12,10 @@
     "astro": "astro",
     "publicar": "node scripts/publicar.mjs",
     "publicar:aplicar": "node scripts/publicar.mjs --aplicar",
-    "loteria": "node scripts/loteria.mjs"
+    "loteria": "node scripts/loteria.mjs",
+    "imagenes": "node scripts/localizar-imagenes.mjs",
+    "imagenes:aplicar": "node scripts/localizar-imagenes.mjs --aplicar",
+    "conciliar": "node scripts/conciliar-sheet.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

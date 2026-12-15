@@ -1,6 +1,8 @@
 ---
 /**
- * Espacio publicitario. Rota una pieza distinta en cada cambio de página.
+ * Espacio publicitario.
+ *  - franja (horizontal): carrusel que avanza solo cada 6 s, con puntos para saltar de pieza.
+ *  - lateral: rota una pieza distinta en cada cambio de página.
  * Inventario: src/data/publicidad.json · archivos en public/publicidad/.
  */
 import publicidad from '../data/publicidad.json';
@@ -22,6 +24,7 @@ const piezas = ((publicidad as Record<string, Pieza[] | string>)[variante] as Pi
 );
 const primera = piezas[0];
 const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
+const esFranja = variante === 'franja';
 ---
 
 <aside class={`pub pub--${variante}`} aria-label="Espacio publicitario">
@@ -35,11 +38,20 @@ const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
       target={primera.enlace ? '_blank' : undefined}
       rel={primera.enlace ? 'noopener sponsored' : undefined}
     >
-      <img src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+      {esFranja ? (
+        <>
+          <img class="pub-img activa" src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+          <img class="pub-img" alt="" aria-hidden="true" />
+        </>
+      ) : (
+        <img src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+      )}
     </a>
   ) : (
     <a class="pub-item" href="#" data-pub={JSON.stringify(piezas)} hidden></a>
   )}
+
+  {esFranja && piezas.length > 1 && <div class="pub-puntos" data-puntos />}
 
   {piezas.length === 0 && (
     <div class="pub-hueco">
@@ -51,37 +63,134 @@ const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
 </aside>
 
 <script>
-  function rotar() {
-    document.querySelectorAll('[data-pub]').forEach((el) => {
-      let piezas = [];
-      try {
-        piezas = JSON.parse(el.getAttribute('data-pub') || '[]');
-      } catch {
-        return;
-      }
-      if (!piezas.length) return;
+  const ESPERA = 6000;
+  let reloj: number | undefined;
 
-      const n = piezas.length;
-      const clave = 'pubIdx_' + (el.closest('.pub')?.className || 'x');
-      let i = Number(sessionStorage.getItem(clave));
-      i = Number.isFinite(i) && i >= 0 ? (i + 1) % n : 0;
-      sessionStorage.setItem(clave, String(i));
+  type Pieza = { imagen: string; enlace?: string; titulo?: string };
 
-      const pieza = piezas[i];
-      el.setAttribute('href', pieza.enlace || '#');
+  function piezasDe(el: Element): Pieza[] {
+    try {
+      return JSON.parse(el.getAttribute('data-pub') || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function ponerPieza(el: Element, piece: Pieza, conFundido: boolean) {
+    el.setAttribute('href', piece.enlace || '#');
+    const imgs = Array.from(el.querySelectorAll<HTMLImageElement>('img.pub-img'));
+
+    if (!imgs.length) {
       const img = el.querySelector('img');
       if (img) {
-        img.src = pieza.imagen;
-        img.alt = pieza.titulo || 'Publicidad';
+        img.src = piece.imagen;
+        img.alt = piece.titulo || 'Publicidad';
       }
+      return;
+    }
+
+    if (!conFundido || imgs.length < 2) {
+      imgs[0].src = piece.imagen;
+      imgs[0].alt = piece.titulo || 'Publicidad';
+      return;
+    }
+
+    const viva = imgs.find((i) => i.classList.contains('activa')) ?? imgs[0];
+    const otra = imgs.find((i) => i !== viva)!;
+    const mostrar = () => {
+      otra.classList.add('activa');
+      viva.classList.remove('activa');
+    };
+    otra.onload = mostrar;
+    otra.src = piece.imagen;
+    otra.alt = piece.titulo || 'Publicidad';
+    if (otra.complete && otra.naturalWidth > 0) mostrar();
+  }
+
+  function pintarPuntos(contenedor: Element, n: number, activo: number, ir: (i: number) => void) {
+    if (contenedor.children.length !== n) {
+      contenedor.innerHTML = '';
+      for (let k = 0; k < n; k += 1) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', `Ver publicidad ${k + 1} de ${n}`);
+        b.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ir(k);
+        });
+        contenedor.appendChild(b);
+      }
+    }
+    Array.from(contenedor.children).forEach((b, k) => b.classList.toggle('activo', k === activo));
+  }
+
+  function iniciar() {
+    if (reloj) {
+      window.clearInterval(reloj);
+      reloj = undefined;
+    }
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll<HTMLElement>('[data-pub]').forEach((el) => {
+      const piezas = piezasDe(el);
+      if (!piezas.length) return;
+
+      const aside = el.closest('.pub');
+      const esFranja = Boolean(aside?.classList.contains('pub--franja'));
+      const n = piezas.length;
+
+      // La lateral cambia una pieza por carga de página; la franja avanza sola.
+      const clave = 'pubIdx_' + (aside?.className || 'x');
+      let i = Number(sessionStorage.getItem(clave));
+      if (!Number.isFinite(i) || i < 0) i = 0;
+      if (!esFranja) {
+        i = (i + 1) % n;
+        sessionStorage.setItem(clave, String(i));
+      } else {
+        i = i % n;
+      }
+
       el.hidden = false;
-      const hueco = el.parentElement?.querySelector('.pub-hueco');
-      if (hueco) hueco.remove();
+      ponerPieza(el, piezas[i], false);
+      aside?.querySelector('.pub-hueco')?.remove();
+
+      // Precarga de las demás piezas para que el fundido no parpadee.
+      piezas.forEach((p) => {
+        const pre = new Image();
+        pre.src = p.imagen;
+      });
+
+      if (!esFranja || n < 2) return;
+
+      const puntos = aside?.querySelector('[data-puntos]');
+      let actual = i;
+
+      const ir = (k: number) => {
+        actual = ((k % n) + n) % n;
+        ponerPieza(el, piezas[actual], true);
+        sessionStorage.setItem(clave, String(actual));
+        if (puntos) pintarPuntos(puntos, n, actual, ir);
+      };
+      if (puntos) pintarPuntos(puntos, n, actual, ir);
+
+      if (reduce) return;
+
+      const arrancar = () => {
+        if (reloj) window.clearInterval(reloj);
+        reloj = window.setInterval(() => ir(actual + 1), ESPERA);
+      };
+      arrancar();
+      aside?.addEventListener('mouseenter', () => {
+        if (reloj) window.clearInterval(reloj);
+      });
+      aside?.addEventListener('mouseleave', arrancar);
     });
   }
 
-  rotar();
-  document.addEventListener('astro:page-load', rotar);
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
 </script>
 
 <style>
@@ -97,7 +206,7 @@ const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 2;
+    z-index: 3;
     font-size: 0.52rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -161,9 +270,60 @@ const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
   .pub--franja .pub-hueco {
     min-height: 110px;
   }
+
+  /* Carrusel: las dos capas se apilan y se cruzan con un fundido */
+  .pub--franja .pub-item {
+    position: relative;
+    aspect-ratio: 1280 / 253;
+    background: #fff;
+  }
+  .pub--franja .pub-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .pub--franja .pub-img.activa {
+    opacity: 1;
+  }
+  .pub-puntos {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 3;
+    display: flex;
+    gap: 0.32rem;
+    padding: 0.22rem 0.32rem;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.45);
+  }
+  .pub-puntos button {
+    width: 0.42rem;
+    height: 0.42rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+  }
+  .pub-puntos button.activo {
+    background: var(--gold-400, #c08a2e);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pub--franja .pub-img {
+      transition: none;
+    }
+  }
   @media (max-width: 720px) {
     .pub--franja .pub-hueco {
       min-height: 90px;
+    }
+    .pub-puntos {
+      right: 0.35rem;
+      bottom: 0.35rem;
     }
   }
 </style>

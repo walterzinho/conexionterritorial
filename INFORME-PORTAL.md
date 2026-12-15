@@ -125,7 +125,10 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
   propias o enviadas llevan **"Imagen propia"**; los afiches oficiales y las piezas de promoción
   **no llevan sello**.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
-- La publicidad rota una pieza distinta por cada cambio de página. Las piezas de la franja se
+- La franja horizontal es un carrusel: avanza sola cada 6 s con fundido, tiene puntos para saltar de
+  pieza, se pausa al pasar el mouse y no arranca si el sistema pide menos movimiento. Está en la
+  portada y al final de cada sección (cada página de categoría con notas). La lateral rota una pieza
+  distinta por cada cambio de página. Las piezas de la franja se
   normalizan a 1280×253 y las laterales a 300 px de ancho; si un banner es más alto que esa
   proporción se le rellena con su propio fondo desenfocado, nunca se recorta.
 

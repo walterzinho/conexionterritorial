@@ -220,3 +220,29 @@ que se vean del mismo tamaño. Los que salen de la lista de aliados se ponen en 
 borra la fila): siguen apareciendo en gris, como memoria de quienes apoyaron. La tira se mueve sola,
 se pausa al pasar el mouse y no se mueve si el equipo pide menos movimiento. Si no hay aliados
 cargados, la tira no se dibuja.
+
+## 11. Personajes (fichas de gente del campo)
+
+La sección `/personajes/` muestra fichas de personas (no notas): foto, nombre, oficio, municipio,
+reseña e historia. Viven en la pestaña **`Personajes`** del mismo Sheet y se publican como las
+demás notas.
+
+| Columna | Qué lleva |
+|---|---|
+| `Fecha` | Fecha de la ficha (`2026-12-15` o `15/12/2026`) |
+| `Nombre` · `Slug` | Nombre de la persona y dirección (opcional) |
+| `Oficio o rol` | Campesina, Músico, Partera, Docente… |
+| `Municipio` | Vereda o municipio |
+| `Reseña` | Una o dos frases para la tarjeta |
+| `Historia` | Texto completo; párrafos separados por línea en blanco |
+| `Imagen archivo` | Foto en `imagenes-entrada/` (opcional) |
+| `Texto alternativo` · `Etiquetas` | Opcional |
+| `Aprobado Para Publicar` | Casilla: se marca cuando está revisada |
+
+```bash
+npm run personajes            # simulación
+npm run personajes:aplicar    # crea la ficha y marca Publicado + URL Portal
+npm run build
+```
+
+La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir.

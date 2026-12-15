@@ -33,6 +33,7 @@ const { currentPath } = Astro.props as { currentPath?: string };
           </a>
         )
       )}
+      <a href="/buscar/" class:list={{ active: currentPath === '/buscar/' }}>Buscar</a>
     </nav>
 
     <details class="nav-movil">
@@ -46,6 +47,7 @@ const { currentPath } = Astro.props as { currentPath?: string };
               : null}
           </>
         ))}
+        <a class="mm-top" href="/buscar/">Buscar</a>
       </div>
     </details>
   </div>

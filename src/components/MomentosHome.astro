@@ -4,6 +4,7 @@
  * y al lado dos notas al azar de Programación y Musicografías.
  */
 import { colorDeCategoria } from '../consts';
+import { srcsetDe } from '../lib/posts';
 
 export interface MomentoPortada {
   href: string;
@@ -31,7 +32,7 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
 <div class="mh">
   <a class="mh-principal" href={momento.href}>
     {momento.image ? (
-      <img src={momento.image} alt={momento.imageAlt ?? momento.title} loading="lazy" decoding="async" />
+      <img src={momento.image} srcset={srcsetDe(momento.image)} sizes="(max-width: 860px) 100vw, 520px" alt={momento.imageAlt ?? momento.title} loading="lazy" decoding="async" />
     ) : (
       <div class="mh-sinfoto"></div>
     )}
@@ -51,7 +52,7 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
         <a class="mh-nota" href={n.href}>
           {n.image && (
             <div class="mh-nota-media">
-              <img src={n.image} alt={n.imageAlt ?? n.title} loading="lazy" decoding="async" />
+              <img src={n.image} srcset={srcsetDe(n.image)} sizes="(max-width: 620px) 45vw, 150px" alt={n.imageAlt ?? n.title} loading="lazy" decoding="async" />
             </div>
           )}
           <div class="mh-nota-cuerpo">
@@ -175,7 +176,7 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
     letter-spacing: 0.05em;
 
     color: var(--white);
-    background: var(--accent);
+    background: color-mix(in srgb, var(--accent) 68%, #1c1917);
     padding: 0.1rem 0.35rem;
     border-radius: 3px;
   }

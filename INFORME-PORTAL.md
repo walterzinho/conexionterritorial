@@ -277,6 +277,21 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
 7. Revisión de accesibilidad (foco, contraste, enlaces de salto) y Lighthouse antes de salir.
 8. `Personajes` con la mecánica de `Equipo`/`Momentos`.
 
+**Mejoras entregadas (15/12/2026)**
+
+- Buscador interno en `/buscar/` con índice `/busqueda.json`; campo en el header y en el menú móvil.
+- Paginación en `/noticias/` (9 por página) y en `/archivo/` (~35 notas por página, sin partir meses).
+- Imágenes responsivas: cada portada local tiene copias de 480 y 900 px (`scripts/variantes.mjs` y el
+  propio optimizador), y las plantillas usan `srcset`/`sizes`. Preload de la imagen principal.
+- Botones de compartir (WhatsApp, Facebook, copiar enlace) en cada nota, momento y personaje.
+- **Personajes**: colectición `src/content/personajes`, pestaña `Personajes` en el Sheet,
+  `npm run personajes:aplicar`, páginas `/personajes/` y `/personajes/<slug>/`, ítem en el menú.
+- Analítica configurable: `UMAMI` en `src/consts.ts` (vacío = apagada) además de `GA_ID`.
+- Accesibilidad y rendimiento: enlace «Saltar al contenido», foco visible, contrastes corregidos
+  (gris 500, insignias de categoría, pie de página), puntos del carrusel de 24 px, iconos sociales
+  con SVG; fuentes Inter y Merriweather propias en `public/fonts/` (sin Google Fonts).
+  Lighthouse (15/12): accesibilidad 100 · buenas prácticas 100 · SEO 100 · rendimiento 95 escritorio.
+
 **Hitos**
 
 1. **Contenido mínimo** (equipo editorial): al menos 5–10 notas nuevas publicadas, `Equipo` y

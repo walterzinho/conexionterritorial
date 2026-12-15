@@ -66,6 +66,16 @@ export function aTarjeta(nota: Nota) {
   };
 }
 
+/**
+ * srcset de una portada local: los WebP se generan en tres anchos (480, 900 y 1400).
+ * Devuelve undefined si la URL no es un WebP local (p. ej. una imagen remota).
+ */
+export function srcsetDe(url?: string): string | undefined {
+  if (!url || !url.endsWith('.webp') || /-(480|900)\.webp$/.test(url)) return undefined;
+  const base = url.replace(/\.webp$/, '');
+  return `${base}-480.webp 480w, ${base}-900.webp 900w, ${url} 1400w`;
+}
+
 /** Destacadas primero; si hay menos de `n`, completa con las más recientes. */
 export async function getDestacadas(n = 5): Promise<Nota[]> {
   const notas = await getNotas();

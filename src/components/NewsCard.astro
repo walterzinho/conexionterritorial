@@ -1,6 +1,7 @@
 ---
 /** Tarjeta de nota reutilizable (badge de categoría + título + fecha). */
 import { colorDeCategoria } from '../consts';
+import { srcsetDe } from '../lib/posts';
 
 interface Props {
   href: string;
@@ -38,7 +39,7 @@ const fechaTxt = fecha
 <a class:list={['nc', `nc--${variant}`]} href={href}>
   {image && (
     <div class="nc-media">
-      <img src={image} alt={imageAlt ?? title} loading="lazy" decoding="async" />
+      <img src={image} srcset={srcsetDe(image)} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px" alt={imageAlt ?? title} loading="lazy" decoding="async" />
     </div>
   )}
   <div class="nc-body">
@@ -96,7 +97,7 @@ const fechaTxt = fecha
     font-weight: 800;
     letter-spacing: 0.05em;
 
-    color: var(--accent);
+    color: color-mix(in srgb, var(--accent) 58%, #1c1917);
     border-bottom: 2px solid var(--accent);
     padding-bottom: 1px;
   }

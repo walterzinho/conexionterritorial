@@ -110,8 +110,11 @@ const esFranja = variante === 'franja';
   function pintarPuntos(contenedor: Element, n: number, activo: number, ir: (i: number) => void) {
     if (contenedor.children.length !== n) {
       contenedor.innerHTML = '';
+      const marca = [...contenedor.attributes].find((a) => a.name.startsWith('data-astro-cid-'));
       for (let k = 0; k < n; k += 1) {
         const b = document.createElement('button');
+        // Los botones nacen por JS: hay que copiarles el atributo con que Astro limita los estilos.
+        if (marca) b.setAttribute(marca.name, '');
         b.type = 'button';
         b.setAttribute('aria-label', `Ver publicidad ${k + 1} de ${n}`);
         b.addEventListener('click', (ev) => {
@@ -291,25 +294,35 @@ const esFranja = variante === 'franja';
   }
   .pub-puntos {
     position: absolute;
-    right: 0.5rem;
-    bottom: 0.5rem;
+    right: 0.25rem;
+    bottom: 0.25rem;
     z-index: 3;
     display: flex;
-    gap: 0.32rem;
-    padding: 0.22rem 0.32rem;
+    width: max-content;
+    gap: 0;
+    padding: 0.1rem;
     border-radius: 999px;
     background: rgba(28, 25, 23, 0.45);
   }
   .pub-puntos button {
-    width: 0.42rem;
-    height: 0.42rem;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.55);
+    background: transparent;
     cursor: pointer;
+    position: relative;
   }
-  .pub-puntos button.activo {
+  .pub-puntos button::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .pub-puntos button.activo::after {
     background: var(--gold-400, #c08a2e);
   }
   @media (prefers-reduced-motion: reduce) {

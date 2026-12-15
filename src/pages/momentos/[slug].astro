@@ -3,8 +3,9 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
 import { SITE_URL } from '../../consts';
-import { fechaLarga } from '../../lib/posts';
+import { fechaLarga, srcsetDe } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const momentos = await getCollection('momentos');
@@ -41,7 +42,7 @@ const jsonLd = {
 
       {heroImage && (
         <figure>
-          <img src={heroImage} alt={heroAlt ?? title} width="1280" height="720" />
+          <img src={heroImage} srcset={srcsetDe(heroImage)} sizes="(max-width: 900px) 100vw, 820px" alt={heroAlt ?? title} width="1280" height="720" fetchpriority="high" />
           <figcaption>
             {credito ? `Foto: ${credito}` : `Foto: Voces Campesinas`}
             {lugar && ` · ${lugar}`}
@@ -51,6 +52,8 @@ const jsonLd = {
 
       {description && <p class="entradilla">{description}</p>}
       <div class="cuerpo"><Content /></div>
+
+      <Compartir url={url} title={title} />
 
       {etiquetas.length > 0 && (
         <ul class="etiquetas">

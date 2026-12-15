@@ -27,7 +27,10 @@
     "equipo": "node scripts/equipo.mjs",
     "equipo:aplicar": "node scripts/equipo.mjs --aplicar",
     "aliados": "node scripts/aliados.mjs",
-    "aliados:aplicar": "node scripts/aliados.mjs --aplicar"
+    "aliados:aplicar": "node scripts/aliados.mjs --aplicar",
+    "personajes": "node scripts/publicar-personajes.mjs",
+    "personajes:aplicar": "node scripts/publicar-personajes.mjs --aplicar",
+    "variantes": "node scripts/variantes.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

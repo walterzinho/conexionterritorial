@@ -36,7 +36,7 @@ const { activa = null, todasHref = '/noticias' } = Astro.props as {
     padding: 0.32rem 0.8rem;
     border-radius: 20px;
     border: 1px solid var(--c, var(--green-700));
-    color: var(--c, var(--green-700));
+    color: color-mix(in srgb, var(--c, var(--green-700)) 55%, #1c1917);
     background: color-mix(in srgb, var(--c, #1a6b3c) 10%, #fff);
     font-size: 0.8rem;
     font-weight: 600;
@@ -44,11 +44,11 @@ const { activa = null, todasHref = '/noticias' } = Astro.props as {
     transition: all 0.15s;
   }
   .chip:hover {
-    background: var(--c, var(--green-700));
+    background: color-mix(in srgb, var(--c, var(--green-700)) 68%, #1c1917);
     color: #fff;
   }
   .chip.on {
-    background: var(--c, var(--green-700));
+    background: color-mix(in srgb, var(--c, var(--green-700)) 68%, #1c1917);
     color: #fff;
   }
   .chip .n {

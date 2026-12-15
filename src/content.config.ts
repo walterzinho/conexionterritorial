@@ -58,6 +58,26 @@ const momentos = defineCollection({
   }),
 });
 
+/**
+ * Personajes: fichas de personas del campo (oficio, municipio, historia, foto).
+ * Pestaña «Personajes» del Sheet → scripts/publicar-personajes.mjs.
+ */
+const personajes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/personajes' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().default(''),
+    oficio: z.string().default(''),
+    municipio: z.string().default(''),
+    pubDate: z.coerce.date(),
+    heroImage: z.string().optional(),
+    heroFuente: z.string().optional(),
+    heroAlt: z.string().optional(),
+    etiquetas: z.array(z.string()).default([]),
+    codigoSheet: z.string().optional(),
+  }),
+});
+
 /** Colección heredada del starter (posts de ejemplo). */
 const blog = defineCollection({
   type: 'content',
@@ -100,4 +120,4 @@ const paginas = defineCollection({
   }),
 });
 
-export const collections = { noticias, momentos, blog, programas, paginas };
+export const collections = { noticias, momentos, personajes, blog, programas, paginas };

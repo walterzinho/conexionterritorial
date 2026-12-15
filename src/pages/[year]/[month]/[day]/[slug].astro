@@ -3,8 +3,9 @@ import { render } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import NewsCard from '../../../../components/NewsCard.astro';
 import Sidebar from '../../../../components/Sidebar.astro';
+import Compartir from '../../../../components/Compartir.astro';
 import { colorDeCategoria, SITE_URL, SITE_TITLE } from '../../../../consts';
-import { getNotas, urlNota, fechaLarga, aTarjeta, esOpinion, type Nota } from '../../../../lib/posts';
+import { getNotas, urlNota, fechaLarga, aTarjeta, esOpinion, srcsetDe, type Nota } from '../../../../lib/posts';
 
 export async function getStaticPaths() {
   const notas = await getNotas();
@@ -77,6 +78,7 @@ const jsonLd = [
   title={nota.data.title}
   description={nota.data.description}
   image={nota.data.heroImage}
+  preloadSizes="(max-width: 900px) 100vw, 820px"
   type="article"
   currentPath={url}
   jsonLd={jsonLd}
@@ -107,7 +109,7 @@ const jsonLd = [
 
       {nota.data.heroImage && (
         <figure class="portada">
-          <img src={nota.data.heroImage} alt={nota.data.heroAlt ?? nota.data.title} />
+          <img src={nota.data.heroImage} srcset={srcsetDe(nota.data.heroImage)} sizes="(max-width: 900px) 100vw, 820px" alt={nota.data.heroAlt ?? nota.data.title} fetchpriority="high" />
           <figcaption>
             <span class="pie">{nota.data.heroAlt}</span>
             {tipoImagen === 'referencia' && <span class="ref">Imagen de referencia</span>}
@@ -118,6 +120,8 @@ const jsonLd = [
 
       <div class="cuerpo">
         <div class="texto"><Content /></div>
+
+        <Compartir url={new URL(url, SITE_URL).href} title={nota.data.title} />
 
         {nota.data.tags.length > 0 && (
           <div class="tags">
@@ -186,7 +190,7 @@ const jsonLd = [
   }
   .cat {
     display: inline-block;
-    background: var(--accent);
+    background: color-mix(in srgb, var(--accent) 68%, #1c1917);
     color: #fff;
     font-size: 0.68rem;
     font-weight: 800;

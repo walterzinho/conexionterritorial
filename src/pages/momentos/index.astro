@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
 import { SITE_URL } from '../../consts';
-import { fechaLarga } from '../../lib/posts';
+import { fechaLarga, srcsetDe } from '../../lib/posts';
 
 const momentos = (await getCollection('momentos')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -44,7 +44,7 @@ const jsonLd = {
             <a class="momento" href={`/momentos/${m.id}/`}>
               <div class="foto">
                 {m.data.heroImage && (
-                  <img src={m.data.heroImage} alt={m.data.heroAlt ?? m.data.title} loading="lazy" decoding="async" width="640" height="360" />
+                  <img src={m.data.heroImage} srcset={srcsetDe(m.data.heroImage)} sizes="(max-width: 700px) 100vw, 280px" alt={m.data.heroAlt ?? m.data.title} loading="lazy" decoding="async" width="640" height="360" />
                 )}
               </div>
               <div class="texto">

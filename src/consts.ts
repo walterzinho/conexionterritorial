@@ -15,6 +15,15 @@ export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
 /** Google Analytics 4. Vacío = el portal no carga ningún script de medición. */
 export const GA_ID = '';
+
+/**
+ * Analítica liviana propia (Umami en el VPS). Con `src` e `id` vacíos no se carga nada.
+ * Ejemplo cuando se instale: { src: 'https://analitica.vocescampesinas.co/script.js', id: 'xxxxxxxx-…' }
+ */
+export const UMAMI = { src: '', id: '' };
+
+/** Redes oficiales de la emisora para el JSON-LD (sameAs). Vacío = no se publican. */
+export const REDES: { nombre: string; url: string }[] = [];
 export const IMAGEN_MUSICA = '/programacion/musica.jpg';
 export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';
@@ -94,6 +103,7 @@ export const NAV_ITEMS = [
     ],
   },
   { href: '/momentos', label: 'Momentos' },
+  { href: '/personajes', label: 'Personajes' },
   {
     href: '/emisora',
     label: 'Emisora',

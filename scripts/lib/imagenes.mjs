@@ -10,6 +10,18 @@ import sharp from 'sharp';
 const RELACION_MINIMA = 1.25; // por debajo de esto no es horizontal: se arma lienzo 16:9
 const RELACION_SALIDA = 16 / 9;
 
+/** Copias más livianas para srcset: 900 y 480 px de ancho, a partir del WebP ya optimizado. */
+async function escribirVariantes(destino, anchoFinal, calidad) {
+  const base = destino.replace(/\.webp$/i, '');
+  for (const w of [900, 480]) {
+    if (anchoFinal <= w) continue;
+    await sharp(destino)
+      .resize({ width: w, withoutEnlargement: true })
+      .webp({ quality: calidad })
+      .toFile(`${base}-${w}.webp`);
+  }
+}
+
 export async function optimizarImagen(origen, destino, { ancho = 1400, calidad = 82 } = {}) {
   const meta = await sharp(origen, { failOn: 'none' }).rotate().metadata();
   const w = meta.width ?? ancho;
@@ -22,6 +34,7 @@ export async function optimizarImagen(origen, destino, { ancho = 1400, calidad =
       .resize({ width: ancho, withoutEnlargement: true })
       .webp({ quality: calidad })
       .toFile(destino);
+    await escribirVariantes(destino, salida.width, calidad);
     return {
       ancho: salida.width,
       alto: salida.height,
@@ -53,6 +66,7 @@ export async function optimizarImagen(origen, destino, { ancho = 1400, calidad =
     .composite([{ input: frente, left: 0, top: 0 }])
     .webp({ quality: calidad })
     .toFile(destino);
+    await escribirVariantes(destino, salida.width, calidad);
 
   return {
     ancho: salida.width,

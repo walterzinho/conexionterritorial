@@ -6,13 +6,15 @@ import TickerAliados from '../components/TickerAliados.astro';
 import StreamPlayer from '../components/BarraEmisora.astro';
 import Ticker from '../components/Ticker.astro';
 import { ClientRouter } from 'astro:transitions';
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID } from '../consts';
-import { getNotas, urlNota, esOpinion } from '../lib/posts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID, UMAMI } from '../consts';
+import { getNotas, urlNota, esOpinion, srcsetDe } from '../lib/posts';
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
+  /** sizes para el preload de la imagen principal (LCP); por omisión 100vw */
+  preloadSizes?: string;
   type?: 'website' | 'article';
   currentPath?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -22,6 +24,7 @@ const {
   title,
   description = SITE_DESCRIPTION,
   image,
+  preloadSizes = '100vw',
   type = 'website',
   currentPath = Astro.url.pathname,
   jsonLd,
@@ -66,12 +69,46 @@ const titulares = (await getNotas())
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/merriweather-var.woff2" as="font" type="font/woff2" crossorigin />
+    {ogImage && srcsetDe(image) && (
+      <link
+        rel="preload"
+        as="image"
+        href={ogImage}
+        imagesrcset={srcsetDe(image)!
+          .split(', ')
+          .map((par) => {
+            const [ruta, tam] = par.split(' ');
+            return `${new URL(ruta, SITE_URL).href} ${tam}`;
+          })
+          .join(', ')}
+        imagesizes={preloadSizes}
+      />
+    )}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    {UMAMI.src && UMAMI.id && (
+      <>
+        <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.id} data-auto-track="false" />
+        <script is:inline>
+          var __ultimaUmami = '';
+          function __vistaUmami() {
+            var ruta = location.pathname + location.search;
+            if (ruta === __ultimaUmami) return;
+            __ultimaUmami = ruta;
+            if (window.umami && typeof window.umami.track === 'function') window.umami.track();
+          }
+          __vistaUmami();
+          document.addEventListener('astro:page-load', __vistaUmami);
+        </script>
+      </>
+    )}
 
     {GA_ID && (
       <>
@@ -101,9 +138,12 @@ const titulares = (await getNotas())
     )}
   </head>
   <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
     <Header currentPath={currentPath} />
     <Ticker items={titulares} />
-    <slot />
+    <div id="contenido">
+      <slot />
+    </div>
     <TickerAliados />
     <Footer />
     <StreamPlayer />

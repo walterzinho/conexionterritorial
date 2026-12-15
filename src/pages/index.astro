@@ -8,7 +8,7 @@ import PromosProgramas from '../components/PromosProgramas.astro';
 import MomentosHome from '../components/MomentosHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
 import { getCollection } from 'astro:content';
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion } from '../lib/posts';
 import prog from '../data/programacion.json';
 
@@ -56,10 +56,18 @@ const jsonLd = {
   slogan: SLOGAN_PRIMARY,
   description: SITE_DESCRIPTION,
   logo: `${SITE_URL}/logos/Logo Voces Campesinas Final.png`,
+  ...(REDES.length ? { sameAs: REDES.map((r) => r.url) } : {}),
 };
 ---
 
-<BaseLayout title={`${SITE_TITLE} — Noticias del campo colombiano`} description={SITE_DESCRIPTION} currentPath="/" jsonLd={jsonLd}>
+<BaseLayout
+  title={`${SITE_TITLE} — Noticias del campo colombiano`}
+  description={SITE_DESCRIPTION}
+  image={panel[0]?.data.heroImage}
+  preloadSizes="(max-width: 860px) 100vw, 720px"
+  currentPath="/"
+  jsonLd={jsonLd}
+>
   <main class="container bloque">
     <div class="bloque-cab">
       <h1 class="bloque-titulo">Destacados del campo</h1>

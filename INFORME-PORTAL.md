@@ -143,11 +143,19 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
 
 ## 7. Pendientes
 
-1. **Publicación en el servidor** (Contabo VPS, Nginx + NPM) y redirección 301 de `portal.` a `www`.
-   Se hace cuando el equipo de desarrollo termine la revisión.
-2. **Cron de publicación**: mientras no exista, la publicación es manual (ver sección 9).
-3. **Canales de contacto**: WhatsApp, teléfonos y emisoras aliadas para `/contacto`.
-4. Imágenes locales en `imagenes-entrada/` para dejar de depender del WordPress.
+**Contenido (equipo editorial)**
+
+1. Clasificar `Tipo de imagen` en `Portal Noticias`: 50 de las 54 filas están vacías (solo 4 tienen valor).
+2. Llenar la pestaña `Equipo` (9 colaboradores e instituciones) y la pestaña `Aliados`; dejar fotos y
+   logos en `imagenes-entrada/`.
+3. **Personajes**: la sección existe vacía y todavía no tiene pestaña ni página (a decidir si se arma
+   como `Momentos` / `Equipo`).
+4. Textos definitivos de `/about` y canales reales de `/contacto` (WhatsApp y teléfono están en `null`).
+5. Foto del tejo en mayor resolución (la actual es de 355×200).
+6. Editorial semanal: elegir el día de publicación.
+7. Aprobar y publicar las filas pendientes de `Portal Noticias` (37 sin publicar de las 54).
+
+**Técnico y despliegue**: secciones 11 y 12 de este informe.
 
 ---
 
@@ -214,27 +222,69 @@ caminos que se puedan desincronizar.
 
 ## 11. Lista de paso a producción (no ejecutada)
 
-Nada de esto se toca mientras el portal esté en desarrollo.
+Nada de esta lista se toca mientras el portal esté en desarrollo.
 
-1. **Dominio.** Hoy `vocescampesinas.co` apunta a Google Sites (162.215.226.4) y
-   `portal.vocescampesinas.co` al VPS. En producción el portal vive en `www.vocescampesinas.co`:
-   cambiar el DNS del dominio hacia el VPS y dejar `portal.` como redirección 301 permanente.
-2. **URL del sitio en el código.** `src/consts.ts` (`SITE_URL`) y `astro.config.mjs` (`site`).
-   Con eso se regeneran solos canonical, Open Graph, sitemap y RSS.
-3. **Imágenes propias.** Las 17 notas todavía cargan la portada desde
-   `wp-content/uploads`. Al retirar WordPress se rompen, y con ellas la vista previa al compartir.
-   Antes de apagar WordPress hay que copiarlas a `public/noticias/`.
-4. **Google Analytics.** Pegar el `G-XXXXXXXXXX` en `GA_ID` (`src/consts.ts`). El código ya está.
-5. **Search Console.** Verificar el dominio y enviar `https://www.vocescampesinas.co/sitemap-index.xml`.
-6. **Cron.** Primero una corrida manual con `--aplicar` sobre una fila aprobada, revisar la nota
-   publicada, y solo entonces programar el cron (6:30 a. m.: `publicar:aplicar` → `build` → subida).
-   **No está programado**: hoy no existe ninguna tarea activa. Cuando se pase a producción hacen
-   falta tres tareas: publicación (6:30 a. m.), loterías, baloto y mercados (`npm run loteria && npm run baloto && npm run mercados`
-   dos veces al día, por ejemplo 8:30 y 22:40, porque hay sorteos en la noche), los precios del
-   campo (`npm run precios`, lunes) y, si se quiere,
-   el respaldo de las imágenes. Las tres terminan con `npm run build` + subida.
-7. **Redes.** Facebook: basta la URL del artículo, la tarjeta la arma el Open Graph.
-   Instagram: no acepta publicaciones de solo enlace; necesita imagen (4:5), texto y el enlace en
-   la biografía. Conviene tener las imágenes locales antes de automatizar.
+1. **Dominio.** Estado comprobado el 15/12/2026: `vocescampesinas.co` → 162.215.226.4 (sitio viejo),
+   `portal.` y `emisora.` → 161.97.154.157 (Contabo), **`www.` no tiene registro**. En producción el
+   portal vive en `https://www.vocescampesinas.co`: crear `www` hacia el VPS, llevar el apex al www
+   (301) y dejar `portal.` como 301 permanente a la nueva dirección.
+2. **URL del sitio en el código.** `src/consts.ts` (`SITE_URL`), `astro.config.mjs` (`site`) y
+   `public/robots.txt` → `https://www.vocescampesinas.co`. De ahí salen canonical, Open Graph, sitemap y RSS.
+3. **Google Analytics.** Pegar el `G-XXXXXXXXXX` en `GA_ID` (`src/consts.ts`). El código ya está.
+4. **Search Console.** Verificar el dominio y enviar `https://www.vocescampesinas.co/sitemap-index.xml`.
+5. **Repo al día.** La rama de trabajo `feat/barra-escucha-v1` está 42 commits por delante de
+   `origin/main` en GitHub: fusionarla y subirla (respaldo y fuente del despliegue).
+6. **Servidor.** Nginx sirviendo `dist/` (NPM ya está delante de AzuraCast para el HTTPS). Definir si
+   el build se hace en el VPS (`git pull` + `npm ci` + `npm run build`) o local con subida de `dist/`.
+7. **Cron.** Antes de programar nada, una corrida manual con `--aplicar` sobre una fila aprobada,
+   revisar la nota y solo entonces programar: publicación (6:30 a. m.), loterías + baloto + mercados
+   (8:30 y 22:40), precios del campo (lunes). Todas terminan con `npm run build`. El radar de noticias
+   que alimenta el Sheet ya corre aparte (8:00 a. m.).
+8. **Respaldo.** Copia periódica del Sheet y de `imagenes-entrada/` (la llave sigue fuera del repo y
+   del webroot).
+9. **Redes.** Facebook: basta la URL del artículo (Open Graph). Instagram: imagen 4:5, texto y enlace
+   en la biografía; se automatiza después de la salida.
 
+---
 
+## 12. Balance y ruta al despliegue definitivo (15/12/2026)
+
+**Estado.** 92 páginas estáticas (~16 MB en `dist`, build ~5 s). 17 notas, todas con portada local
+(cero referencias a `wp-content`), 1 momento en `/momentos/`, `/equipo` y `/aliados` listas para
+llenar con sus pestañas en el Sheet. Secciones con notas: 8; `Editorial` y `Opinión` ya funcionan y
+aparecen al publicar su primera nota. Datos vivos: clima, 8 loterías, baloto/revancha/miloto/colorloto,
+dólar–euro–oro–plata–bitcoin y precios mayoristas del campo (SIPSA, 15 productos). Publicidad: 3
+banners en carrusel + 1 lateral; ticker de titulares con indicadores; reproductor persistente.
+Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `Momentos` (1), `Equipo`
+(0), `Aliados` (0), más las operativas (`Difusión`, `Redes Sociales`, `Panel de Métricas`…).
+
+**Faltan procesos**
+
+- Editoriales: 37 filas sin publicar, 50 tipos de imagen sin clasificar, `Equipo` y `Aliados` vacías.
+- `Personajes` sin construir (pestaña + página).
+- `/about` y `/contacto` con textos provisionales o campos en `null`.
+- Sin analítica (`GA_ID` vacío), sin Search Console, sin dominio definitivo, sin crons.
+- Repo sin subir la rama de trabajo a `main`.
+
+**Mejoras sugeridas (en orden de utilidad)**
+
+1. Buscador interno (hoy no existe).
+2. Paginación en `/noticias` y `/archivo` cuando crezca el contenido (hoy listan todo).
+3. Imágenes responsivas (`srcset`/AVIF): el hero de 1400 px se sirve igual en celular.
+4. Botón de compartir por WhatsApp en cada nota (público rural) y copiar enlace.
+5. `sameAs` de redes en el JSON-LD de la organización; RSS por sección.
+6. Analítica alternativa liviana en el propio VPS (Umami/Plausible) si GA4 pesa demasiado.
+7. Revisión de accesibilidad (foco, contraste, enlaces de salto) y Lighthouse antes de salir.
+8. `Personajes` con la mecánica de `Equipo`/`Momentos`.
+
+**Hitos**
+
+1. **Contenido mínimo** (equipo editorial): al menos 5–10 notas nuevas publicadas, `Equipo` y
+   `Aliados` llenas, tipos de imagen clasificados, `/about` y `/contacto` definitivos.
+2. **Salida a producción**: DNS (`www` al VPS, 301 de `portal.`), `SITE_URL` y `GA_ID`, Nginx + HTTPS,
+   primer deploy, Search Console y sitemap, revisión en escritorio y celular.
+3. **Automatización**: crons de publicación e indicadores, respaldo de imágenes, redes.
+
+**Decisiones pendientes del equipo**: quién administra el DNS de `vocescampesinas.co` y si hay
+acceso SSH al VPS; si el build se hace en el VPS o se sube `dist`; confirmar `www.` como dirección
+principal; si GA4 entra desde el primer día.

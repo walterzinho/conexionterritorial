@@ -1,5 +1,7 @@
 {
-  "_nota": "Equipo de Voces Campesinas. Personas: { nombre, rol, resena, foto?, municipio? }. Instituciones: { nombre, rol, resena?, logo?, url? }. Las fotos y logos van en public/equipo/. Si una lista está vacía, la página muestra un mensaje en su lugar.",
+  "_nota": "Equipo de Voces Campesinas. Lo genera scripts/equipo.mjs desde la pestaña «Equipo» del Sheet (solo filas Activo). Las fotos y logos están en public/equipo/.",
+  "generado": "2026-12-15T12:50:35.771Z",
+  "origen": "Sheet · pestaña Equipo (scripts/equipo.mjs)",
   "personas": [],
   "instituciones": []
 }

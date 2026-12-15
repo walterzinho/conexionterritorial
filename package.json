@@ -23,7 +23,9 @@
     "publicidad": "node scripts/importar-publicidad.mjs",
     "precios": "node scripts/precios.mjs",
     "momentos": "node scripts/publicar-momentos.mjs",
-    "momentos:aplicar": "node scripts/publicar-momentos.mjs --aplicar"
+    "momentos:aplicar": "node scripts/publicar-momentos.mjs --aplicar",
+    "equipo": "node scripts/equipo.mjs",
+    "equipo:aplicar": "node scripts/equipo.mjs --aplicar"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

@@ -165,3 +165,32 @@ más. Al publicar, el portal:
 
 Para el editorial semanal conviene elegir un día fijo (por ejemplo lunes) y una etiqueta
 `Editorial` en `Etiquetas`; así el archivo de la sección se ve ordenado.
+
+## 9. Equipo (personas e instituciones de la emisora)
+
+Vive en la pestaña **`Equipo`** del Sheet y se ve en `/equipo/`. No lleva `Aprobado`: la columna
+**`Activo`** es la que decide qué sale en el sitio. Cuando alguien entra o sale del equipo, se cambia
+esa lista y se corre el comando.
+
+| Columna | Qué lleva |
+|---|---|
+| `Item` | Número de orden |
+| `Tipo` | Lista desplegable: `Persona` o `Institución` |
+| `Nombre` | Nombre de la persona o de la organización |
+| `Rol o cargo` | Persona: cargo (`Director`, `Locutora`). Institución: papel (`Aliado`, `Financiador`) |
+| `Reseña` | Una o dos frases: quién es o qué hace |
+| `Municipio` | Solo personas (opcional) |
+| `Foto o logo` | Nombre del archivo en `imagenes-entrada/` (opcional: sin foto muestra las iniciales) |
+| `Enlace` | Solo instituciones: sitio o página de la organización (opcional) |
+| `Orden` | Número para ordenar la página (1 sale primero; empate lo decide el nombre) |
+| `Activo` | Lista desplegable: `Activo` o `Inactivo`. Solo las filas `Activo` salen en la página |
+
+```bash
+npm run equipo            # simulación: dice quiénes quedarían
+npm run equipo:aplicar    # escribe src/data/equipo.json y optimiza fotos/logos en public/equipo/
+npm run build
+```
+
+Las fotos de personas se recortan en cuadrado (600×600) y los logos se ajustan dentro de 400×240
+sobre fondo blanco. Las imágenes que quedan sin uso se borran solas al aplicar. Para dar de baja a
+alguien sin borrar la fila, basta cambiarle `Activo` a `Inactivo`.

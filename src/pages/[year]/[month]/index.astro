@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Sidebar from '../../../components/Sidebar.astro';
+import Publicidad from '../../../components/Publicidad.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import { getNotas, aTarjeta, MESES } from '../../../lib/posts';
 
@@ -42,6 +43,7 @@ const nombre = MESES[mes];
         {lista.map((n) => <NewsCard {...aTarjeta(n)} />)}
       </div>
       <div class="volver"><a href="/archivo">← Archivo completo</a></div>
+      <Publicidad variante="franja" />
     </div>
 
     <Sidebar />

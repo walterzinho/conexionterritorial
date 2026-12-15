@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
 import { SITE_URL } from '../../consts';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
@@ -54,6 +55,7 @@ const jsonLd = {
       <div class="volver">
         <a href="/noticias">← Todas las noticias</a>
       </div>
+      <Publicidad variante="franja" />
     </div>
 
     <Sidebar />

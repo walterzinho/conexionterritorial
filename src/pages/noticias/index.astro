@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
 const notas = await getNotas();
@@ -40,6 +41,7 @@ const jsonLd = {
       <div class="grid">
         {todos.map((t) => <NewsCard {...t} />)}
       </div>
+      <Publicidad variante="franja" />
     </div>
 
     <Sidebar />

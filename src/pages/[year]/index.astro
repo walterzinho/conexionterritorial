@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import { getNotas, agruparPorAnioMes, aTarjeta } from '../../lib/posts';
 
@@ -49,6 +50,7 @@ const bloques = agruparPorAnioMes(delAnio).filter((b) => b.anio === anio);
       ))
     )}
     <div class="volver"><a href="/archivo">← Archivo completo</a></div>
+      <Publicidad variante="franja" />
     </div>
 
     <Sidebar />

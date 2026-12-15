@@ -16,6 +16,7 @@
 import { readFile, writeFile, mkdir, copyFile, stat, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
 import { optimizarImagen } from './lib/imagenes.mjs';
 
@@ -86,6 +87,8 @@ const etiquetaDe = {
   eventos: 'Eventos',
   programacion: 'Programación',
   tecnologia: 'Tecnología',
+  opinion: 'Opinión',
+  editorial: 'Editorial',
   ...Object.fromEntries(taxonomias.categorias.map((c) => [c.slug, c.label])),
 };
 
@@ -109,7 +112,7 @@ for (const archivo of await readdir(path.join(RAIZ, 'src/content/noticias'))) {
   yaEnElSitio.push({ slug: archivo.replace(/\.md$/, ''), palabras: palabras(titulo) });
 }
 
-const filas = await valores(cuenta, ID, `'${HOJA}'!A1:V600`);
+const filas = await valores(cuenta, ID, `'${HOJA}'!A1:W600`);
 const [cabecera, ...cuerpo] = filas;
 const col = Object.fromEntries(cabecera.map((h, i) => [String(h).trim(), i]));
 const falta = ['Código', 'Título SEO', 'Slug', 'Contenido Artículo', 'Categoría', 'Aprobado Para Publicar'].filter(
@@ -229,6 +232,8 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     .toLowerCase();
   const tipoImagen = ['referencia', 'oficial', 'propia', 'promocion'].includes(tipoTexto) ? tipoTexto : 'referencia';
   const urlPortal = `${SITE_URL}/${anio}/${mes}/${dia}/${slug}/`;
+  // Firma: «Autor y cargo» (columna nueva al final). Vacía = Conexión Territorial.
+  const autor = String(datos[col['Autor y cargo']] ?? '').trim() || 'Conexión Territorial';
   const extracto = String(datos[col['Extracto o Resumen']] ?? '').trim().slice(0, 300);
 
   const frontmatter = [
@@ -243,7 +248,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     `categoriaLabel: ${comillas(etiquetaDe[categoria])}`,
     etiquetas.length ? `tags: [${etiquetas.map((t) => `{ slug: ${comillas(t.slug)}, name: ${comillas(t.name)} }`).join(', ')}]` : 'tags: []',
     'destacado: false',
-    'autor: "Conexión Territorial"',
+    `autor: ${comillas(autor)}`,
     `codigoSheet: ${comillas(String(datos[col['Código']] ?? ''))}`,
     '---',
     '',
@@ -275,6 +280,13 @@ if (APLICAR && pendientes.length) {
   }
   await escribir(cuenta, ID, cambios);
   console.log(`\nSheet actualizado: ${pendientes.length} fila(s) marcadas como publicadas.`);
+}
+
+if (APLICAR && publicadas.length) {
+  // Mantiene secciones y etiquetas al día: una sección nueva (Opinión, Editorial) aparece en
+  // los chips y en su página en cuanto tiene su primera nota.
+  execFileSync(process.execPath, ['scripts/normalizar-categorias.mjs', '--aplicar'], { cwd: RAIZ, stdio: 'ignore' });
+  console.log('Secciones y etiquetas actualizadas (taxonomias.json).');
 }
 
 console.log(`\n${publicadas.length} nota(s) ${APLICAR ? 'publicadas' : 'listas para publicar'}.`);

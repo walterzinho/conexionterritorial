@@ -4,7 +4,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import NewsCard from '../../../../components/NewsCard.astro';
 import Sidebar from '../../../../components/Sidebar.astro';
 import { colorDeCategoria, SITE_URL, SITE_TITLE } from '../../../../consts';
-import { getNotas, urlNota, fechaLarga, aTarjeta, type Nota } from '../../../../lib/posts';
+import { getNotas, urlNota, fechaLarga, aTarjeta, esOpinion, type Nota } from '../../../../lib/posts';
 
 export async function getStaticPaths() {
   const notas = await getNotas();
@@ -27,6 +27,8 @@ const { Content } = await render(nota as any);
 const url = urlNota(nota);
 const accent = colorDeCategoria(nota.data.categoria);
 const tipoImagen = nota.data.tipoImagen ?? (nota.data.referencia ? 'referencia' : 'propia');
+const opinion = esOpinion(nota.data.categoria);
+const editorial = nota.data.categoria === 'editorial';
 
 const relacionadas = todas
   .filter((n) => n.id !== nota.id)
@@ -46,7 +48,9 @@ const jsonLd = [
     image: nota.data.heroImage ? [nota.data.heroImage] : undefined,
     datePublished: nota.data.pubDate.toISOString(),
     dateModified: (nota.data.updatedDate ?? nota.data.pubDate).toISOString(),
-    author: { '@type': 'Organization', name: nota.data.autor },
+    author: opinion
+      ? { '@type': 'Person', name: nota.data.autor }
+      : { '@type': 'Organization', name: nota.data.autor },
     publisher: {
       '@type': 'NewsMediaOrganization',
       name: 'Voces Campesinas',
@@ -93,7 +97,7 @@ const jsonLd = [
         <h1>{nota.data.title}</h1>
         <p class="bajada">{nota.data.description}</p>
         <div class="datos">
-          <span>{nota.data.autor}</span>
+          <span>{opinion ? `Por ${nota.data.autor}` : nota.data.autor}</span>
           <time datetime={nota.data.pubDate.toISOString()}>{fechaLarga(nota.data.pubDate)}</time>
           {nota.data.updatedDate && (
             <span class="act">Actualizado: {fechaLarga(nota.data.updatedDate)}</span>
@@ -123,6 +127,14 @@ const jsonLd = [
             ))}
           </div>
         )}
+
+        {opinion && (
+          <p class="aviso-opinion">
+            {editorial
+              ? 'Los editoriales expresan la posición de Voces Campesinas sobre los temas del campo colombiano.'
+              : 'Las columnas de opinión son responsabilidad de quien las firma y no comprometen la línea informativa de Voces Campesinas.'}
+          </p>
+        )}
       </div>
 
       {relacionadas.length > 0 && (
@@ -145,6 +157,15 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
+  .aviso-opinion {
+    margin: 1.25rem 0 0;
+    padding: 0.7rem 0.9rem;
+    background: #fff;
+    border-left: 3px solid var(--earth-600, #a63d1f);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--gray-600);
+  }
   .articulo-wrap {
     padding-bottom: 3rem;
   }

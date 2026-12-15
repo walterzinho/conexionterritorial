@@ -9,7 +9,9 @@
     "Musicografías",
     "Eventos",
     "Programación",
-    "Tecnología"
+    "Tecnología",
+    "Opinión",
+    "Editorial"
   ],
 
   "agricultura": "produccion",
@@ -76,5 +78,13 @@
   "programación emisora": "programacion",
   "programas": "programacion",
   "emisora": "programacion",
-  "conexión territorial": "programacion"
+  "conexión territorial": "programacion",
+
+  "opinión": "opinion",
+  "opinion": "opinion",
+  "columna de opinión": "opinion",
+  "columnas de opinión": "opinion",
+
+  "editorial": "editorial",
+  "editoriales": "editorial"
 }

@@ -6,7 +6,7 @@ import StreamPlayer from '../components/BarraEmisora.astro';
 import Ticker from '../components/Ticker.astro';
 import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID } from '../consts';
-import { getNotas, urlNota } from '../lib/posts';
+import { getNotas, urlNota, esOpinion } from '../lib/posts';
 
 interface Props {
   title: string;
@@ -35,7 +35,10 @@ const ogImage = image ? new URL(image, SITE_URL).href : undefined;
 // Titulares de la cinta: se generan en el build, así que la cinta aparece en todas las páginas
 // sin pedir nada al navegador.
 const etiquetaDe = (slug?: string) => CATEGORIES.find((c) => c.slug === slug)?.label ?? slug ?? '';
-const titulares = (await getNotas()).slice(0, 8).map((n) => ({
+const titulares = (await getNotas())
+  .filter((n) => !esOpinion(n.data.categoria))
+  .slice(0, 8)
+  .map((n) => ({
   href: urlNota(n),
   title: n.data.title,
   categoriaLabel: etiquetaDe(n.data.categoria),

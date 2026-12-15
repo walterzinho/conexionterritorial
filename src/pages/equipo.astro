@@ -1,0 +1,226 @@
+---
+/**
+ * Equipo de Voces Campesinas: personas e instituciones que hacen parte de la emisora.
+ * Los datos viven en src/data/equipo.json; las fotos y logos en public/equipo/.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Publicidad from '../components/Publicidad.astro';
+import { SITE_URL } from '../consts';
+import equipo from '../data/equipo.json';
+
+interface Persona {
+  nombre: string;
+  rol: string;
+  resena?: string;
+  foto?: string;
+  municipio?: string;
+}
+interface Institucion {
+  nombre: string;
+  rol: string;
+  resena?: string;
+  logo?: string;
+  url?: string;
+}
+
+const personas = (equipo.personas ?? []) as Persona[];
+const instituciones = (equipo.instituciones ?? []) as Institucion[];
+
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Equipo — Voces Campesinas',
+  url: `${SITE_URL}/equipo/`,
+};
+---
+
+<BaseLayout
+  title="Equipo"
+  description="Personas e instituciones que hacen parte de Voces Campesinas, la emisora digital del campo colombiano."
+  currentPath="/equipo/"
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">La emisora</p>
+      <h1>Equipo</h1>
+      <p class="sub">Las personas y las instituciones que hacen posible Voces Campesinas.</p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      <section class="bloque">
+        <h2>Personas</h2>
+        {personas.length > 0 ? (
+          <div class="rejilla">
+            {personas.map((p) => (
+              <article class="persona">
+                {p.foto ? (
+                  <img class="foto" src={p.foto} alt={`Retrato de ${p.nombre}`} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="foto iniciales" aria-hidden="true">{iniciales(p.nombre)}</div>
+                )}
+                <div class="texto">
+                  <h3>{p.nombre}</h3>
+                  <p class="rol">{p.rol}</p>
+                  {p.resena && <p class="resena">{p.resena}</p>}
+                  {p.municipio && <p class="lugar">{p.municipio}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="vacio">Estamos terminando de armar esta lista. Pronto estará aquí el equipo.</p>
+        )}
+      </section>
+
+      <section class="bloque">
+        <h2>Instituciones</h2>
+        {instituciones.length > 0 ? (
+          <div class="rejilla">
+            {instituciones.map((i) => (
+              <article class="institucion">
+                {i.logo ? (
+                  <img class="logo" src={i.logo} alt={`Logo de ${i.nombre}`} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="logo iniciales" aria-hidden="true">{iniciales(i.nombre)}</div>
+                )}
+                <div class="texto">
+                  <h3>{i.url ? <a href={i.url} target="_blank" rel="noopener">{i.nombre}</a> : i.nombre}</h3>
+                  <p class="rol">{i.rol}</p>
+                  {i.resena && <p class="resena">{i.resena}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="vacio">Aquí irán las organizaciones y aliados que hacen parte de la emisora.</p>
+        )}
+      </section>
+
+      <Publicidad variante="franja" />
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--green-900), color-mix(in srgb, #4a5d3a 55%, var(--green-900)));
+    color: var(--white);
+    padding: 2.25rem 0 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: #fff;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .bloque {
+    padding: 1.25rem 0 0.5rem;
+  }
+  .bloque h2 {
+    font-size: 1.05rem;
+    color: var(--green-800);
+    border-bottom: 2px solid var(--green-700);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .persona,
+  .institucion {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: var(--gray-100);
+  }
+  .logo {
+    width: 100%;
+    height: 110px;
+    object-fit: contain;
+    display: block;
+    padding: 0.9rem;
+    background: var(--gray-100);
+  }
+  .iniciales {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--green-700);
+    background: var(--green-100, #e8efe1);
+  }
+  .texto {
+    padding: 0.7rem 0.85rem 0.85rem;
+  }
+  .texto h3 {
+    font-size: 0.98rem;
+    margin: 0 0 0.15rem;
+    color: var(--dark);
+  }
+  .texto h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .texto h3 a:hover {
+    color: var(--green-700);
+  }
+  .rol {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--earth-600, #a63d1f);
+    margin: 0 0 0.35rem;
+  }
+  .resena {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--gray-600);
+    margin: 0;
+  }
+  .lugar {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+    margin: 0.4rem 0 0;
+  }
+  .vacio {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    padding: 0.5rem 0 1.25rem;
+  }
+</style>

@@ -17,6 +17,7 @@ Pestaña **`Portal Noticias`**. Una fila = una nota. Para que una fila se pueda 
 | `Categoría` | **Una sola** de las nueve secciones (si vienen dos separadas por coma se toma la primera) |
 | `Etiquetas` | Separadas por coma; los nombres de programas van aquí, no en Categoría |
 | `Imagen archivo` | Nombre exacto de la foto que dejaste en `imagenes-entrada/` (ej. `pinos-pichinde.jpg`) |
+| `Autor y cargo` | Opcional: la firma. En editoriales y opiniones es la que sale en el byline (`Consejo Editorial`, `Ana Pérez, docente`). Vacía = «Conexión Territorial» |
 | `Tipo de imagen` | `Referencia`, `Propia`, `Oficial` o `Promoción` (ver más abajo) |
 | `Texto Alternativo Imagen Destacada` | Descripción de la foto para quien no la ve |
 | `Aprobado Para Publicar` | Casilla de verificación: se marca (clic) cuando redacción ya la revisó. **Este es el interruptor.** |
@@ -138,3 +139,29 @@ npm run build
 La foto se guarda en `public/momentos/<slug>/<slug>.webp` (1400 px de ancho; si no es horizontal se
 monta sobre un lienzo 16:9 con los lados desenfocados, sin recortar). El momento queda en la galería
 `/momentos/` y en su página `/momentos/<slug>/`, y la fila se marca con `Publicado` y `URL Portal`.
+
+## 8. Editorial y opinión
+
+Son notas que no salen del radar de noticias: las escribe la emisora o alguien invitado. Se cargan
+igual que cualquier otra —en `Portal Noticias`, con el mismo `Aprobado Para Publicar`— con dos
+diferencias:
+
+| Campo | Editorial (semanal, del director) | Opinión (columna firmada) |
+|---|---|---|
+| `Categoría` | `Editorial` | `Opinión` |
+| `Código` | `VOCES-EDT-001`, 002… | `VOCES-OPI-001`, 002… |
+| `Autor y cargo` | `Dirección`, `Consejo Editorial`… | Nombre y oficio: `Ana Pérez, docente` |
+| `Generado` | sin marcar | sin marcar |
+
+Que la fila sea el **editorial** o una **columna** lo decide la Categoría: no hay que marcar nada
+más. Al publicar, el portal:
+
+- pone la firma en el byline (`Por …`) y la trata como autoría de persona en los datos para Google;
+- agrega el aviso al final: en editorial, «Los editoriales expresan la posición de Voces Campesinas
+  sobre los temas del campo colombiano»; en opinión, que la columna es responsabilidad de quien la
+  firma;
+- las saca de «Últimas noticias», del panel de destacados y de la cinta de titulares — siguen en su
+  sección, en el archivo, en etiquetas y en el buscador interno del sitio.
+
+Para el editorial semanal conviene elegir un día fijo (por ejemplo lunes) y una etiqueta
+`Editorial` en `Etiquetas`; así el archivo de la sección se ve ordenado.

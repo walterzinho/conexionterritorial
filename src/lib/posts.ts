@@ -20,6 +20,10 @@ export interface Nota {
   body?: string;
 }
 
+/** Secciones de opinión: no entran a Últimas noticias, destacados ni al ticker. */
+export const CATEGORIAS_OPINION = ['opinion', 'editorial'];
+export const esOpinion = (categoria: string) => CATEGORIAS_OPINION.includes(categoria);
+
 /** Todas las notas, de la más reciente a la más antigua. */
 export async function getNotas(): Promise<Nota[]> {
   const notas = (await getCollection('noticias')) as unknown as Nota[];
@@ -66,7 +70,7 @@ export function aTarjeta(nota: Nota) {
 export async function getDestacadas(n = 5): Promise<Nota[]> {
   const notas = await getNotas();
   const marcadas = notas.filter((p) => p.data.destacado);
-  const resto = notas.filter((p) => !p.data.destacado);
+  const resto = notas.filter((p) => !p.data.destacado && !esOpinion(p.data.categoria));
   return [...marcadas, ...resto].slice(0, n);
 }
 

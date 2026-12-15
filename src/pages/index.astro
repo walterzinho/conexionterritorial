@@ -9,7 +9,7 @@ import MomentosHome from '../components/MomentosHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
-import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
+import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion } from '../lib/posts';
 import prog from '../data/programacion.json';
 
 const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -39,7 +39,7 @@ const laterales = [
   .filter((n): n is NonNullable<typeof n> => Boolean(n))
   .map((n) => aTarjeta(n));
 const panel = await getDestacadas(5);
-const recientes = notas.slice(0, 6);
+const recientes = notas.filter((n) => !esOpinion(n.data.categoria)).slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
 const etiquetasTop = ETIQUETAS.filter((e) => e.count > 1).slice(0, 14);
 const diaHoy = DIAS_LARGOS[new Date().getDay()];

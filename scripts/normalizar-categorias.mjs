@@ -28,6 +28,8 @@ const SECCIONES = [
   ['eventos', 'Eventos'],
   ['programacion', 'Programación'],
   ['tecnologia', 'Tecnología'],
+  ['opinion', 'Opinión'],
+  ['editorial', 'Editorial'],
 ];
 
 /** Secciones que desaparecen y a dónde se va su contenido. */

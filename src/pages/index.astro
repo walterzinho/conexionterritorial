@@ -5,7 +5,9 @@ import NewsCard from '../components/NewsCard.astro';
 import CategoryChips from '../components/CategoryChips.astro';
 import Publicidad from '../components/Publicidad.astro';
 import PromosProgramas from '../components/PromosProgramas.astro';
+import MomentosHome from '../components/MomentosHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
+import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta } from '../lib/posts';
 import prog from '../data/programacion.json';
@@ -13,6 +15,29 @@ import prog from '../data/programacion.json';
 const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 const notas = await getNotas();
+// Bloque Momentos: la última foto de la galería en grande y dos notas al azar de
+// Programación y Musicografías al lado (la elección cambia en cada build).
+const momentos = (await getCollection('momentos')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const ultimo = momentos[0];
+const momentoPortada = ultimo
+  ? {
+      href: `/momentos/${ultimo.id}/`,
+      title: ultimo.data.title,
+      image: ultimo.data.heroImage,
+      imageAlt: ultimo.data.heroAlt,
+      fecha: ultimo.data.pubDate,
+      lugar: ultimo.data.lugar,
+    }
+  : null;
+const alAzar = <T,>(lista: T[]): T | null => (lista.length ? lista[Math.floor(Math.random() * lista.length)] : null);
+const laterales = [
+  alAzar(notas.filter((n) => n.data.categoria === 'programacion')),
+  alAzar(notas.filter((n) => n.data.categoria === 'musicografias')),
+]
+  .filter((n): n is NonNullable<typeof n> => Boolean(n))
+  .map((n) => aTarjeta(n));
 const panel = await getDestacadas(5);
 const recientes = notas.slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
@@ -51,6 +76,16 @@ const jsonLd = {
 
   <div class="container dos-columnas">
     <div class="col-principal">
+      {momentoPortada && (
+        <section class="bloque-momentos">
+          <div class="bloque-cab">
+            <h2 class="bloque-titulo chico">Momentos</h2>
+            <a href="/momentos/" class="bloque-link">Ver todos →</a>
+          </div>
+          <MomentosHome momento={momentoPortada} laterales={laterales} />
+        </section>
+      )}
+
       <div class="bloque-cab">
         <h2 class="bloque-titulo chico">Últimas noticias</h2>
         <a href="/noticias" class="bloque-link">Ver más →</a>
@@ -202,6 +237,9 @@ const jsonLd = {
 
   .seccion-chips {
     padding: 1.25rem 0 0.5rem;
+  }
+  .bloque-momentos {
+    margin-bottom: 1.75rem;
   }
 
   .dos-columnas {

@@ -127,6 +127,10 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
   propias o enviadas llevan **"Imagen propia"**; los afiches oficiales y las piezas de promoción
   **no llevan sello**.
 - Los titulares se respetan tal como los escribe el equipo (no se reescriben).
+- **Bloque Momentos en la portada**: la última foto publicada en `/momentos/` ocupa un panel grande
+  (16:9) con el sello «Momento», fecha y lugar, y a su lado van dos notas al azar —una de
+  Programación y una de Musicografías— que cambian en cada build. El bloque solo se dibuja cuando
+  hay al menos un momento publicado. Componente: `src/components/MomentosHome.astro`.
 - La franja horizontal es un carrusel: avanza sola cada 6 s con fundido, tiene puntos para saltar de
   pieza, se pausa al pasar el mouse y no arranca si el sistema pide menos movimiento. Está en la
   portada y al final de cada sección (categoría con notas), además de etiquetas, Todas las noticias,

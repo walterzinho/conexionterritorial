@@ -19,7 +19,7 @@ Pestaña **`Portal Noticias`**. Una fila = una nota. Para que una fila se pueda 
 | `Imagen archivo` | Nombre exacto de la foto que dejaste en `imagenes-entrada/` (ej. `pinos-pichinde.jpg`) |
 | `Tipo de imagen` | `Referencia`, `Propia`, `Oficial` o `Promoción` (ver más abajo) |
 | `Texto Alternativo Imagen Destacada` | Descripción de la foto para quien no la ve |
-| `Aprobado Para Publicar` | `TRUE` cuando redacción ya la revisó. **Este es el interruptor.** |
+| `Aprobado Para Publicar` | Casilla de verificación: se marca (clic) cuando redacción ya la revisó. **Este es el interruptor.** |
 
 Recomendaciones para la foto: horizontal (16:9), de 1200 px de ancho o más, en `.jpg` o `.png`, y con
 un nombre corto y distinto para cada nota. Entra a `C:\Users\WalterzinhoLenovo\conexionterritorial\imagenes-entrada\`.
@@ -30,6 +30,19 @@ un nombre corto y distinto para cada nota. Entra a `C:\Users\WalterzinhoLenovo\c
 - `Oficial` → afiche o pieza de una entidad. Sin sello.
 - `Promoción` → pieza gráfica de la propia emisora. Sin sello.
 - Vacía cuenta como `Referencia`.
+
+### Quién marca cada casilla
+
+| Casilla | Quién la marca |
+|---|---|
+| `Aprobado Para Publicar` | **Redacción (tú)**, con un clic en la casilla. Ahí el sistema sabe que la fila autoriza su publicación |
+| `Publicado` | **El script**, solo. Se marca cuando la nota ya salió; no hace falta (ni conviene) tocarla a mano |
+| `URL Portal` | **El script**, al publicar. Es la dirección de la nota ya publicada |
+
+En `Portal Noticias` las casillas de `Generado`, `Aprobado Para Publicar` y `Publicado` son de
+verificación (se marcan con clic). `Preparado` y `Publicitado` son fórmulas: se calculan solas
+según la pestaña `Difusión`. En `Momentos` las dos casillas (`Aprobado Para Publicar` y `Publicado`)
+funcionan igual.
 
 ## 2. Qué pasa después (con un comando)
 
@@ -114,7 +127,7 @@ Sheet y en `/momentos/` del portal. Un momento = una foto.
 | `Etiquetas` | Opcional, separadas por coma |
 | `Imagen archivo` | Nombre exacto de la foto en `imagenes-entrada/` |
 | `Texto alternativo` | Descripción de la foto para quien no la ve |
-| `Aprobado Para Publicar` | `TRUE` cuando ya está revisado |
+| `Aprobado Para Publicar` | Casilla de verificación: se marca con un clic cuando ya está revisado |
 
 ```bash
 npm run momentos            # simulación

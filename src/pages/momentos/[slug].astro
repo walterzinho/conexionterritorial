@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 
 const { momento } = Astro.props;
 const { Content } = await render(momento);
-const { title, description, pubDate, lugar, credito, heroImage, heroAlt } = momento.data;
+const { title, description, pubDate, lugar, credito, heroImage, heroAlt, etiquetas } = momento.data;
 const url = `${SITE_URL}/momentos/${momento.id}/`;
 
 const jsonLd = {
@@ -51,6 +51,14 @@ const jsonLd = {
 
       {description && <p class="entradilla">{description}</p>}
       <div class="cuerpo"><Content /></div>
+
+      {etiquetas.length > 0 && (
+        <ul class="etiquetas">
+          {etiquetas.map((e) => (
+            <li>#{e}</li>
+          ))}
+        </ul>
+      )}
 
       <Publicidad variante="franja" />
     </article>
@@ -104,5 +112,20 @@ const jsonLd = {
   .cuerpo {
     font-size: 0.98rem;
     line-height: 1.7;
+  }
+  .etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.1rem 0 0;
+  }
+  .etiquetas li {
+    font-size: 0.74rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    background: var(--gray-100);
+    color: var(--gray-700);
   }
 </style>

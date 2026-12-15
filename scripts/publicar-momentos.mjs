@@ -102,7 +102,7 @@ if (!objetivo.length) {
 
 for (const { fila, datos } of objetivo) {
   const titulo = String(datos[col['Título']] ?? '').trim();
-  const slug = slugify(datos[col['Slug']] ?? titulo);
+  const slug = slugify(String(datos[col['Slug']] ?? '').trim() || titulo);
   if (!titulo || !slug) {
     avisos.push(`fila ${fila}: sin título — se omite`);
     continue;

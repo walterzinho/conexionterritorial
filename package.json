@@ -25,7 +25,9 @@
     "momentos": "node scripts/publicar-momentos.mjs",
     "momentos:aplicar": "node scripts/publicar-momentos.mjs --aplicar",
     "equipo": "node scripts/equipo.mjs",
-    "equipo:aplicar": "node scripts/equipo.mjs --aplicar"
+    "equipo:aplicar": "node scripts/equipo.mjs --aplicar",
+    "aliados": "node scripts/aliados.mjs",
+    "aliados:aplicar": "node scripts/aliados.mjs --aplicar"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

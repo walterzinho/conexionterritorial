@@ -194,3 +194,29 @@ npm run build
 Las fotos de personas se recortan en cuadrado (600×600) y los logos se ajustan dentro de 400×240
 sobre fondo blanco. Las imágenes que quedan sin uso se borran solas al aplicar. Para dar de baja a
 alguien sin borrar la fila, basta cambiarle `Activo` a `Inactivo`.
+
+## 10. Aliados (pautan y apoyan)
+
+La tira de logos que va arriba del pie, en todas las páginas, sale de la pestaña **`Aliados`**.
+No lleva `Aprobado`: la columna `Activo` es la que decide cómo se ve cada logo.
+
+| Columna | Qué lleva |
+|---|---|
+| `Item` · `Orden` | Numeración para acomodar el orden en la fila |
+| `Nombre` | Empresa, institución o persona que pautó o apoyó |
+| `Logo archivo` | Nombre del archivo en `imagenes-entrada/` |
+| `Enlace` | Su página web (opcional; solo se usa si está `Activo`) |
+| `Tipo de relación` | Desplegable: `Pautó`, `Apoyó` o `Alianza` |
+| `Activo` | Desplegable: `Activo` (logo a color y enlazado) o `Inactivo` (logo en gris y sin enlace) |
+
+```bash
+npm run aliados            # simulación: dice qué logos entrarían y cuáles van en gris
+npm run aliados:aplicar    # escribe src/data/aliados.json y optimiza los logos en public/aliados/
+npm run build
+```
+
+Los logos se normalizan a una caja de 300×100 con el logo completo adentro y fondo transparente, para
+que se vean del mismo tamaño. Los que salen de la lista de aliados se ponen en `Inactivo` (no se
+borra la fila): siguen apareciendo en gris, como memoria de quienes apoyaron. La tira se mueve sola,
+se pausa al pasar el mouse y no se mueve si el equipo pide menos movimiento. Si no hay aliados
+cargados, la tira no se dibuja.

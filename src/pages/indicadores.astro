@@ -23,6 +23,10 @@ const listaPrecios = (precios.items ?? []) as {
   producto: string;
   valor: string;
   unidad?: string;
+  minimo?: string;
+  maximo?: string;
+  plazas?: number;
+  tendencia?: string;
 }[];
 
 const juegos = (baloto.juegos ?? []) as {
@@ -199,25 +203,42 @@ const actualizado = new Date(loteria.actualizado)
         <h2>Precios del campo</h2>
         {listaPrecios.length > 0 ? (
           <>
-            {precios.semana && <p class="fino">Semana del {precios.semana}</p>}
-            <table class="tabla">
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Precio</th>
-                  <th>Unidad</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listaPrecios.map((p) => (
+            <p class="fino">
+              {precios.semana && `Semana del ${precios.semana} · `}
+              Precio medio por plaza mayorista, según el boletín semanal de SIPSA/DANE.
+              {precios.boletin && (
+                <> <a href={precios.boletin} target="_blank" rel="noopener">Ver boletín</a></>
+              )}
+            </p>
+            <div class="tabla-wrap">
+              <table class="tabla">
+                <thead>
                   <tr>
-                    <td class="nombre">{p.producto}</td>
-                    <td class="num destacado">{p.valor}</td>
-                    <td>{p.unidad ?? '—'}</td>
+                    <th>Producto</th>
+                    <th>Precio medio</th>
+                    <th>Entre plazas</th>
+                    <th>Plazas</th>
+                    <th>Tendencia</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {listaPrecios.map((p) => (
+                    <tr>
+                      <td class="nombre">{p.producto}</td>
+                      <td class="num destacado">
+                        {p.valor}
+                        {p.unidad && <em class="unidad">por {p.unidad}</em>}
+                      </td>
+                      <td class="num">{p.minimo && p.maximo ? `${p.minimo} – ${p.maximo}` : '—'}</td>
+                      <td class="num">{p.plazas ?? '—'}</td>
+                      <td class:list={['num', p.tendencia ?? '']}>
+                        {p.tendencia === 'sube' ? '▲' : p.tendencia === 'baja' ? '▼' : '▬'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : (
           <p class="vacio">

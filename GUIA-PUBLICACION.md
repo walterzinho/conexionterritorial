@@ -1,0 +1,98 @@
+# Guía para publicar una nota en el portal
+
+Ruta corta: **todo nace en el Sheet, se aprueba en el Sheet y el portal lo toma con un comando.**
+La publicación manual y el futuro cron usan el mismo script, así que lo que aprendas hoy sirve igual
+cuando el proceso quede automático.
+
+## 1. Qué hace el equipo editorial (en el Sheet)
+
+Pestaña **`Portal Noticias`**. Una fila = una nota. Para que una fila se pueda publicar necesita:
+
+| Columna | Qué debe tener |
+|---|---|
+| `Título SEO` | El titular final, sin mayúsculas forzadas |
+| `Slug` | Dirección de la nota en minúsculas y con guiones (`pinos-navidad-pichinde`) |
+| `Extracto o Resumen` | Uno o dos párrafos; se usan en la tarjeta y en la vista previa de redes |
+| `Contenido Artículo` | El texto completo (párrafos separados por línea en blanco; acepta HTML) |
+| `Categoría` | **Una sola** de las nueve secciones (si vienen dos separadas por coma se toma la primera) |
+| `Etiquetas` | Separadas por coma; los nombres de programas van aquí, no en Categoría |
+| `Imagen archivo` | Nombre exacto de la foto que dejaste en `imagenes-entrada/` (ej. `pinos-pichinde.jpg`) |
+| `Tipo de imagen` | `Referencia`, `Propia`, `Oficial` o `Promoción` (ver más abajo) |
+| `Texto Alternativo Imagen Destacada` | Descripción de la foto para quien no la ve |
+| `Aprobado Para Publicar` | `TRUE` cuando redacción ya la revisó. **Este es el interruptor.** |
+
+Recomendaciones para la foto: horizontal (16:9), de 1200 px de ancho o más, en `.jpg` o `.png`, y con
+un nombre corto y distinto para cada nota. Entra a `C:\Users\WalterzinhoLenovo\conexionterritorial\imagenes-entrada\`.
+
+`Tipo de imagen` decide el sello del pie de foto:
+- `Referencia` → ilustrativa o hecha con IA. Sello «Imagen de referencia».
+- `Propia` → foto tomada por la emisora o enviada por la comunidad. Sello «Imagen propia».
+- `Oficial` → afiche o pieza de una entidad. Sin sello.
+- `Promoción` → pieza gráfica de la propia emisora. Sin sello.
+- Vacía cuenta como `Referencia`.
+
+## 2. Qué pasa después (con un comando)
+
+```bash
+cd ~/conexionterritorial
+npm run publicar            # simulación: dice qué publicaría y qué bloquea, no escribe nada
+npm run publicar:aplicar    # publica de verdad
+npm run build               # reconstruye el sitio (89 páginas, ~5 s)
+```
+
+`publicar:aplicar` toma las filas con `Aprobado Para Publicar = TRUE` que aún no estén publicadas y:
+
+1. Traduce la categoría a la sección del portal.
+2. Crea `src/content/noticias/<slug>.md` con el texto y el frontmatter.
+3. Copia la imagen de `imagenes-entrada/`, la convierte a WebP de 1400 px y la deja en
+   `public/noticias/<slug>/` (si la foto no es horizontal se monta sobre un lienzo 16:9).
+4. Escribe de vuelta en el Sheet: `Publicado = TRUE` y la `URL Portal`.
+5. Avisa por pantalla si una fila se omitió y por qué.
+
+Después, para verlo: `npx astro preview --port 4321` y abrir `http://localhost:4321`.
+
+## 3. Cuándo una fila se omite (y cómo se arregla)
+
+| Aviso | Qué pasó | Cómo se arregla |
+|---|---|---|
+| `URL Portal ya está llena` | Esa fila ya se publicó | Nada: la nota existe. Si hay que corregirla, se edita el `.md` |
+| `ya existe <slug>.md` | Otra fila o nota tiene ese slug | Cambiar el `Slug` en la hoja o corregir la nota existente |
+| `se parece NN % a la nota ya publicada` | El titular es muy parecido (≥62 %) a una nota viva | Si es la misma, marcar `Publicado = TRUE` y poner la URL; si es otra, cambiar el titular o usar `--forzar` |
+| `categoría «…» sin traducir` | La etiqueta de Categoría no está en la tabla de secciones | Avisar a desarrollo para agregarla a `src/data/categorias-sheet.json` |
+| `no se encontró imagenes-entrada/<archivo>` | El nombre de la foto no coincide | Revisar el nombre exacto en la columna `Imagen archivo` |
+
+Si se marca `Aprobado Para Publicar` pero la fila se omitió, **no** hay que repetir nada: se corrige la
+causa, se vuelve a correr `npm run publicar:aplicar` y la fila entra sola (las demás ya quedaron
+marcadas como publicadas).
+
+## 4. Qué hacer cuando una nota ya publicada necesita cambios
+
+La nota publicada vive en `src/content/noticias/<slug>.md`. Cambiar el Sheet ya no la actualiza
+(por eso deja de aparecer como pendiente). Los cambios —corregir un dato, cambiar la foto, ajustar
+el titular— se hacen en ese archivo:
+
+```bash
+# cambiar la foto de una nota ya publicada
+#   1. reemplazar el archivo en imagenes-entrada/ con el mismo nombre
+npm run imagenes -- --todas --aplicar     # 2. regenera todas las portadas desde la carpeta
+npm run build
+```
+
+## 5. Qué NO hacer
+
+- No aprobar dos filas del mismo hecho aunque sean días distintos de trabajo: la segunda se omite.
+- No dejar la columna `Publicado` en `TRUE` a mano para saltar el proceso; el script la usa para no
+  duplicar.
+- No poner dos categorías en la misma fila.
+- No renombrar ni mover archivos de `public/noticias/` a mano: se regeneran.
+- No tocar `src/content/noticias/` de las notas publicadas desde el Sheet.
+
+## 6. Ensayo recomendado (primera vez)
+
+1. Abrir la fila 38 (Item 38, «Pinos de Navidad en Pichindé…»).
+2. Revisar contenido y categoría; elegir una foto `pinos-pichinde.jpg` y dejarla en `imagenes-entrada/`.
+3. Escribir el nombre de la foto en `Imagen archivo` y elegir `Tipo de imagen`.
+4. Marcar `Aprobado Para Publicar = TRUE`.
+5. Correr `npm run publicar` → debe aparecer como «lista para publicar».
+6. Correr `npm run publicar:aplicar` → la fila queda marcada y el `.md` creado.
+7. `npm run build` y abrir la nota en `http://localhost:4321`. La URL está en la columna `URL Portal`.

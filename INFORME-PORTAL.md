@@ -88,7 +88,7 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 | Dólar, euro, oro, plata y bitcoin | Yahoo Finance (gráficos, sin llave) | `scripts/mercados.mjs` | diaria, con cada build programado |
 | Clima | Open-Meteo + geolocalización del visitante | `ClimaBarra.astro` (en la barra fija del reproductor) | cada visita |
 | Loterías en el sidebar | `src/data/loteria.json` | `IndicadoresMini.astro` | con cada `npm run loteria` + build |
-| Precios del campo | SIPSA/DANE (boletín semanal) | pendiente de cargar | semanal |
+| Precios del campo | SIPSA/DANE, boletín semanal de precios mayoristas (anexo Excel de la página del DANE) | `scripts/precios.mjs` → `src/data/precios.json` | semanal (lunes) |
 | Publicidad | banners en `imagenes-entrada/` (los que empiezan con «Banner» van a la franja horizontal; «FICT - Banner» es la pieza lateral) | `npm run publicidad` → WebP en `public/publicidad/` + `src/data/publicidad.json` | cuando cambie la campaña |
 
 ---
@@ -105,6 +105,7 @@ npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
 npm run mercados            # dólar, euro, oro, plata y bitcoin
 npm run publicidad          # banners desde imagenes-entrada/ a la franja y el lateral
+npm run precios             # precios mayoristas del campo (SIPSA/DANE, semanal)
 node scripts/sync-programacion.mjs
 node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
@@ -189,7 +190,8 @@ caminos que se puedan desincronizar.
 - Repositorio: `~/conexionterritorial` (Astro 7, salida estática).
 - Nada de base de datos ni servidor de aplicaciones: `dist/` se sirve con Nginx.
 - Scripts en `scripts/`: `publicar.mjs` (Sheet), `loteria.mjs`, `sync-programacion.mjs`,
-  `normalizar-categorias.mjs`, `import-wp.mjs`, `generar-publicidad.mjs`.
+  `normalizar-categorias.mjs`, `import-wp.mjs`, `generar-publicidad.mjs`, `importar-publicidad.mjs`,
+  `precios.mjs`, `baloto.mjs`, `mercados.mjs`. La guía para redacción es `GUIA-PUBLICACION.md`.
 - La llave del Sheet **no** está en el repositorio. Vive en
   `…\hermes\profiles\walter-sosa---jefe-editor-orquestador\equipo-voces\credenciales\service_account.json`
   y se lee por `GOOGLE_APPLICATION_CREDENTIALS`. En el servidor debe ir fuera del árbol web,
@@ -217,7 +219,8 @@ Nada de esto se toca mientras el portal esté en desarrollo.
    publicada, y solo entonces programar el cron (6:30 a. m.: `publicar:aplicar` → `build` → subida).
    **No está programado**: hoy no existe ninguna tarea activa. Cuando se pase a producción hacen
    falta tres tareas: publicación (6:30 a. m.), loterías, baloto y mercados (`npm run loteria && npm run baloto && npm run mercados`
-   dos veces al día, por ejemplo 8:30 y 22:40, porque hay sorteos en la noche) y, si se quiere,
+   dos veces al día, por ejemplo 8:30 y 22:40, porque hay sorteos en la noche), los precios del
+   campo (`npm run precios`, lunes) y, si se quiere,
    el respaldo de las imágenes. Las tres terminan con `npm run build` + subida.
 7. **Redes.** Facebook: basta la URL del artículo, la tarjeta la arma el Open Graph.
    Instagram: no acepta publicaciones de solo enlace; necesita imagen (4:5), texto y el enlace en

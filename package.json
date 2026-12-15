@@ -21,7 +21,9 @@
     "baloto": "node scripts/baloto.mjs",
     "mercados": "node scripts/mercados.mjs",
     "publicidad": "node scripts/importar-publicidad.mjs",
-    "precios": "node scripts/precios.mjs"
+    "precios": "node scripts/precios.mjs",
+    "momentos": "node scripts/publicar-momentos.mjs",
+    "momentos:aplicar": "node scripts/publicar-momentos.mjs --aplicar"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

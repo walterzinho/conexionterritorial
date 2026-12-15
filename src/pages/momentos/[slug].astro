@@ -1,0 +1,108 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import { SITE_URL } from '../../consts';
+import { fechaLarga } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const momentos = await getCollection('momentos');
+  return momentos.map((m) => ({ params: { slug: m.id }, props: { momento: m } }));
+}
+
+const { momento } = Astro.props;
+const { Content } = await render(momento);
+const { title, description, pubDate, lugar, credito, heroImage, heroAlt } = momento.data;
+const url = `${SITE_URL}/momentos/${momento.id}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ImageObject',
+  name: title,
+  description: description || title,
+  contentUrl: heroImage ? new URL(heroImage, SITE_URL).href : undefined,
+  contentLocation: lugar || undefined,
+  datePublished: pubDate.toISOString(),
+  creditText: credito || 'Voces Campesinas',
+  url,
+};
+---
+
+<BaseLayout title={title} description={description || title} currentPath={`/momentos/${momento.id}/`} jsonLd={jsonLd} image={heroImage}>
+  <div class="container layout-2col">
+    <article>
+      <p class="volver"><a href="/momentos">← Todos los momentos</a></p>
+      <h1>{title}</h1>
+      <p class="meta">
+        {fechaLarga(pubDate)}
+        {lugar && ` · ${lugar}`}
+      </p>
+
+      {heroImage && (
+        <figure>
+          <img src={heroImage} alt={heroAlt ?? title} width="1280" height="720" />
+          <figcaption>
+            {credito ? `Foto: ${credito}` : `Foto: Voces Campesinas`}
+            {lugar && ` · ${lugar}`}
+          </figcaption>
+        </figure>
+      )}
+
+      {description && <p class="entradilla">{description}</p>}
+      <div class="cuerpo"><Content /></div>
+
+      <Publicidad variante="franja" />
+    </article>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  article {
+    padding: 1.5rem 0 3rem;
+  }
+  .volver {
+    font-size: 0.78rem;
+    margin-bottom: 0.9rem;
+  }
+  .volver a {
+    color: var(--oliva, #4a5d3a);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  h1 {
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    margin: 0 0 0.4rem;
+  }
+  .meta {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin: 0 0 1rem;
+  }
+  figure {
+    margin: 0 0 1.1rem;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  figcaption {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+    margin-top: 0.45rem;
+  }
+  .entradilla {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+  }
+  .cuerpo {
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+</style>

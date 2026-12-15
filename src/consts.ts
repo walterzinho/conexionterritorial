@@ -93,6 +93,7 @@ export const NAV_ITEMS = [
       { href: '/archivo', label: 'Archivo' },
     ],
   },
+  { href: '/momentos', label: 'Momentos' },
   {
     href: '/emisora',
     label: 'Emisora',

@@ -127,3 +127,23 @@ export function columna(n) {
   }
   return s;
 }
+
+/** Crea una pestaña nueva si no existe y devuelve su id. */
+export async function agregarHoja(cuenta, id, titulo, { filas = 1000, columnas = 16 } = {}) {
+  const existentes = await hojas(cuenta, id);
+  const ya = existentes.find((h) => h.titulo === titulo);
+  if (ya) return ya.id;
+  const res = await api(cuenta, `${id}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({
+      requests: [
+        {
+          addSheet: {
+            properties: { title: titulo, gridProperties: { rowCount: filas, columnCount: columnas } },
+          },
+        },
+      ],
+    }),
+  });
+  return res.replies[0].addSheet.properties.sheetId;
+}

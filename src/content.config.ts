@@ -38,6 +38,26 @@ const noticias = defineCollection({
   }),
 });
 
+/**
+ * Momentos: fotos propias de visitas al estudio, actividades y eventos donde estuvo la emisora.
+ * Cada momento es una foto con su fecha y lugar. Los publica scripts/publicar-momentos.mjs.
+ */
+const momentos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/momentos' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().default(''),
+    pubDate: z.coerce.date(),
+    lugar: z.string().default(''),
+    credito: z.string().optional(),
+    heroImage: z.string().optional(),
+    heroFuente: z.string().optional(),
+    heroAlt: z.string().optional(),
+    etiquetas: z.array(z.string()).default([]),
+    codigoSheet: z.string().optional(),
+  }),
+});
+
 /** Colección heredada del starter (posts de ejemplo). */
 const blog = defineCollection({
   type: 'content',
@@ -80,4 +100,4 @@ const paginas = defineCollection({
   }),
 });
 
-export const collections = { noticias, blog, programas, paginas };
+export const collections = { noticias, momentos, blog, programas, paginas };

@@ -96,3 +96,32 @@ npm run build
 5. Correr `npm run publicar` → debe aparecer como «lista para publicar».
 6. Correr `npm run publicar:aplicar` → la fila queda marcada y el `.md` creado.
 7. `npm run build` y abrir la nota en `http://localhost:4321`. La URL está en la columna `URL Portal`.
+
+## 7. Momentos (galería de fotos propias)
+
+Los **momentos** son fotos tomadas por la emisora o enviadas por la comunidad: visitas al estudio,
+actividades, eventos donde estuvo Voces Campesinas. Viven en la pestaña **`Momentos`** del mismo
+Sheet y en `/momentos/` del portal. Un momento = una foto.
+
+| Columna | Qué debe tener |
+|---|---|
+| `Fecha` | Día en que se tomó o se hizo la actividad (`2026-12-14` o `14/12/2026`) |
+| `Título` | Frase corta, en primera letra mayúscula |
+| `Slug` | Opcional: si se deja vacío se arma con el título |
+| `Lugar` | Municipio o vereda, o «Estudio Voces Campesinas, La Palma» |
+| `Descripción` | Una o dos frases que cuenten qué pasa en la foto |
+| `Crédito de la foto` | Quién la tomó (si se deja vacío se pone «Voces Campesinas») |
+| `Etiquetas` | Opcional, separadas por coma |
+| `Imagen archivo` | Nombre exacto de la foto en `imagenes-entrada/` |
+| `Texto alternativo` | Descripción de la foto para quien no la ve |
+| `Aprobado Para Publicar` | `TRUE` cuando ya está revisado |
+
+```bash
+npm run momentos            # simulación
+npm run momentos:aplicar    # crea el momento en src/content/momentos/ y optimiza la foto
+npm run build
+```
+
+La foto se guarda en `public/momentos/<slug>/<slug>.webp` (1400 px de ancho; si no es horizontal se
+monta sobre un lienzo 16:9 con los lados desenfocados, sin recortar). El momento queda en la galería
+`/momentos/` y en su página `/momentos/<slug>/`, y la fila se marca con `Publicado` y `URL Portal`.

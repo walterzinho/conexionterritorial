@@ -106,6 +106,8 @@ npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
 npm run mercados            # dólar, euro, oro, plata y bitcoin
 npm run publicidad          # banners desde imagenes-entrada/ a la franja y el lateral
 npm run precios             # precios mayoristas del campo (SIPSA/DANE, semanal)
+npm run momentos            # publica los momentos aprobados de la pestaña Momentos
+npm run momentos:aplicar    # ídem, escribiendo de verdad
 node scripts/sync-programacion.mjs
 node scripts/normalizar-categorias.mjs   # mantiene las secciones y sus conteos
 node scripts/import-wp.mjs  # solo para reimportar el WordPress
@@ -195,7 +197,8 @@ caminos que se puedan desincronizar.
 - Nada de base de datos ni servidor de aplicaciones: `dist/` se sirve con Nginx.
 - Scripts en `scripts/`: `publicar.mjs` (Sheet), `loteria.mjs`, `sync-programacion.mjs`,
   `normalizar-categorias.mjs`, `import-wp.mjs`, `generar-publicidad.mjs`, `importar-publicidad.mjs`,
-  `precios.mjs`, `baloto.mjs`, `mercados.mjs`. La guía para redacción es `GUIA-PUBLICACION.md`.
+  `precios.mjs`, `baloto.mjs`, `mercados.mjs`. La guía para redacción es `GUIA-PUBLICACION.md`. Los momentos (galería de fotos propias) se
+  publican con `scripts/publicar-momentos.mjs` desde la pestaña `Momentos` y se ven en `/momentos/`.
 - La llave del Sheet **no** está en el repositorio. Vive en
   `…\hermes\profiles\walter-sosa---jefe-editor-orquestador\equipo-voces\credenciales\service_account.json`
   y se lee por `GOOGLE_APPLICATION_CREDENTIALS`. En el servidor debe ir fuera del árbol web,

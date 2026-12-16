@@ -297,8 +297,11 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   día por día: 7 tarjetas con arte propio por día (`public/programacion/dias/{lunes…domingo}.webp`,
   800×450, generadas con `scripts/imagenes-dias-programacion.mjs`), conteo de programas y lista de
   horas/títulos; cada tarjeta salta a su día (`#lunes`…`#domingo`, `scroll-margin-top: 7.5rem`) y el día
-  actual queda marcado «hoy». `/emisora` conserva Cómo escucharnos y La emisora y el portal, con enlace
-  «Ver la parrilla de la semana →».
+  actual queda marcado «hoy». La rejilla es fija (4 columnas en escritorio, 2 en pantallas angostas,
+  1 en celular) y la octava casilla —la que quedaba vacía debajo del jueves— la ocupa la tarjeta
+  «Escúchala en vivo» (logo, «Voces Campesinas · El Campo Nos Une» y botón que arranca el reproductor
+  de la barra inferior); así no sobran casillas en ningún ancho. `/emisora` conserva Cómo escucharnos
+  y La emisora y el portal, con enlace «Ver la parrilla de la semana →».
 - Portada: «Últimas noticias» ya no repite las 5 notas de la franja de destacados (se descartan por
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas

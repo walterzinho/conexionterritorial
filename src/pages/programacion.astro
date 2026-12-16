@@ -151,6 +151,16 @@ const porDia = SEMANA.map((d) => {
             </div>
           </a>
         ))}
+        <button class="semana-aire" id="vcAire" type="button" aria-label="Escuchar Voces Campesinas en vivo">
+          <span class="aire-logo">
+            <img src="/logos/Logo Voces Campesinas Final.png" alt="" width="52" height="52" loading="lazy" decoding="async" />
+          </span>
+          <span class="aire-texto">
+            <strong>Escúchala en vivo</strong>
+            <span>Voces Campesinas · El Campo Nos Une</span>
+          </span>
+          <span class="aire-btn" aria-hidden="true">▶ Escuchar</span>
+        </button>
       </div>
     </section>
 
@@ -383,8 +393,25 @@ const porDia = SEMANA.map((d) => {
   }
   .semana-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    /* Columnas fijas: con 7 días + la tarjeta de «Escúchala en vivo» (8 casillas)
+       la rejilla se llena exacta: 4×2 en escritorio, 2×4 en pantallas angostas. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.85rem;
+  }
+  @media (max-width: 1199px) and (min-width: 981px) {
+    .semana-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 699px) {
+    .semana-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 479px) {
+    .semana-grid {
+      grid-template-columns: 1fr;
+    }
   }
   .semana-dia {
     display: flex;
@@ -469,6 +496,58 @@ const porDia = SEMANA.map((d) => {
     font-size: 0.72rem;
     color: var(--gray-500);
   }
+  .semana-aire {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.6rem;
+    text-align: left;
+    padding: 0.7rem 0.7rem 0.75rem;
+    border: 1px solid var(--terracota-osc);
+    border-radius: 8px;
+    background: linear-gradient(160deg, var(--ink) 10%, var(--terracota-osc) 95%);
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .semana-aire:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(28, 25, 23, 0.22);
+  }
+  .aire-logo {
+    display: inline-flex;
+  }
+  .aire-logo img {
+    border-radius: 8px;
+    display: block;
+  }
+  .aire-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .aire-texto strong {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .aire-texto span {
+    font-size: 0.66rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .aire-btn {
+    align-self: flex-start;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    background: var(--ocre-claro);
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+  }
   .sr {
     position: absolute;
     width: 1px;
@@ -535,3 +614,18 @@ const porDia = SEMANA.map((d) => {
     color: var(--gray-700);
   }
 </style>
+
+<script>
+  // «Escúchala en vivo» arranca el reproductor de la barra inferior (persistente).
+  function enlazarAire() {
+    const boton = document.getElementById('vcAire');
+    if (!boton || boton.dataset.listo) return;
+    boton.dataset.listo = '1';
+    boton.addEventListener('click', () => {
+      const play = document.getElementById('vcPlay') as HTMLButtonElement | null;
+      if (play) play.click();
+    });
+  }
+  enlazarAire();
+  document.addEventListener('astro:page-load', enlazarAire);
+</script>

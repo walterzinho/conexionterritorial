@@ -126,6 +126,8 @@ const iniciales = (nombre: string) =>
     height: 100%;
     object-fit: cover;
     display: block;
+    /* Tono sepia de la sección: unifica las fichas y les da aire de archivo. */
+    filter: sepia(0.6) saturate(0.85) contrast(1.03);
   }
   .iniciales {
     font-family: var(--font-serif);

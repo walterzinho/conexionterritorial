@@ -246,3 +246,8 @@ npm run build
 ```
 
 La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir.
+
+**Tono sepia**: las fotos de Personajes llevan un filtro sepia (`sepia(0.6) saturate(0.85) contrast(1.03)`)
+que se aplica en las dos plantillas (`/personajes/` y `/personajes/<slug>/`) para que la sección tenga
+un aire de archivo. No se modifica el archivo de imagen: es solo presentación; si se quiere cambiar la
+intensidad se ajusta en esas dos hojas de estilo.

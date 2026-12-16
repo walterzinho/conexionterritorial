@@ -99,11 +99,11 @@ export const NAV_ITEMS = [
     label: 'Noticias',
     children: [
       { href: '/noticias', label: 'Todas las noticias' },
+      { href: '/personajes', label: 'Personajes' },
       { href: '/archivo', label: 'Archivo' },
     ],
   },
   { href: '/momentos', label: 'Momentos' },
-  { href: '/personajes', label: 'Personajes' },
   {
     href: '/emisora',
     label: 'Emisora',

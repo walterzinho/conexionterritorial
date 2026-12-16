@@ -17,10 +17,25 @@ const { currentPath } = Astro.props as { currentPath?: string };
       {NAV_ITEMS.map((item) =>
         'children' in item && item.children ? (
           <details class="nav-grupo">
-            <summary class:list={{ active: currentPath?.startsWith(item.href) }}>{item.label}</summary>
+            <summary
+              class:list={{
+                active:
+                  currentPath?.startsWith(item.href) ||
+                  item.children.some((h) => currentPath === h.href || currentPath?.startsWith(`${h.href}/`)),
+              }}
+            >
+              {item.label}
+            </summary>
             <div class="nav-sub">
               {item.children.map((hijo) => (
-                <a href={hijo.href} class:list={{ active: currentPath === hijo.href }}>{hijo.label}</a>
+                <a
+                  href={hijo.href}
+                  class:list={{
+                    active: currentPath === hijo.href || currentPath?.startsWith(`${hijo.href}/`),
+                  }}
+                >
+                  {hijo.label}
+                </a>
               ))}
             </div>
           </details>

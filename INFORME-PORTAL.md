@@ -293,6 +293,12 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   Lighthouse (15/12): accesibilidad 100 · buenas prácticas 100 · SEO 100 · rendimiento 95 escritorio.
 - Fichas de Personajes: párrafos separados (1rem entre párrafos) y bloque «Sigue leyendo» con tres
   tarjetas: otros personajes primero; si faltan, notas de Musicografías y Programación.
+- Programación: la «Parrilla de la semana» se mudó de `/emisora` a `/programacion`, arriba del detalle
+  día por día: 7 tarjetas con arte propio por día (`public/programacion/dias/{lunes…domingo}.webp`,
+  800×450, generadas con `scripts/imagenes-dias-programacion.mjs`), conteo de programas y lista de
+  horas/títulos; cada tarjeta salta a su día (`#lunes`…`#domingo`, `scroll-margin-top: 7.5rem`) y el día
+  actual queda marcado «hoy». `/emisora` conserva Cómo escucharnos y La emisora y el portal, con enlace
+  «Ver la parrilla de la semana →».
 - Portada: «Últimas noticias» ya no repite las 5 notas de la franja de destacados (se descartan por
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas

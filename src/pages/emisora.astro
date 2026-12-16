@@ -11,14 +11,6 @@ import prog from '../data/programacion.json';
 const emisora = prog.emisora;
 const programas = prog.programas;
 const totalProgramas = programas.length;
-const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-
-const porDia = dias.map((nombre, i) => ({
-  nombre,
-  lista: programas
-    .filter((p) => p.dias.includes(i))
-    .sort((a, b) => a.inicio.localeCompare(b.inicio)),
-}));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -69,31 +61,7 @@ const jsonLd = {
         <li><strong>Programas en parrilla</strong> {totalProgramas}</li>
         <li><strong>Sin programa al aire</strong> {emisora.sinPrograma.titulo}</li>
       </ul>
-    </section>
-
-    <section class="bloque">
-      <h2>Parrilla de la semana</h2>
-      <div class="dias">
-        {porDia.map((d) => (
-          <div class="dia">
-            <h3>{d.nombre}</h3>
-            {d.lista.length === 0 ? (
-              <p class="vacio">Música continua</p>
-            ) : (
-              <ul>
-                {d.lista.map((p) => (
-                  <li>
-                    <span class="h">{p.inicio}</span>
-                    <span class="t">{p.titulo}</span>
-                    {p.esReemision && <span class="re">reemisión</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
-      <a class="mas" href="/programacion">Parrilla completa con conductores →</a>
+      <a class="mas" href="/programacion">Ver la parrilla de la semana →</a>
     </section>
 
     <section class="bloque">
@@ -216,53 +184,6 @@ const jsonLd = {
     background: var(--gray-100);
     padding: 0.1rem 0.35rem;
     border-radius: 3px;
-  }
-  .dias {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-    gap: 1rem;
-  }
-  .dia h3 {
-    font-family: var(--font-sans);
-    font-size: 0.74rem;
-    font-weight: 800;
-
-    letter-spacing: 0.06em;
-    color: var(--oliva);
-    margin-bottom: 0.3rem;
-  }
-  .dia ul {
-    list-style: none;
-    display: grid;
-    gap: 0.18rem;
-  }
-  .dia li {
-    display: flex;
-    gap: 0.4rem;
-    align-items: baseline;
-    font-size: 0.78rem;
-    border-bottom: 1px dotted var(--linea);
-    padding-bottom: 0.15rem;
-  }
-  .dia .h {
-    color: var(--earth-600);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-  .dia .t {
-    color: var(--gray-700);
-  }
-  .dia .re {
-    font-size: 0.58rem;
-
-    color: var(--gray-500);
-    letter-spacing: 0.04em;
-    margin-left: auto;
-  }
-  .vacio {
-    font-size: 0.78rem;
-    color: var(--gray-500);
   }
   .mas {
     display: inline-block;

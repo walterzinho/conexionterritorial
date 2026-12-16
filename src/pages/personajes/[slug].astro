@@ -4,8 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
 import Compartir from '../../components/Compartir.astro';
+import NewsCard from '../../components/NewsCard.astro';
 import { SITE_URL } from '../../consts';
-import { srcsetDe } from '../../lib/posts';
+import { getNotas, aTarjeta, esOpinion, srcsetDe } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const personajes = await getCollection('personajes');
@@ -16,6 +17,34 @@ const { personaje } = Astro.props;
 const { Content } = await render(personaje);
 const { title, description, oficio, municipio, pubDate, heroImage, heroAlt, etiquetas, tipoImagen } = personaje.data;
 const url = `${SITE_URL}/personajes/${personaje.id}/`;
+
+// «Sigue leyendo»: primero otros personajes; si no alcanzan tres, completa con
+// notas de Musicografías y Programación.
+const otrosPersonajes = (await getCollection('personajes'))
+  .filter((p) => p.id !== personaje.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const relleno =
+  otrosPersonajes.length < 3
+    ? (await getNotas())
+        .filter(
+          (n) => !esOpinion(n.data.categoria) && ['musicografias', 'programacion'].includes(n.data.categoria)
+        )
+        .slice(0, 3 - otrosPersonajes.length)
+    : [];
+const sugeridas = [
+  ...otrosPersonajes.map((p) => ({
+    href: `/personajes/${p.id}/`,
+    title: p.data.title,
+    description: p.data.description || p.data.oficio,
+    image: p.data.heroImage,
+    imageAlt: p.data.heroAlt,
+    categoriaLabel: 'Personaje',
+    categoriaSlug: 'personajes',
+    fecha: p.data.pubDate,
+  })),
+  ...relleno.map((n) => aTarjeta(n)),
+].slice(0, 3);
 
 const iniciales = (nombre: string) =>
   nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('');
@@ -73,6 +102,17 @@ const jsonLd = {
             <li>#{e}</li>
           ))}
         </ul>
+      )}
+
+      {sugeridas.length > 0 && (
+        <section class="relacionadas">
+          <h2>Sigue leyendo</h2>
+          <div class="grid-3">
+            {sugeridas.map((c) => (
+              <NewsCard {...c} />
+            ))}
+          </div>
+        </section>
       )}
 
       <Publicidad variante="franja" />
@@ -170,6 +210,30 @@ const jsonLd = {
   .cuerpo {
     font-size: 0.98rem;
     line-height: 1.7;
+  }
+  .cuerpo :global(p) {
+    margin: 0 0 1rem;
+  }
+  .cuerpo :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .relacionadas {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--green-700);
+  }
+  .relacionadas h2 {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--green-800);
+    margin-bottom: 1rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
   }
   .etiquetas {
     display: flex;

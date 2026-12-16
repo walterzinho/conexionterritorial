@@ -254,6 +254,10 @@ notas abajo) y antes de la franja publicitaria. Con un personaje se dibuja una t
 4:5 sepia + nombre, oficio, municipio, reseña y «Ver ficha →»); con dos o tres, una fila de fichas.
 Si no hay personajes publicados, las seis notas vuelven a correr seguidas.
 
+**«Sigue leyendo»**: al final de cada ficha, debajo de las etiquetas, salen tres tarjetas bajo el
+título «Sigue leyendo», igual que al cierre de las notas. Se llenan primero con **otros personajes**;
+si no hay tres, se completan con notas de **Musicografías** y **Programación** (las más recientes).
+
 **Tono sepia**: las fotos de Personajes llevan un filtro sepia (`sepia(1) saturate(2) contrast(1.05)`)
 que se aplica en las dos plantillas (`/personajes/` y `/personajes/<slug>/`) para que la sección tenga
 un aire de archivo. No se modifica el archivo de imagen: es solo presentación; si se quiere cambiar la

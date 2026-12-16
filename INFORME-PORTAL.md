@@ -291,6 +291,8 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   (gris 500, insignias de categoría, pie de página), puntos del carrusel de 24 px, iconos sociales
   con SVG; fuentes Inter y Merriweather propias en `public/fonts/` (sin Google Fonts).
   Lighthouse (15/12): accesibilidad 100 · buenas prácticas 100 · SEO 100 · rendimiento 95 escritorio.
+- Fichas de Personajes: párrafos separados (1rem entre párrafos) y bloque «Sigue leyendo» con tres
+  tarjetas: otros personajes primero; si faltan, notas de Musicografías y Programación.
 - Portada: «Últimas noticias» ya no repite las 5 notas de la franja de destacados (se descartan por
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas

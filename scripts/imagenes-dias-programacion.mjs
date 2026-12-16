@@ -10,6 +10,7 @@ const DIAS = [
   { slug: 'viernes',   nombre: 'Viernes',   c1: '#2a2118', c2: '#7c4a22', sol: '#e9b25c', h1: '#1e1811', h2: '#14100b' },
   { slug: 'sabado',    nombre: 'Sábado',    c1: '#6b2a19', c2: '#b17a26', sol: '#f6e3b8', h1: '#4a1d11', h2: '#33140c' },
   { slug: 'domingo',   nombre: 'Domingo',   c1: '#14201a', c2: '#3d4f34', sol: '#f0c15a', h1: '#101a14', h2: '#0a120d' },
+  { slug: 'en-vivo',   nombre: 'En vivo',   c1: '#3a1c14', c2: '#96381f', sol: '#f6d27a', h1: '#2a130d', h2: '#1c0c08' },
 ];
 
 const svg = (d) => `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
@@ -52,5 +53,5 @@ for (let i = 0; i < DIAS.length; i++) {
   const buf = await sharp(`${OUT}/${DIAS[i].slug}.webp`).resize(400, 225).toBuffer();
   tiles.push({ input: buf, left: (i % 3) * 400, top: Math.floor(i / 3) * 225 });
 }
-await sharp({ create: { width: 1200, height: 675, channels: 3, background: '#111' } }).composite(tiles).png().toFile('C:/Users/WalterzinhoLenovo/AppData/Local/hermes/cache/scratch/dias-contacto.png');
+await sharp({ create: { width: 1200, height: Math.ceil(DIAS.length / 3) * 225, channels: 3, background: '#111' } }).composite(tiles).png().toFile('C:/Users/WalterzinhoLenovo/AppData/Local/hermes/cache/scratch/dias-contacto.png');
 console.log('contacto ok');

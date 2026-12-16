@@ -117,7 +117,7 @@ const jsonLd = {
         <a href="/noticias" class="bloque-link">Ver más →</a>
       </div>
       <div class="grid-3">
-        {recientes.map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
+        {recientes.slice(0, 3).map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
       </div>
 
       {personajesPortada.length > 0 && (
@@ -128,6 +128,12 @@ const jsonLd = {
           </div>
           <PersonajesHome items={personajesPortada} />
         </section>
+      )}
+
+      {recientes.length > 3 && (
+        <div class="grid-3">
+          {recientes.slice(3).map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
+        </div>
       )}
 
       <Publicidad variante="franja" />
@@ -278,7 +284,7 @@ const jsonLd = {
     margin-bottom: 1.75rem;
   }
   .bloque-personajes {
-    margin-top: 1.9rem;
+    margin: 1.75rem 0;
   }
 
   .dos-columnas {

@@ -249,9 +249,10 @@ npm run build
 La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir.
 
 **En la portada**: si hay al menos un personaje publicado, aparece el bloque «Personajes» en la
-columna principal, después de «Últimas noticias» y antes de la franja publicitaria. Con un personaje se
-dibuja una tarjeta ancha (retrato 4:5 sepia + nombre, oficio, municipio, reseña y «Ver ficha →»); con
-dos o tres, una fila de fichas.
+columna principal, **entre las dos filas de «Últimas noticias»** (tres notas arriba, el bloque, tres
+notas abajo) y antes de la franja publicitaria. Con un personaje se dibuja una tarjeta ancha (retrato
+4:5 sepia + nombre, oficio, municipio, reseña y «Ver ficha →»); con dos o tres, una fila de fichas.
+Si no hay personajes publicados, las seis notas vuelven a correr seguidas.
 
 **Tono sepia**: las fotos de Personajes llevan un filtro sepia (`sepia(1) saturate(2) contrast(1.05)`)
 que se aplica en las dos plantillas (`/personajes/` y `/personajes/<slug>/`) para que la sección tenga

@@ -9,6 +9,7 @@ heroFuente: "Personaje 1 - Jorge Velosa.jpeg"
 heroAlt: "Jorge Velosa en su casa de Ráquira: sombrero, gafas, ruana y guacharaca sobre la mesa, con afiches de sus conciertos en la pared. Su aporte a la cultura campesina lo convierte en un personaje para resaltar."
 etiquetas: ["Jorge Velosa", "carranga", "música campesina", "Ráquira", "Boyacá"]
 codigoSheet: "VOCES-PER-001"
+tipoImagen: "referencia"
 ---
 Jorge Luis Velosa Ruiz nació el 6 de octubre de 1949 en Ráquira, Boyacá. Se graduó como médico veterinario en la Universidad Nacional de Colombia, en Bogotá, y en la década de 1970 profundizó en la música tradicional de los Andes colombianos. Hoy, a los 77 años, sigue publicando música y presentándose en escenarios del país.
 

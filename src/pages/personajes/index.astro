@@ -50,6 +50,12 @@ const iniciales = (nombre: string) =>
                 ) : (
                   <span class="iniciales" aria-hidden="true">{iniciales(p.data.title)}</span>
                 )}
+                {p.data.heroImage && (p.data.tipoImagen ?? 'referencia') === 'referencia' && (
+                  <span class="sello">Imagen de referencia</span>
+                )}
+                {p.data.heroImage && p.data.tipoImagen === 'propia' && (
+                  <span class="sello propia">Imagen propia</span>
+                )}
               </div>
               <div class="texto">
                 <h2>{p.data.title}</h2>
@@ -114,6 +120,7 @@ const iniciales = (nombre: string) =>
     color: inherit;
   }
   .foto {
+    position: relative;
     aspect-ratio: 4 / 5;
     background: var(--green-100, #e8efe1);
     display: flex;
@@ -127,7 +134,26 @@ const iniciales = (nombre: string) =>
     object-fit: cover;
     display: block;
     /* Tono sepia de la sección: unifica las fichas y les da aire de archivo. */
-    filter: sepia(0.6) saturate(0.85) contrast(1.03);
+    filter: sepia(1) saturate(2) contrast(1.05);
+  }
+  .sello {
+    position: absolute;
+    top: 0.45rem;
+    left: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.08rem 0.35rem;
+    white-space: nowrap;
+  }
+  .sello.propia {
+    color: var(--oliva);
+    border-color: var(--oliva);
   }
   .iniciales {
     font-family: var(--font-serif);

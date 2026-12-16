@@ -75,6 +75,8 @@ const personajes = defineCollection({
     heroAlt: z.string().optional(),
     etiquetas: z.array(z.string()).default([]),
     codigoSheet: z.string().optional(),
+    /** Procedencia de la foto, igual que en las notas: vacío = referencia. */
+    tipoImagen: z.enum(['referencia', 'oficial', 'propia', 'promocion']).optional(),
   }),
 });
 

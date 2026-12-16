@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
 const { personaje } = Astro.props;
 const { Content } = await render(personaje);
-const { title, description, oficio, municipio, pubDate, heroImage, heroAlt, etiquetas } = personaje.data;
+const { title, description, oficio, municipio, pubDate, heroImage, heroAlt, etiquetas, tipoImagen } = personaje.data;
 const url = `${SITE_URL}/personajes/${personaje.id}/`;
 
 const iniciales = (nombre: string) =>
@@ -50,6 +50,10 @@ const jsonLd = {
           ) : (
             <span class="iniciales" aria-hidden="true">{iniciales(title)}</span>
           )}
+          {heroImage && (tipoImagen ?? 'referencia') === 'referencia' && (
+            <span class="sello">Imagen de referencia</span>
+          )}
+          {heroImage && tipoImagen === 'propia' && <span class="sello propia">Imagen propia</span>}
         </div>
         <div class="datos">
           <h1>{title}</h1>
@@ -99,6 +103,7 @@ const jsonLd = {
     margin-bottom: 1.2rem;
   }
   .retrato {
+    position: relative;
     aspect-ratio: 4 / 5;
     border-radius: 10px;
     overflow: hidden;
@@ -113,7 +118,26 @@ const jsonLd = {
     object-fit: cover;
     display: block;
     /* Mismo tono sepia que las fichas de /personajes. */
-    filter: sepia(0.6) saturate(0.85) contrast(1.03);
+    filter: sepia(1) saturate(2) contrast(1.05);
+  }
+  .sello {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--terracota);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.06rem 0.3rem;
+    white-space: nowrap;
+  }
+  .sello.propia {
+    color: var(--oliva);
+    border-color: var(--oliva);
   }
   .iniciales {
     font-family: var(--font-serif);

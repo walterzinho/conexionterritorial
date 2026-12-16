@@ -39,7 +39,11 @@ const laterales = [
   .filter((n): n is NonNullable<typeof n> => Boolean(n))
   .map((n) => aTarjeta(n));
 const panel = await getDestacadas(5);
-const recientes = notas.filter((n) => !esOpinion(n.data.categoria)).slice(0, 6);
+// «Últimas noticias» no repite lo que ya está en la franja de destacados.
+const idsPanel = new Set(panel.map((n) => n.id));
+const recientes = notas
+  .filter((n) => !esOpinion(n.data.categoria) && !idsPanel.has(n.id))
+  .slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
 const etiquetasTop = ETIQUETAS.filter((e) => e.count > 1).slice(0, 14);
 const diaHoy = DIAS_LARGOS[new Date().getDay()];

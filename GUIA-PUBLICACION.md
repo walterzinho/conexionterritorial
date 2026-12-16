@@ -238,6 +238,7 @@ demás notas.
 | `Imagen archivo` | Foto en `imagenes-entrada/` (opcional) |
 | `Texto alternativo` · `Etiquetas` | Opcional |
 | `Aprobado Para Publicar` | Casilla: se marca cuando está revisada |
+| `Tipo de imagen` | Desplegable `Referencia`, `Propia`, `Oficial`, `Promoción`; vacío = Referencia. Con `Referencia` la foto lleva el sello «Imagen de referencia» y con `Propia` el sello «Imagen propia» (igual que en las notas) |
 
 ```bash
 npm run personajes            # simulación
@@ -247,7 +248,7 @@ npm run build
 
 La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir.
 
-**Tono sepia**: las fotos de Personajes llevan un filtro sepia (`sepia(0.6) saturate(0.85) contrast(1.03)`)
+**Tono sepia**: las fotos de Personajes llevan un filtro sepia (`sepia(1) saturate(2) contrast(1.05)`)
 que se aplica en las dos plantillas (`/personajes/` y `/personajes/<slug>/`) para que la sección tenga
 un aire de archivo. No se modifica el archivo de imagen: es solo presentación; si se quiere cambiar la
 intensidad se ajusta en esas dos hojas de estilo.

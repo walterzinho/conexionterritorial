@@ -7,7 +7,8 @@
  *   node scripts/publicar-personajes.mjs --fila 3
  *
  * Columnas: Item · Código · Fecha · Nombre · Slug · Oficio o rol · Municipio · Reseña · Historia ·
- *           Imagen archivo · Texto alternativo · Etiquetas · Aprobado Para Publicar · Publicado · URL Portal
+ *           Imagen archivo · Texto alternativo · Etiquetas · Aprobado Para Publicar · Publicado · URL Portal ·
+ *           Tipo de imagen (Referencia · Propia · Oficial · Promoción; vacío = Referencia)
  */
 import { writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -38,6 +39,8 @@ const FILA = opcion('fila') ? Number(opcion('fila')) : null;
 const sinAcentos = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const slugify = (s) => sinAcentos(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
 const verdadero = (v) => ['true', 'verdadero', 'si', 'sí', '1', 'x'].includes(String(v ?? '').trim().toLowerCase());
+const TIPOS = { referencia: 'referencia', propia: 'propia', oficial: 'oficial', promocion: 'promocion', 'promoción': 'promocion' };
+const tipoDe = (v) => TIPOS[sinAcentos(String(v ?? '')).trim().toLowerCase()] ?? 'referencia';
 const comillas = (s) => `"${String(s ?? '').replace(/"/g, '\\"')}"`;
 const claveFoto = (s) => sinAcentos(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const texto = (v) => String(v ?? '').trim();
@@ -59,7 +62,7 @@ const fotos = new Map((await readdir(ENTRADA).catch(() => [])).map((h) => [clave
 
 let filas;
 try {
-  filas = await valores(cuenta, ID, `'${HOJA}'!A1:O500`);
+  filas = await valores(cuenta, ID, `'${HOJA}'!A1:P500`);
 } catch (e) {
   console.error(`No se pudo leer la pestaña ${HOJA}: ${e.message}`);
   process.exit(1);
@@ -152,6 +155,7 @@ for (const { fila, datos } of objetivo) {
     `heroAlt: ${comillas(alt)}`,
     `etiquetas: [${etiquetas.map(comillas).join(', ')}]`,
     `codigoSheet: ${comillas(texto(datos[col['Código']]))}`,
+    `tipoImagen: ${comillas(col['Tipo de imagen'] !== undefined ? tipoDe(datos[col['Tipo de imagen']]) : 'referencia')}`,
     '---',
     '',
   ].join('\n');

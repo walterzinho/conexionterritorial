@@ -161,7 +161,7 @@ const actualizado = new Date(loteria.actualizado)
       </section>
 
       <section class="bloque">
-        <h2>Dólar, euro, oro, plata y bitcoin</h2>
+        <h2 id="mercados">Dólar, euro, oro, plata y bitcoin</h2>
         {itemsMercado.length > 0 ? (
           <div class="tabla-wrap">
             <table class="tabla">
@@ -200,7 +200,7 @@ const actualizado = new Date(loteria.actualizado)
       </section>
 
       <section class="bloque">
-        <h2>Precios del campo</h2>
+        <h2 id="precios">Precios del campo</h2>
         {listaPrecios.length > 0 ? (
           <>
             <p class="fino">
@@ -253,6 +253,7 @@ const actualizado = new Date(loteria.actualizado)
 </BaseLayout>
 
 <style>
+  .bloque h2 { scroll-margin-top: 7.5rem; }
   .hero {
     background: linear-gradient(135deg, var(--ink), var(--ink-2));
     color: #fff;

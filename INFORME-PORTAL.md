@@ -291,6 +291,13 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   (gris 500, insignias de categoría, pie de página), puntos del carrusel de 24 px, iconos sociales
   con SVG; fuentes Inter y Merriweather propias en `public/fonts/` (sin Google Fonts).
   Lighthouse (15/12): accesibilidad 100 · buenas prácticas 100 · SEO 100 · rendimiento 95 escritorio.
+- Menú: `Inicio · Noticias ▾ · Momentos · Emisora ▾ · Contacto · Buscar`; el desplegable de Noticias
+  reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del sidebar ya muestra
+  loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).
+- Cinta de titulares: las **8 notas más recientes** (sin Editorial ni Opinión) alternadas con los
+  5 indicadores de mercado (`#mercados`) y **5 precios del campo** (`#precios`) — papa parda pastusa,
+  plátano hartón verde, tomate chonto, arroz de primera y huevo rojo A; la lista se cambia en
+  `PRODUCTOS_TICKER` dentro de `src/components/Ticker.astro`. Duración proporcional al número de piezas.
 
 **Hitos**
 

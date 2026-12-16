@@ -101,6 +101,7 @@ export const NAV_ITEMS = [
       { href: '/noticias', label: 'Todas las noticias' },
       { href: '/personajes', label: 'Personajes' },
       { href: '/archivo', label: 'Archivo' },
+      { href: '/indicadores', label: 'Indicadores' },
     ],
   },
   { href: '/momentos', label: 'Momentos' },
@@ -114,7 +115,6 @@ export const NAV_ITEMS = [
       { href: '/equipo', label: 'Equipo' },
     ],
   },
-  { href: '/indicadores', label: 'Indicadores' },
   { href: '/contacto', label: 'Contacto' },
 ] as const;
 

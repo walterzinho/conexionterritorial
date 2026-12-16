@@ -291,6 +291,9 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   (gris 500, insignias de categoría, pie de página), puntos del carrusel de 24 px, iconos sociales
   con SVG; fuentes Inter y Merriweather propias en `public/fonts/` (sin Google Fonts).
   Lighthouse (15/12): accesibilidad 100 · buenas prácticas 100 · SEO 100 · rendimiento 95 escritorio.
+- Portada: «Últimas noticias» ya no repite las 5 notas de la franja de destacados (se descartan por
+  id antes de cortar las 6); bloque «Personajes» en la columna principal entre Últimas noticias y la
+  franja publicitaria (tarjeta ancha con retrato sepia si hay uno; fila de fichas si hay varios).
 - Menú: `Inicio · Noticias ▾ · Momentos · Emisora ▾ · Contacto · Buscar`; el desplegable de Noticias
   reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del sidebar ya muestra
   loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).

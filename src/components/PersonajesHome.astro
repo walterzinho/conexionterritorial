@@ -1,0 +1,213 @@
+---
+/**
+ * Bloque «Personajes» de la portada (columna principal, después de Últimas noticias).
+ * Con un personaje se muestra una tarjeta ancha con reseña; con varios, una fila de fichas.
+ */
+import { srcsetDe } from '../lib/posts';
+
+export interface PersonajePortada {
+  href: string;
+  title: string;
+  image?: string;
+  imageAlt?: string;
+  oficio?: string;
+  municipio?: string;
+  description?: string;
+  tipoImagen?: string;
+}
+
+const { items = [] } = Astro.props as { items: PersonajePortada[] };
+const ancha = items.length === 1;
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+---
+
+{
+  items.length > 0 && (
+    <div class:list={['ph', ancha ? 'ph-ancha' : 'ph-fila']}>
+      {items.map((p) => (
+        <a class="ph-card" href={p.href}>
+          <div class="ph-foto">
+            {p.image ? (
+              <img
+                src={p.image}
+                srcset={srcsetDe(p.image)}
+                sizes={ancha ? '(max-width: 700px) 130px, 190px' : '(max-width: 700px) 45vw, 220px'}
+                alt={p.imageAlt ?? p.title}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="ph-iniciales" aria-hidden="true">
+                {iniciales(p.title)}
+              </span>
+            )}
+            {p.image && (p.tipoImagen ?? 'referencia') === 'referencia' && (
+              <span class="sello">Imagen de referencia</span>
+            )}
+            {p.image && p.tipoImagen === 'propia' && <span class="sello propia">Imagen propia</span>}
+          </div>
+          <div class="ph-info">
+            <h3>{p.title}</h3>
+            {p.oficio && <p class="ph-oficio">{p.oficio}</p>}
+            {p.municipio && <p class="ph-lugar">{p.municipio}</p>}
+            {ancha && p.description && <p class="ph-resena">{p.description}</p>}
+            {ancha && <span class="ph-ver">Ver ficha →</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .ph {
+    display: grid;
+    gap: 1rem;
+  }
+  .ph-card {
+    text-decoration: none;
+    color: inherit;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 26, 20, 0.08);
+  }
+  .ph-foto {
+    position: relative;
+    background: var(--green-100, #e8efe1);
+    overflow: hidden;
+  }
+  .ph-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(1) saturate(2) contrast(1.05);
+    transition: transform 0.4s ease;
+  }
+  .ph-card:hover .ph-foto img {
+    transform: scale(1.04);
+  }
+  .ph-iniciales {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  .ph-info h3 {
+    font-family: var(--font-serif);
+    line-height: 1.25;
+    margin: 0;
+    color: var(--dark);
+  }
+  .ph-oficio {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--terracota);
+  }
+  .ph-lugar {
+    margin: 0.2rem 0 0;
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+
+  /* Un solo personaje: tarjeta ancha, retrato a la izquierda y reseña al lado. */
+  .ph-ancha .ph-card {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: center;
+  }
+  .ph-ancha .ph-foto {
+    aspect-ratio: 4 / 5;
+  }
+  .ph-ancha .ph-info {
+    padding: 1rem 1.3rem 1rem 0;
+  }
+  .ph-ancha .ph-info h3 {
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+  }
+  .ph-resena {
+    margin: 0.45rem 0 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    max-width: 62ch;
+  }
+  .ph-ver {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+
+  /* Varios personajes: fila de fichas con la foto arriba. */
+  .ph-fila {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ph-fila .ph-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .ph-fila .ph-foto {
+    aspect-ratio: 4 / 5;
+  }
+  .ph-fila .ph-info {
+    padding: 0.7rem 0.8rem 0.85rem;
+  }
+  .ph-fila .ph-info h3 {
+    font-size: 0.98rem;
+  }
+
+  .sello {
+    position: absolute;
+    top: 0.45rem;
+    left: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.08rem 0.35rem;
+    white-space: nowrap;
+  }
+  .sello.propia {
+    color: var(--oliva);
+    border-color: var(--oliva);
+  }
+
+  @media (max-width: 700px) {
+    .ph-ancha .ph-card {
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+    .ph-ancha .ph-info {
+      padding: 0.8rem 0.9rem 0.8rem 0;
+    }
+    .ph-ancha .ph-resena {
+      font-size: 0.84rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ph-fila {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+  }
+</style>

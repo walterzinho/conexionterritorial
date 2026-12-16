@@ -6,6 +6,7 @@ import CategoryChips from '../components/CategoryChips.astro';
 import Publicidad from '../components/Publicidad.astro';
 import PromosProgramas from '../components/PromosProgramas.astro';
 import MomentosHome from '../components/MomentosHome.astro';
+import PersonajesHome from '../components/PersonajesHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
@@ -38,6 +39,19 @@ const laterales = [
 ]
   .filter((n): n is NonNullable<typeof n> => Boolean(n))
   .map((n) => aTarjeta(n));
+const personajesPortada = (await getCollection('personajes'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3)
+  .map((p) => ({
+    href: `/personajes/${p.id}/`,
+    title: p.data.title,
+    image: p.data.heroImage,
+    imageAlt: p.data.heroAlt,
+    oficio: p.data.oficio,
+    municipio: p.data.municipio,
+    description: p.data.description,
+    tipoImagen: p.data.tipoImagen ?? 'referencia',
+  }));
 const panel = await getDestacadas(5);
 // «Últimas noticias» no repite lo que ya está en la franja de destacados.
 const idsPanel = new Set(panel.map((n) => n.id));
@@ -105,6 +119,16 @@ const jsonLd = {
       <div class="grid-3">
         {recientes.map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
       </div>
+
+      {personajesPortada.length > 0 && (
+        <section class="bloque-personajes">
+          <div class="bloque-cab">
+            <h2 class="bloque-titulo chico">Personajes</h2>
+            <a href="/personajes/" class="bloque-link">Ver todos →</a>
+          </div>
+          <PersonajesHome items={personajesPortada} />
+        </section>
+      )}
 
       <Publicidad variante="franja" />
     </div>
@@ -252,6 +276,9 @@ const jsonLd = {
   }
   .bloque-momentos {
     margin-bottom: 1.75rem;
+  }
+  .bloque-personajes {
+    margin-top: 1.9rem;
   }
 
   .dos-columnas {

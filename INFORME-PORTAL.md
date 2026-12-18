@@ -36,6 +36,8 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 | `/quienes-somos` | Página institucional única: quiénes somos, misión, visión 2031, objetivos, criterios y cómo escucharnos (fusiona las antiguas La emisora y Quiénes somos) |
 | `/programacion` | Parrilla semanal completa, con bloques de "Música de la Tierrita" |
 | `/indicadores` | Clima, resultados de loterías y precios del campo |
+| `/editorial` | Editorial: la voz de la emisora (categoría `editorial`); estado vacío hasta el primer editorial |
+| `/opinion` | Opinión: columnas firmadas (categoría `opinion`); estado vacío hasta la primera columna |
 | `/contacto` | Canales y formulario (abre el correo; hoy `emisora@vocescampesinas.co`) |
 | `/aviso-legal` | Aviso legal y privacidad: condiciones de uso y política de tratamiento de datos del portal y de la señal en vivo |
 | `/rss.xml`, `/sitemap-index.xml` | Feed y mapa del sitio |
@@ -159,7 +161,8 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
    reales de `/contacto` (WhatsApp y teléfono están en `null`). `contacto@vocescampesinas.co` todavía no
    existe: el portal usa `emisora@vocescampesinas.co`.
 5. Foto del tejo en mayor resolución (la actual es de 355×200).
-6. Editorial semanal: elegir el día de publicación.
+6. Editorial semanal: elegir el día de publicación y publicar el primer editorial y la primera columna de
+   opinión (las páginas y los enlaces de primer nivel ya están listos).
 7. Aprobar y publicar las filas pendientes de `Portal Noticias` (37 sin publicar de las 54).
 
 **Técnico y despliegue**: secciones 11 y 12 de este informe.
@@ -313,9 +316,17 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas
   si hay varios; sin personajes, las seis notas corren seguidas.
-- Menú: `Inicio · Noticias ▾ · Momentos · Emisora ▾ · Contacto · Buscar`; el desplegable de Noticias
-  reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del sidebar ya muestra
-  loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).
+- Menú: `Inicio · Noticias ▾ · Momentos · Editorial · Opinión · Emisora ▾ · Contacto · Buscar`; el
+  desplegable de Noticias reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del
+  sidebar ya muestra loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).
+- Editorial y Opinión en el menú de primer nivel: nuevas páginas `/editorial` y `/opinion` montadas sobre
+  `src/components/SeccionOpinion.astro` (hero en tonos tinta/terracota, listado con `NewsCard` de las notas
+  cuya categoría es `editorial` u `opinion`, y estado vacío mientras no haya publicadas). Hoy hay 0 notas
+  en esas categorías (tampoco hay filas en el Sheet), así que muestran «Todavía no hay editoriales
+  publicados» / «…columnas de opinión publicadas». Cuando se publique la primera nota con Categoría
+  «Editorial» (`VOCES-EDT-nnn`) u «Opinión» (`VOCES-OPI-nnn`) y firma en `Autor y cargo`, aparece sola.
+  En la cabecera se apretó el relleno de los enlaces entre 901 y 1100 px para que el logo y el menú no
+  queden pegados; a ≤900 px sigue el menú móvil.
 - Quiénes somos y aviso legal: `/emisora` y `/about` se fusionaron en `/quienes-somos` (hero de la
   emisora, identidad, misión, visión 2031, seis objetivos, ocho criterios de «Cómo trabajamos», La emisora
   y el portal, Cómo escucharnos y enlaces a Programación, Equipo, Contacto y el aviso legal). El

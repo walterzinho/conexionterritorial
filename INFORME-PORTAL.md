@@ -33,11 +33,15 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 | `/tag/<slug>/` | Etiqueta |
 | `/archivo`, `/<año>/`, `/<año>/<mes>/` | Hemeroteca |
 | `/<año>/<mes>/<día>/<slug>/` | Nota (misma URL que el WordPress: cero pérdida de SEO) |
-| `/emisora` | Página de la emisora |
+| `/quienes-somos` | Página institucional única: quiénes somos, misión, visión 2031, objetivos, criterios y cómo escucharnos (fusiona las antiguas La emisora y Quiénes somos) |
 | `/programacion` | Parrilla semanal completa, con bloques de "Música de la Tierrita" |
 | `/indicadores` | Clima, resultados de loterías y precios del campo |
-| `/contacto` | Canales y formulario |
+| `/contacto` | Canales y formulario (abre el correo; hoy `emisora@vocescampesinas.co`) |
+| `/aviso-legal` | Aviso legal y privacidad: condiciones de uso y política de tratamiento de datos del portal y de la señal en vivo |
 | `/rss.xml`, `/sitemap-index.xml` | Feed y mapa del sitio |
+
+Las direcciones antiguas `/emisora` y `/about` redirigen a `/quienes-somos` (redirecciones en
+`astro.config.mjs`; en el VPS conviene además un 301 en Nginx).
 
 La barra inferior (reproductor) es común a todas las páginas y **no se corta al navegar**.
 
@@ -150,7 +154,10 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
    logos en `imagenes-entrada/`.
 3. **Personajes**: la sección existe vacía y todavía no tiene pestaña ni página (a decidir si se arma
    como `Momentos` / `Equipo`).
-4. Textos definitivos de `/about` y canales reales de `/contacto` (WhatsApp y teléfono están en `null`).
+4. Textos definitivos de `/quienes-somos` (el borrador de misión, visión 2031, objetivos y criterios está
+   publicado para corrección del equipo) y revisión de abogado del borrador de `/aviso-legal`; canales
+   reales de `/contacto` (WhatsApp y teléfono están en `null`). `contacto@vocescampesinas.co` todavía no
+   existe: el portal usa `emisora@vocescampesinas.co`.
 5. Foto del tejo en mayor resolución (la actual es de 355×200).
 6. Editorial semanal: elegir el día de publicación.
 7. Aprobar y publicar las filas pendientes de `Portal Noticias` (37 sin publicar de las 54).
@@ -301,8 +308,7 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   1 en celular) y la octava casilla —la que quedaba vacía debajo del jueves— la ocupa la tarjeta
   «Escúchala en vivo» —con la misma estructura de los días: arte propio `en-vivo.webp`, rótulo «Señal en
   vivo», fila «▶ Escúchala en vivo» y pie «Voces Campesinas · El Campo Nos Une»; toda la tarjeta arranca
-  el reproductor de la barra inferior—; así no sobran casillas en ningún ancho y no rompe el diseño. `/emisora` conserva Cómo escucharnos
-  y La emisora y el portal, con enlace «Ver la parrilla de la semana →».
+  el reproductor de la barra inferior—; así no sobran casillas en ningún ancho y no rompe el diseño.
 - Portada: «Últimas noticias» ya no repite las 5 notas de la franja de destacados (se descartan por
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas
@@ -310,6 +316,20 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
 - Menú: `Inicio · Noticias ▾ · Momentos · Emisora ▾ · Contacto · Buscar`; el desplegable de Noticias
   reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del sidebar ya muestra
   loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).
+- Quiénes somos y aviso legal: `/emisora` y `/about` se fusionaron en `/quienes-somos` (hero de la
+  emisora, identidad, misión, visión 2031, seis objetivos, ocho criterios de «Cómo trabajamos», La emisora
+  y el portal, Cómo escucharnos y enlaces a Programación, Equipo, Contacto y el aviso legal). El
+  desplegable Emisora quedó: **Quiénes somos · Programación · Equipo · Aviso legal y privacidad**, y el
+  grupo «Emisora» apunta a `/quienes-somos`. El pie de página estrena la línea «Aviso legal y privacidad
+  · Quiénes somos», la columna de contacto cambia «La emisora» por «Quiénes somos» y la lista de
+  secciones muestra Quiénes somos en lugar de Emisora. Nueva página `/aviso-legal`: identificación del
+  titular (Walter Jairzinho Sosa · NIT 79.647.239-1 · La Palma, Cundinamarca, Colombia ·
+  emisora@vocescampesinas.co · www.vocescampesinas.co), condiciones de uso, contenidos y propiedad
+  intelectual, política de tratamiento de datos (Ley 1581 de 2012 y Decreto 1074 de 2015), cookies y
+  almacenamiento local (hoy solo `sessionStorage` para el clima y la rotación de anuncios; GA4 y Umami
+  apagados), enlaces a terceros, responsabilidad, ley colombiana y contacto. Los datos del titular viven
+  en `LEGAL` (`src/consts.ts`) y el texto es un borrador para revisión de abogado. Redirecciones de
+  `/emisora` y `/about` en `astro.config.mjs` (páginas meta-refresh con `noindex` y canonical).
 - Cinta de titulares: las **8 notas más recientes** (sin Editorial ni Opinión) alternadas con los
   5 indicadores de mercado (`#mercados`) y **5 precios del campo** (`#precios`) — papa parda pastusa,
   plátano hartón verde, tomate chonto, arroz de primera y huevo rojo A; la lista se cambia en
@@ -318,7 +338,7 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
 **Hitos**
 
 1. **Contenido mínimo** (equipo editorial): al menos 5–10 notas nuevas publicadas, `Equipo` y
-   `Aliados` llenas, tipos de imagen clasificados, `/about` y `/contacto` definitivos.
+   `Aliados` llenas, tipos de imagen clasificados, `/quienes-somos`, `/aviso-legal` (revisado por abogado) y `/contacto` definitivos.
 2. **Salida a producción**: DNS (`www` al VPS, 301 de `portal.`), `SITE_URL` y `GA_ID`, Nginx + HTTPS,
    primer deploy, Search Console y sitemap, revisión en escritorio y celular.
 3. **Automatización**: crons de publicación e indicadores, respaldo de imágenes, redes.

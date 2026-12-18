@@ -55,10 +55,24 @@ export const SOCIAL = {
  * en lugar de mostrar un dato de relleno.
  */
 export const CONTACTO = {
-  correo: 'contacto@vocescampesinas.co',
+  correo: 'emisora@vocescampesinas.co',
   whatsapp: null as string | null,
   telefono: null as string | null,
   ciudad: 'La Palma, Cundinamarca',
+};
+
+/**
+ * Datos legales del titular del portal y de la emisora. Única fuente del aviso
+ * legal y del pie de página: si cambian, se cambian aquí.
+ */
+export const LEGAL = {
+  titular: 'Walter Jairzinho Sosa',
+  nit: '79.647.239-1',
+  domicilio: 'La Palma, Cundinamarca, Colombia',
+  correo: CONTACTO.correo,
+  sitio: 'https://www.vocescampesinas.co',
+  finalidad: 'Medio de comunicación: emisora digital y portal de noticias.',
+  actualizado: 'diciembre de 2026',
 };
 
 /** Paleta de acentos; se rota por categoría para que cada una tenga color propio. */
@@ -106,13 +120,13 @@ export const NAV_ITEMS = [
   },
   { href: '/momentos', label: 'Momentos' },
   {
-    href: '/emisora',
+    href: '/quienes-somos',
     label: 'Emisora',
     children: [
-      { href: '/emisora', label: 'La emisora' },
+      { href: '/quienes-somos', label: 'Quiénes somos' },
       { href: '/programacion', label: 'Programación' },
-      { href: '/about', label: 'Quiénes somos' },
       { href: '/equipo', label: 'Equipo' },
+      { href: '/aviso-legal', label: 'Aviso legal y privacidad' },
     ],
   },
   { href: '/contacto', label: 'Contacto' },

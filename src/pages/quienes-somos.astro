@@ -1,0 +1,389 @@
+---
+/**
+ * Quiénes somos. Página institucional única: reúne la antigua «La emisora» (/emisora)
+ * y la antigua «Quiénes somos» (/about), que apuntaban a lo mismo. Misión, visión,
+ * objetivos y criterios siguen la estructura de la página de misión y visión de
+ * Oriente Estéreo, redactados para Voces Campesinas (borrador para corrección del equipo).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import {
+  SITE_TITLE,
+  SLOGAN_PRIMARY,
+  SLOGAN_SECONDARY,
+  SLOGAN_PORTAL,
+  MEDIO,
+  SITE_URL,
+  SITE_DESCRIPTION,
+} from '../consts';
+import prog from '../data/programacion.json';
+
+const emisora = prog.emisora;
+const totalProgramas = prog.programas.length;
+
+const OBJETIVOS = [
+  'Informar sobre el agro, el territorio y la vida rural con rigor y cercanía a las comunidades.',
+  'Promover la cultura campesina y las músicas de los territorios.',
+  'Dar voz y espacio a organizaciones, productores, mujeres y jóvenes del campo.',
+  'Contribuir a la educación popular y a la formación en temas agropecuarios, ambientales y de derechos.',
+  'Fortalecer la comunicación comunitaria y la Red de Información Territorial (RIT).',
+  'Gestionar alianzas y cooperación que den sostenibilidad a la emisora y al portal.',
+];
+
+const CRITERIOS = [
+  { nombre: 'La convivencia', texto: 'la vida en común como experiencia que se construye a diario.' },
+  { nombre: 'La integralidad', texto: 'mirada integral de la condición humana.' },
+  { nombre: 'La participación', texto: 'la comunidad como protagonista en la solución de sus problemas.' },
+  { nombre: 'La autogestión', texto: 'acciones encaminadas al autosostenimiento.' },
+  { nombre: 'La identidad cultural', texto: 'reconocimiento de la diversidad y del sentido de pertenencia.' },
+  { nombre: 'La memoria y el patrimonio', texto: 'lo que nos da sentido hoy y se proyecta al futuro.' },
+  { nombre: 'La solidaridad', texto: 'motor de los procesos educativos.' },
+  { nombre: 'El proceso', texto: 'concertación entre la comunidad y las instituciones.' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `Quiénes somos — ${SITE_TITLE}`,
+  url: `${SITE_URL}/quienes-somos/`,
+  description: SITE_DESCRIPTION,
+  isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: SITE_URL },
+  about: { '@type': 'RadioStation', name: MEDIO, slogan: SLOGAN_PRIMARY },
+};
+---
+
+<BaseLayout
+  title="Quiénes somos"
+  description={`Quiénes somos: ${SITE_DESCRIPTION}`}
+  currentPath="/quienes-somos"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container hero-in">
+      <img src="/logos/Logo Voces Campesinas Final.png" alt={MEDIO} width="96" height="96" />
+      <div>
+        <p class="kicker">Quiénes somos</p>
+        <h1>{MEDIO}</h1>
+        <p class="slogan">{SLOGAN_PRIMARY} · {SLOGAN_SECONDARY}</p>
+        <p class="desc">
+          Somos la emisora digital del campo colombiano y el portal de noticias {SITE_TITLE}.
+          La programación, las noticias y la voz de las comunidades rurales se encuentran aquí:
+          escúchanos desde la barra inferior, en cualquier página del portal.
+        </p>
+        <div class="acciones">
+          <a class="btn btn--primary" href="/programacion">Ver programación</a>
+          <a class="btn" href="/noticias">Ir al portal de noticias</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container layout-2col">
+    <div class="bloques">
+      <section class="bloque">
+        <h2>Quiénes somos</h2>
+        <p>
+          <strong>{SITE_TITLE} ({MEDIO})</strong> nace con el firme propósito de ser el puente de
+          comunicación, cultura y desarrollo para las comunidades rurales de Colombia. Creemos en el
+          valor de la tierra, la soberanía alimentaria, la paz territorial y la preservación de
+          nuestras tradiciones musicales y campesinas.
+        </p>
+        <p>
+          Transmitimos 24 horas al día desde la digitalidad para llegar a cada rincón donde haya un
+          campesino, un productor agropecuario o un apasionado por el campo. A través de nuestra
+          programación institucional, magacines informativos, música andina y espacios colaborativos
+          como la Red de Información Territorial (RIT), damos voz a quienes construyen país desde
+          las regiones.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Misión</h2>
+        <p>
+          En {MEDIO} damos voz a las comunidades rurales de Colombia: informamos, formamos y
+          promovemos la cultura campesina y el agro desde los territorios, con participación
+          ciudadana, enfoque de género y respeto por la diversidad, para fortalecer el tejido
+          social y la construcción de paz.
+        </p>
+        <h2>Visión 2031</h2>
+        <p>
+          En 2031, {MEDIO} será el medio de referencia de la Colombia rural: un espacio de encuentro
+          entre productores, mujeres, jóvenes y organizaciones campesinas, reconocido por informar
+          con rigor y cercanía y por llevar el campo a cada rincón del país.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Objetivos</h2>
+        <ol class="objetivos">
+          {OBJETIVOS.map((objetivo) => (
+            <li>{objetivo}</li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="bloque">
+        <h2>Cómo trabajamos</h2>
+        <p class="intro">Nuestros criterios</p>
+        <ul class="criterios">
+          {CRITERIOS.map((c, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="txt">
+                <strong>{c.nombre}</strong>
+                <span>{c.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="bloque">
+        <h2>La emisora y el portal</h2>
+        <p>
+          {MEDIO} es el medio; <strong>Conexión Territorial</strong> es su portal de noticias:
+          «{SLOGAN_PORTAL}». Las notas se publican primero en el portal para que el contenido circule
+          y la emisora llegue a más oyentes.
+        </p>
+        <div class="acciones">
+          <a class="btn" href="/noticias">Leer las noticias</a>
+          <a class="btn" href="/contacto">Escribir a la emisora</a>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <h2>Cómo escucharnos</h2>
+        <p>
+          El botón de reproducción vive en la barra de abajo y no se detiene cuando cambias de
+          página: puedes leer una nota, revisar la parrilla o mirar el archivo sin cortar el audio.
+        </p>
+        <ul class="datos">
+          <li><strong>Stream directo</strong> <code>{emisora.streamUrl}</code></li>
+          <li><strong>Programas en parrilla</strong> {totalProgramas}</li>
+          <li><strong>Sin programa al aire</strong> {emisora.sinPrograma.titulo}</li>
+        </ul>
+        <a class="mas" href="/programacion">Ver la parrilla de la semana →</a>
+      </section>
+
+      <section class="bloque">
+        <h2>Más de la emisora</h2>
+        <ul class="enlaces">
+          <li><a href="/programacion">Programación de la semana</a></li>
+          <li><a href="/equipo">Nuestro equipo</a></li>
+          <li><a href="/contacto">Contacto</a></li>
+          <li><a href="/aviso-legal">Aviso legal y privacidad</a></li>
+        </ul>
+      </section>
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.5rem 0 2.25rem;
+  }
+  .hero-in {
+    display: flex;
+    gap: 1.75rem;
+    align-items: flex-start;
+  }
+  .hero-in img {
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    margin: 0.1rem 0 0.2rem;
+  }
+  .slogan {
+    color: var(--ocre-claro);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .desc {
+    margin-top: 0.7rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 62ch;
+  }
+  .acciones {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 1.1rem;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .btn--primary {
+    background: var(--terracota);
+    border-color: var(--terracota);
+  }
+  .btn:hover {
+    opacity: 0.88;
+  }
+
+  .bloques {
+    padding: 0 0 1rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .bloque {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.25rem 1.35rem 1.4rem;
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+  .bloque h2:not(:first-child) {
+    margin-top: 1.6rem;
+  }
+  .bloque p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--gray-700);
+    max-width: 78ch;
+  }
+  .bloque p + p {
+    margin-top: 0.7rem;
+  }
+  .intro {
+    margin-bottom: 0.75rem;
+  }
+  .objetivos {
+    list-style: none;
+    counter-reset: obj;
+    display: grid;
+    gap: 0.65rem;
+  }
+  .objetivos li {
+    counter-increment: obj;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.55rem;
+    align-items: baseline;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+  }
+  .objetivos li::before {
+    content: counter(obj, decimal-leading-zero);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ocre);
+  }
+  .criterios {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .criterios li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    background: #faf7f1;
+    border-left: 3px solid var(--ocre);
+    border-radius: 6px;
+    padding: 0.7rem 0.8rem;
+  }
+  .criterios .num {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--terracota);
+    line-height: 1.15;
+  }
+  .criterios .txt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--gray-700);
+  }
+  .criterios .txt strong {
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+  .datos {
+    list-style: none;
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--gray-700);
+  }
+  .datos code {
+    font-size: 0.75rem;
+    background: var(--gray-100);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+  }
+  .mas {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--terracota);
+  }
+  .bloque .acciones .btn {
+    border-color: var(--linea);
+    color: var(--terracota-osc);
+  }
+  .enlaces {
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .enlaces a {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--terracota);
+  }
+  .enlaces a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 640px) {
+    .hero-in {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .hero-in img {
+      width: 72px;
+      height: 72px;
+    }
+    .criterios {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

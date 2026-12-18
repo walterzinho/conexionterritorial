@@ -26,14 +26,18 @@ const anio = new Date().getFullYear();
     <div>
       <h4>Secciones</h4>
       <ul class="footer-links">
-        {NAV_ITEMS.flatMap((item) => [
-          <li><a href={item.href}>{item.label}</a></li>,
-          ...('children' in item && item.children
-            ? item.children
-                .filter((h) => h.href !== item.href)
-                .map((h) => <li><a href={h.href}>{h.label}</a></li>)
-            : []),
-        ])}
+        {NAV_ITEMS.flatMap((item) => {
+          const hijos = 'children' in item && item.children ? item.children : [];
+          // Si el grupo apunta a la misma página que su primer hijo, se muestra el nombre del hijo
+          // (Emisora → Quiénes somos). El enlace legal vive aparte, en la línea legal del pie.
+          const mismo = hijos.find((h) => h.href === item.href);
+          return [
+            <li><a href={item.href}>{mismo ? mismo.label : item.label}</a></li>,
+            ...hijos
+              .filter((h) => h.href !== item.href && h.href !== '/aviso-legal')
+              .map((h) => <li><a href={h.href}>{h.label}</a></li>),
+          ];
+        })}
       </ul>
     </div>
     <div>
@@ -48,13 +52,18 @@ const anio = new Date().getFullYear();
       <h4>Contacto</h4>
       <ul class="footer-links">
         <li><a href="/contacto">Escríbenos</a></li>
-        <li><a href="/emisora">La emisora</a></li>
+        <li><a href="/quienes-somos">Quiénes somos</a></li>
         <li><a href="/programacion">Programación</a></li>
       </ul>
     </div>
   </div>
   <div class="footer-bottom">
     <p>{CREDITOS.copyright(anio)}</p>
+    <p class="legal">
+      <a href="/aviso-legal">Aviso legal y privacidad</a>
+      <span>·</span>
+      <a href="/quienes-somos">Quiénes somos</a>
+    </p>
     <p class="credito">Desarrollo y diseño: <strong>{CREDITOS.desarrollo}</strong></p>
   </div>
 </footer>
@@ -69,6 +78,21 @@ const anio = new Date().getFullYear();
   }
   .footer-links a {
     text-decoration: none;
+  }
+  .legal {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .legal a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .legal a:hover {
+    color: #fff;
   }
   .credito {
     font-size: 0.72rem;

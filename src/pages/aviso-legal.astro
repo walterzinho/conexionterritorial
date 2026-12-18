@@ -1,0 +1,425 @@
+---
+/**
+ * Aviso legal y privacidad. Reúne el aviso legal (identificación, condiciones de uso,
+ * contenidos, propiedad intelectual, responsabilidad) y la política de tratamiento de
+ * datos personales (Ley 1581 de 2012 y Decreto 1074 de 2015), aplicable tanto al portal
+ * como a la señal en vivo. Los datos del titular viven en LEGAL (src/consts.ts).
+ * Borrador para revisión de abogado antes de publicar.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { LEGAL, SITE_TITLE, SITE_URL } from '../consts';
+
+const { titular, nit, domicilio, correo, sitio, finalidad, actualizado } = LEGAL;
+const sitioVisible = sitio.replace(/^https?:\/\//, '');
+
+const SECCIONES = [
+  { id: 'identificacion', label: 'Identificación y titularidad' },
+  { id: 'condiciones', label: 'Condiciones de uso' },
+  { id: 'contenidos', label: 'Contenidos y propiedad intelectual' },
+  { id: 'datos', label: 'Política de tratamiento de datos personales' },
+  { id: 'cookies', label: 'Cookies y almacenamiento local' },
+  { id: 'enlaces', label: 'Enlaces a otros sitios' },
+  { id: 'responsabilidad', label: 'Limitación de responsabilidad' },
+  { id: 'ley', label: 'Ley aplicable y jurisdicción' },
+  { id: 'contacto-legal', label: 'Contacto y actualización' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `Aviso legal y privacidad — ${SITE_TITLE}`,
+  url: `${SITE_URL}/aviso-legal/`,
+  description:
+    'Aviso legal, condiciones de uso y política de tratamiento de datos personales del portal Conexión Territorial y de la señal en vivo de Voces Campesinas.',
+  isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: SITE_URL },
+};
+---
+
+<BaseLayout
+  title="Aviso legal y privacidad"
+  description="Aviso legal, condiciones de uso y política de tratamiento de datos personales del portal Conexión Territorial y de la señal en vivo de Voces Campesinas."
+  currentPath="/aviso-legal"
+  jsonLd={jsonLd}
+>
+  <div class="page-hero">
+    <div class="container">
+      <h1>Aviso legal y privacidad</h1>
+      <p>
+        Aviso legal, condiciones de uso y política de tratamiento de datos personales del portal {SITE_TITLE}
+        y de la señal en vivo de Voces Campesinas.
+      </p>
+      <p class="fecha">Última actualización: {actualizado}</p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div class="bloques">
+      <section class="bloque bloque--indice" aria-labelledby="indice-titulo">
+        <h2 id="indice-titulo">Contenido de esta página</h2>
+        <ul class="indice">
+          {SECCIONES.map((sec) => (
+            <li><a href={`#${sec.id}`}>{sec.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="bloque">
+        <h2 id="identificacion">Identificación y titularidad</h2>
+        <p>
+          En cumplimiento de la Ley 1581 de 2012 y del Decreto 1074 de 2015, y como responsable del
+          portal {SITE_TITLE} y de la señal en vivo de Voces Campesinas, se publican los datos del
+          titular:
+        </p>
+        <dl class="ficha">
+          <div><dt>Titular</dt><dd>{titular}</dd></div>
+          <div><dt>NIT</dt><dd>{nit}</dd></div>
+          <div><dt>Domicilio</dt><dd>{domicilio}</dd></div>
+          <div><dt>Correo electrónico</dt><dd><a href={`mailto:${correo}`}>{correo}</a></dd></div>
+          <div><dt>Sitio web</dt><dd><a href={sitio}>{sitioVisible}</a></dd></div>
+          <div><dt>Finalidad</dt><dd>{finalidad}</dd></div>
+        </dl>
+        <p>
+          El portal {SITE_TITLE} y la señal en vivo de Voces Campesinas (en adelante, «el portal» y
+          «la señal») son un medio de comunicación digital operado por el titular.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="condiciones">Condiciones de uso</h2>
+        <p>
+          El acceso al portal y la escucha de la señal le otorgan la condición de usuario e implican
+          la aceptación de estas condiciones. Si no está de acuerdo con ellas, le pedimos abstenerse
+          de utilizar el portal y la señal.
+        </p>
+        <p>
+          El acceso al portal no supone el inicio de una relación comercial con el titular. El portal
+          y la señal tienen una finalidad informativa y de servicio a las comunidades rurales.
+        </p>
+        <p>
+          El usuario se compromete a no utilizar los contenidos con fines ilícitos o contrarios a
+          estas condiciones, a no interferir con el funcionamiento del portal o de la señal y a no
+          intentar acceder a áreas o sistemas no autorizados.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="contenidos">Contenidos y propiedad intelectual</h2>
+        <p>
+          Los textos, fotografías, ilustraciones, audios, piezas musicales, diseños, marcas y demás
+          contenidos del portal y de la señal están protegidos por las normas de derechos de autor
+          (Ley 23 de 1982, Ley 1915 de 2018 y demás aplicables). Su reproducción, distribución,
+          comunicación pública o transformación requiere autorización previa y escrita del titular o
+          de sus legítimos autores.
+        </p>
+        <p>
+          Las notas del portal pueden citarse o enlazarse indicando la fuente y el enlace a la nota
+          original. Las imágenes llevan un sello que indica su procedencia («Imagen de referencia»,
+          «Imagen propia», o ninguna marca cuando se trata de piezas oficiales o promocionales). Las
+          imágenes de referencia son ilustrativas y no corresponden necesariamente a los hechos
+          relatados.
+        </p>
+        <p>
+          Voces Campesinas respeta los derechos de autor y de quienes interpretan y graban la música
+          que se emite. Si usted considera que algún contenido del portal o de la señal vulnera sus
+          derechos, escriba a <a href={`mailto:${correo}`}>{correo}</a> con el enlace o la
+          identificación del contenido y la descripción de la situación; el caso se revisará y, si
+          es del caso, el contenido será retirado o corregido.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="datos">Política de tratamiento de datos personales</h2>
+        <p>
+          Esta política se rige por la Ley 1581 de 2012 y el Decreto 1074 de 2015, y aplica a los
+          datos personales que se tratan a través del portal y de la señal en vivo.
+        </p>
+
+        <h3>Responsable del tratamiento</h3>
+        <p>
+          {titular}, identificado con NIT {nit}, con domicilio en {domicilio}, correo electrónico
+          <a href={`mailto:${correo}`}>{correo}</a>.
+        </p>
+
+        <h3>Datos que tratamos</h3>
+        <ul>
+          <li>
+            Los que usted envía por el formulario de contacto o por correo electrónico: nombre,
+            correo electrónico, asunto y mensaje. El formulario abre su programa de correo, de modo
+            que los datos solo llegan a la emisora cuando usted decide enviar el mensaje.
+          </li>
+          <li>
+            Datos técnicos que registran los servidores para operar y proteger el portal y la señal:
+            dirección IP, fecha y hora de acceso, página solicitada, navegador y sistema operativo.
+          </li>
+          <li>
+            La ubicación geográfica aproximada: se usa solo si usted autoriza el permiso de
+            ubicación en su navegador para mostrar el clima del lugar; si no lo autoriza, el clima se
+            muestra para La Palma, Cundinamarca.
+          </li>
+          <li>
+            Datos de medición de audiencia (analítica): solo cuando se activen herramientas de
+            medición, que serán anunciadas en esta política. Hoy no hay herramientas de analítica
+            activas.
+          </li>
+        </ul>
+        <p>El portal no solicita datos sensibles ni datos de niñas, niños y adolescentes.</p>
+
+        <h3>Finalidades</h3>
+        <ul>
+          <li>Atender solicitudes, consultas, reclamos y comentarios.</li>
+          <li>Mantener, operar y proteger el portal y la señal.</li>
+          <li>Elaborar estadísticas agregadas de audiencia para mejorar los contenidos.</li>
+          <li>Cumplir con obligaciones legales y requerimientos de autoridades competentes.</li>
+          <li>Enviar información sobre la emisora o el portal, solo si usted lo ha solicitado.</li>
+        </ul>
+        <p>No vendemos, alquilamos ni cedemos sus datos a terceros con fines comerciales.</p>
+
+        <h3>Derechos de los titulares</h3>
+        <p>De acuerdo con el artículo 8 de la Ley 1581 de 2012, usted puede:</p>
+        <ul>
+          <li>Conocer, actualizar y rectificar sus datos.</li>
+          <li>Solicitar prueba de la autorización otorgada.</li>
+          <li>Ser informado sobre el uso de sus datos.</li>
+          <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC).</li>
+          <li>
+            Revocar la autorización y solicitar la supresión de sus datos, cuando no exista un deber
+            legal de conservarlos.
+          </li>
+          <li>Acceder de forma gratuita a sus datos.</li>
+        </ul>
+
+        <h3>Cómo ejercer sus derechos</h3>
+        <p>
+          Escriba a <a href={`mailto:${correo}`}>{correo}</a> con el asunto «Datos personales»,
+          indicando su nombre, documento de identidad y la solicitud concreta (consulta,
+          actualización, rectificación, supresión o revocatoria). Las consultas se atienden en un
+          máximo de 10 días hábiles y los reclamos en 15 días hábiles, plazos que pueden prorrogarse
+          en los términos de la ley.
+        </p>
+
+        <h3>Conservación y seguridad</h3>
+        <p>
+          Los datos se conservan durante el tiempo necesario para las finalidades descritas y los
+          plazos que exija la ley. El titular adopta medidas técnicas y organizativas razonables
+          para protegerlos (acceso restringido, comunicaciones cifradas, copias de respaldo), aunque
+          ningún sistema es totalmente seguro.
+        </p>
+
+        <h3>Encargados y proveedores</h3>
+        <p>
+          Para operar el portal y la señal se utilizan servicios de terceros que pueden tratar datos
+          por cuenta de la emisora: el servidor privado virtual (VPS, Contabo), la plataforma de
+          radio AzuraCast que emite la señal, los servicios de clima Open-Meteo y BigDataCloud (que
+          reciben la dirección IP y las coordenadas necesarias para responder la consulta) y GitHub,
+          que aloja algunas imágenes de la programación mientras se completa su traslado al
+          servidor. Si en el futuro se activan herramientas de analítica (Google Analytics o
+          Umami), los datos que recojan se describirán en esta política. Algunos de estos
+          proveedores pueden estar ubicados fuera de Colombia, por lo que la información puede ser
+          transferida a otros países; al usar el portal y la señal usted lo acepta.
+        </p>
+
+        <h3>Vigencia</h3>
+        <p>
+          Esta política rige desde su publicación ({actualizado}) y se mantiene vigente mientras
+          existan el portal y la señal. Los cambios se publicarán en esta misma página con su fecha
+          de actualización.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="cookies">Cookies y almacenamiento local</h2>
+        <p>
+          El portal no usa cookies propias de seguimiento. Para recordar preferencias sencillas
+          durante la visita (la última consulta del clima y la rotación de las piezas publicitarias)
+          usa almacenamiento de sesión del navegador (sessionStorage), que se borra al cerrar la
+          pestaña y no permite identificar a la persona.
+        </p>
+        <p>
+          La escucha de la señal en vivo implica la conexión a los servidores de la emisora. Si en
+          el futuro se activan herramientas de analítica o publicidad de terceros que usen cookies,
+          esta política lo informará y, cuando la ley lo exija, se pedirá el consentimiento del
+          usuario.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="enlaces">Enlaces a otros sitios</h2>
+        <p>
+          El portal puede incluir enlaces a sitios web de terceros con el fin de ampliar la
+          información. Esos enlaces no implican recomendación ni control sobre sus contenidos: el
+          titular no responde por la información, los servicios o las políticas de los sitios
+          enlazados. Al seguirlos, le recomendamos leer su propia política de privacidad.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="responsabilidad">Limitación de responsabilidad</h2>
+        <p>
+          El portal y la señal ofrecen información de interés general, elaborada con fuentes que se
+          consideran fiables, pero pueden contener errores u omisiones y no deben tomarse como
+          asesoría profesional. El titular procura la continuidad del servicio, pero no garantiza
+          que el portal o la señal estén libres de interrupciones por mantenimiento, fallas de red,
+          energía u otras causas ajenas. El titular no responde por daños derivados del uso de la
+          información publicada ni por las opiniones firmadas por terceros, que son responsabilidad
+          de quien las firma.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="ley">Ley aplicable y jurisdicción</h2>
+        <p>
+          Este aviso legal y la política de tratamiento de datos se rigen por las leyes de la
+          República de Colombia. Cualquier controversia relacionada con el portal o con la señal se
+          someterá a la jurisdicción de los jueces competentes de Colombia.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="contacto-legal">Contacto y actualización</h2>
+        <p>
+          Para dudas sobre este aviso, solicitudes de corrección de contenidos o el ejercicio de sus
+          derechos sobre datos personales, escriba a
+          <a href={`mailto:${correo}`}>{correo}</a>.
+        </p>
+        <p><strong>Última actualización:</strong> {actualizado}.</p>
+      </section>
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.4rem 0 2rem;
+    margin-bottom: 1.4rem;
+    text-align: left;
+  }
+  .page-hero h1 {
+    color: #fff;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin-bottom: 0.35rem;
+  }
+  .page-hero p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    max-width: 70ch;
+  }
+  .page-hero .fecha {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--ocre-claro);
+    font-weight: 600;
+  }
+
+  .bloques {
+    padding: 0 0 1rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .bloque {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.25rem 1.35rem 1.4rem;
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.8rem;
+    scroll-margin-top: 7.5rem;
+  }
+  .bloque h3 {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 1.15rem 0 0.35rem;
+  }
+  .bloque p,
+  .bloque li {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--gray-700);
+  }
+  .bloque p + p {
+    margin-top: 0.65rem;
+  }
+  .bloque p + ul,
+  .bloque p + dl,
+  .bloque ul + p,
+  .bloque dl + p {
+    margin-top: 0.65rem;
+  }
+  .bloque a {
+    color: var(--terracota);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bloque ul {
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+  .bloque ul li::marker {
+    color: var(--ocre);
+  }
+
+  .indice {
+    list-style: none;
+    padding-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  .indice li a {
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .indice li a:hover {
+    text-decoration: underline;
+  }
+
+  .ficha {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.75rem 0 0.9rem;
+  }
+  .ficha div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.6rem;
+    align-items: baseline;
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.4rem;
+  }
+  .ficha dt {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gray-500);
+  }
+  .ficha dd {
+    font-size: 0.88rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .indice {
+      grid-template-columns: 1fr;
+    }
+    .ficha div {
+      grid-template-columns: 1fr;
+      gap: 0.05rem;
+    }
+  }
+</style>

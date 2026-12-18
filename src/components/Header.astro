@@ -237,6 +237,15 @@ const { currentPath } = Astro.props as { currentPath?: string };
     margin-left: 0.5rem;
   }
 
+  /* Con Editorial y Opinión en el menú, en pantallas medianas se aprieta un poco el relleno
+     para que el logo y la navegación no queden pegados. */
+  @media (max-width: 1100px) and (min-width: 901px) {
+    .header-nav a,
+    .nav-grupo > summary {
+      padding: 0.5rem 0.55rem;
+    }
+  }
+
   @media (max-width: 900px) {
     .header-nav {
       display: none;

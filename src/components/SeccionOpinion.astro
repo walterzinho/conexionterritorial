@@ -1,0 +1,135 @@
+---
+/**
+ * Listado de una sección de opinión (Editorial u Opinión). Reúne las notas cuya
+ * categoría es `editorial` u `opinion` y muestra un estado vacío mientras no haya
+ * publicadas. Esas notas se crean desde el Sheet (categoría Editorial / Opinión,
+ * código VOCES-EDT-nnn / VOCES-OPI-nnn y firma en «Autor y cargo»).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsCard from './NewsCard.astro';
+import Sidebar from './Sidebar.astro';
+import { SITE_URL } from '../consts';
+import { getNotas, aTarjeta } from '../lib/posts';
+
+interface Props {
+  categoria: 'editorial' | 'opinion';
+  titulo: string;
+  descripcion: string;
+  intro: string;
+  vacioTitulo: string;
+  vacioTexto: string;
+}
+
+const { categoria, titulo, descripcion, intro, vacioTitulo, vacioTexto } = Astro.props;
+
+const notas = await getNotas();
+const lista = notas.filter((n) => n.data.categoria === categoria).map(aTarjeta);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${titulo} — Voces Campesinas`,
+  url: `${SITE_URL}/${categoria}/`,
+  description: descripcion,
+  isPartOf: { '@type': 'WebSite', name: 'Conexión Territorial', url: SITE_URL },
+  numberOfItems: lista.length,
+};
+---
+
+<BaseLayout
+  title={titulo}
+  description={descripcion}
+  currentPath={`/${categoria}`}
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Sección</p>
+      <h1>{titulo}</h1>
+      <p class="sub">{intro}</p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      {lista.length > 0 ? (
+        <>
+          <p class="cuenta">
+            {lista.length} {lista.length === 1 ? 'texto publicado' : 'textos publicados'}
+          </p>
+          <div class="grid">
+            {lista.map((t) => <NewsCard {...t} />)}
+          </div>
+        </>
+      ) : (
+        <div class="vacio">
+          <h2>{vacioTitulo}</h2>
+          <p>{vacioTexto}</p>
+          <a href="/noticias">Ver todas las noticias →</a>
+        </div>
+      )}
+    </div>
+
+    <Sidebar categoria={categoria} categoriaLabel={titulo} />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--ink), var(--terracota-osc) 130%);
+    color: #fff;
+    padding: 2.25rem 0 1.9rem;
+    margin-bottom: 1.25rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: #fff;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .sub {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.82);
+    max-width: 62ch;
+  }
+  .cuenta {
+    padding: 1.4rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--oliva);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+    padding: 0.9rem 0 2.5rem;
+  }
+  .vacio {
+    text-align: center;
+    padding: 3.5rem 1rem 3rem;
+    color: var(--gray-500);
+  }
+  .vacio h2 {
+    font-size: 1.1rem;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+  }
+  .vacio p {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    max-width: 52ch;
+    margin: 0 auto;
+  }
+  .vacio a {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 700;
+    color: var(--terracota);
+  }
+</style>

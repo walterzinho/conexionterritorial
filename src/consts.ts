@@ -119,6 +119,8 @@ export const NAV_ITEMS = [
     ],
   },
   { href: '/momentos', label: 'Momentos' },
+  { href: '/editorial', label: 'Editorial' },
+  { href: '/opinion', label: 'Opinión' },
   {
     href: '/quienes-somos',
     label: 'Emisora',

@@ -8,6 +8,7 @@ import PromosProgramas from '../components/PromosProgramas.astro';
 import MomentosHome from '../components/MomentosHome.astro';
 import PersonajesHome from '../components/PersonajesHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
+import BuscadorSidebar from '../components/BuscadorSidebar.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion } from '../lib/posts';
@@ -140,6 +141,8 @@ const jsonLd = {
     </div>
 
     <aside class="col-lateral">
+      <BuscadorSidebar />
+
       <IndicadoresMini />
 
       <Publicidad variante="lateral" />

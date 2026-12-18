@@ -316,8 +316,8 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   id antes de cortar las 6); el bloque «Personajes» va entre las dos filas de Últimas noticias
   (3 notas · Personajes · 3 notas), como tarjeta ancha con retrato sepia si hay uno o fila de fichas
   si hay varios; sin personajes, las seis notas corren seguidas.
-- Menú: `Inicio · Noticias ▾ · Momentos · Editorial · Opinión · Emisora ▾ · Contacto · Buscar`; el
-  desplegable de Noticias reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del
+- Menú: `Inicio · Noticias ▾ · Momentos · Editorial · Opinión · Emisora ▾ · Contacto` (el enlace «Buscar»
+  salió de la cabecera de escritorio); el desplegable de Noticias reúne Todas las noticias, Personajes, Archivo e Indicadores (la portada del
   sidebar ya muestra loterías, Baloto y precios, y `/indicadores` tiene anclas `#mercados` y `#precios`).
 - Editorial y Opinión en el menú de primer nivel: nuevas páginas `/editorial` y `/opinion` montadas sobre
   `src/components/SeccionOpinion.astro` (hero en tonos tinta/terracota, listado con `NewsCard` de las notas
@@ -327,6 +327,12 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   «Editorial» (`VOCES-EDT-nnn`) u «Opinión» (`VOCES-OPI-nnn`) y firma en `Autor y cargo`, aparece sola.
   En la cabecera se apretó el relleno de los enlaces entre 901 y 1100 px para que el logo y el menú no
   queden pegados; a ≤900 px sigue el menú móvil.
+- Buscador en la columna lateral: nueva caja `src/components/BuscadorSidebar.astro` (campo + botón «Buscar»)
+  al tope del sidebar, tanto en `Sidebar.astro` como en el `col-lateral` propio de la portada; envía a
+  `/buscar/?q=…` y esa página lee el parámetro y busca sola (input `id="q-sidebar"` para no chocar con el
+  `#q` del buscador de la página). La cabecera de escritorio ya no muestra «Buscar»; el panel móvil
+  conserva su enlace. Con menos ítems se recuperó el relleno normal de los enlaces y solo se aprieta
+  entre 901 y 1000 px.
 - Quiénes somos y aviso legal: `/emisora` y `/about` se fusionaron en `/quienes-somos` (hero de la
   emisora, identidad, misión, visión 2031, seis objetivos, ocho criterios de «Cómo trabajamos», La emisora
   y el portal, Cómo escucharnos y enlaces a Programación, Equipo, Contacto y el aviso legal). El

@@ -1,0 +1,88 @@
+---
+/**
+ * Caja de búsqueda para la columna lateral. Envía a /buscar/?q=… y la página de
+ * resultados lee el parámetro y busca sola. Sustituye al enlace «Buscar» que estaba
+ * en la cabecera de escritorio (el menú móvil conserva el suyo).
+ */
+---
+
+<section class="buscar-caja" aria-labelledby="buscar-titulo">
+  <h2 class="buscar-titulo" id="buscar-titulo">Buscar</h2>
+  <form class="buscar-form" action="/buscar/" method="get" role="search">
+    <label class="sr" for="q-sidebar">Buscar en el portal</label>
+    <input
+      id="q-sidebar"
+      name="q"
+      type="search"
+      placeholder="papa, leche, carranga…"
+      autocomplete="off"
+      required
+    />
+    <button type="submit">Buscar</button>
+  </form>
+</section>
+
+<style>
+  .buscar-caja {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 0.85rem 0.9rem 0.95rem;
+  }
+  .buscar-titulo {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+  .buscar-form {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .buscar-form input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    padding: 0.42rem 0.55rem;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .buscar-form input::placeholder {
+    color: var(--gray-500);
+  }
+  .buscar-form input:focus-visible,
+  .buscar-form button:focus-visible {
+    outline: 2px solid var(--terracota);
+    outline-offset: 1px;
+  }
+  .buscar-form button {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.42rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--terracota);
+    background: var(--terracota);
+    color: #fff;
+    cursor: pointer;
+  }
+  .buscar-form button:hover {
+    background: var(--terracota-osc);
+    border-color: var(--terracota-osc);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

@@ -1,11 +1,11 @@
 {
-  "generado": "2026-12-15T12:23:49.626Z",
+  "generado": "2026-12-19T21:32:03.390Z",
   "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
       "slug": "soycampesino",
       "label": "#SoyCampesino",
-      "count": 5
+      "count": 6
     },
     {
       "slug": "produccion",
@@ -44,6 +44,11 @@
     }
   ],
   "etiquetas": [
+    {
+      "slug": "bogota-rural",
+      "label": "Bogotá Rural",
+      "count": 2
+    },
     {
       "slug": "soberania-alimentaria",
       "label": "Soberanía alimentaria",
@@ -92,11 +97,6 @@
     {
       "slug": "vias-terciarias",
       "label": "Vías Terciarias",
-      "count": 1
-    },
-    {
-      "slug": "bogota-rural",
-      "label": "Bogotá Rural",
       "count": 1
     },
     {
@@ -292,6 +292,26 @@
     {
       "slug": "suelos-agricolas",
       "label": "Suelos agrícolas",
+      "count": 1
+    },
+    {
+      "slug": "suba",
+      "label": "Suba",
+      "count": 1
+    },
+    {
+      "slug": "cabildo-muisca",
+      "label": "Cabildo Muisca",
+      "count": 1
+    },
+    {
+      "slug": "semillas-nativas",
+      "label": "Semillas Nativas",
+      "count": 1
+    },
+    {
+      "slug": "papa-nativa",
+      "label": "Papa Nativa",
       "count": 1
     }
   ]

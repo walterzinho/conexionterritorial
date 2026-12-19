@@ -15,11 +15,11 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 
 | Dato | Valor |
 |---|---|
-| Páginas generadas | 90 |
+| Páginas generadas | 103 |
 | Tiempo de build | ~5 s |
 | JavaScript externo | 0 archivos (todo lo interactivo va inline) |
 | Nota típica | 28 KB de HTML (el WordPress servía 132 KB) |
-| Contenido actual | 17 notas importadas del WordPress, 9 categorías, 50 etiquetas |
+| Contenido actual | 18 notas (17 importadas de WordPress + VOCES-006-PN-Suba_Ancestral, primera publicada desde el Sheet), 8 de las 9 secciones con notas, 54 etiquetas |
 
 ---
 

@@ -20,7 +20,7 @@ tags:
     name: "Música"
   - slug: "musica-campesina"
     name: "Musica Campesina"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 1248
 wpUrl: "https://portal.vocescampesinas.co/2026/06/11/jorge-velosa-el-estandarte-de-la-carranga-por-que-es-esencial-en-voces-campesinas/"

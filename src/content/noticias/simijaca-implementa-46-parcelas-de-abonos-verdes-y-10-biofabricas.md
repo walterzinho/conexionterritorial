@@ -26,7 +26,7 @@ tags:
     name: "Suelos agrícolas"
   - slug: "territorio-campesino"
     name: "Territorio campesino"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-015-PN-Abonos_Simijaca"
 wpId: 2227

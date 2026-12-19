@@ -22,7 +22,7 @@ tags:
     name: "Mujeres Campesinas"
   - slug: "secretaria-de-la-mujer"
     name: "Secretaría de la Mujer"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 2396
 wpUrl: "https://portal.vocescampesinas.co/2026/11/25/bogota-formacion-digital-mujeres-campesinas-rurales-2026/"

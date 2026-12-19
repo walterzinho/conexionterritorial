@@ -21,7 +21,7 @@ tags:
     name: "Media Torta"
   - slug: "musica"
     name: "Música"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-001-PN-Festival_Carranguero"
 wpId: 1818

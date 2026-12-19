@@ -21,7 +21,7 @@ tags:
     name: "Leche"
   - slug: "sequia"
     name: "Sequía"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 2407
 wpUrl: "https://portal.vocescampesinas.co/2026/11/28/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-2026/"

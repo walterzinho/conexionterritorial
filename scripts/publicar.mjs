@@ -234,6 +234,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
   const urlPortal = `${SITE_URL}/${anio}/${mes}/${dia}/${slug}/`;
   // Firma: «Autor y cargo» (columna nueva al final). Vacía = Conexión Territorial.
   const autor = String(datos[col['Autor y cargo']] ?? '').trim() || 'Conexión Territorial';
+  const destacado = col['Destacado'] !== undefined && verdadero(datos[col['Destacado']]);
   const extracto = String(datos[col['Extracto o Resumen']] ?? '').trim().slice(0, 300);
 
   const frontmatter = [
@@ -247,7 +248,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     `categoria: ${comillas(categoria)}`,
     `categoriaLabel: ${comillas(etiquetaDe[categoria])}`,
     etiquetas.length ? `tags: [${etiquetas.map((t) => `{ slug: ${comillas(t.slug)}, name: ${comillas(t.name)} }`).join(', ')}]` : 'tags: []',
-    'destacado: false',
+    `destacado: ${destacado}`,
     `autor: ${comillas(autor)}`,
     `codigoSheet: ${comillas(String(datos[col['Código']] ?? ''))}`,
     '---',

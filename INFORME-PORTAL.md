@@ -72,11 +72,18 @@ Reglas:
    - Vacía = `Referencia`. Para las notas ya publicadas, después de marcar la columna se corre
      `node scripts/sincronizar-tipo-imagen.mjs --aplicar`, que pasa el valor al frontmatter
      (`tipoImagen`) cruzando `codigoSheet`, slug o título.
+7. Destacados de portada: columna **`Destacado`** (casilla TRUE/FALSE, al final, después de `Autor y
+   cargo`). TRUE = la nota va a la franja «Destacados del campo»; vacío o FALSE = no está destacada. Al
+   publicar se escribe en el frontmatter (`destacado`); para las notas ya publicadas se corre
+   `npm run destacados:aplicar` (`scripts/destacados.mjs`: cruza `codigoSheet`, slug o título ≥0.40 y
+   prefiere la fila con `Publicado` si hay duplicados). La columna manda: las marcas que traía el
+   WordPress se limpiaron. La franja muestra las marcadas por fecha (hasta 5) y completa con las más
+   recientes; la portada excluye las destacadas de «Últimas noticias».
 
 Columnas reconocidas: `Item`, `Código`, `Fecha`, `Territorio`, `URL Fuente`, `Título SEO`, `Slug`,
 `Extracto`, `Contenido Artículo`, `Categoría`, `Etiquetas`, `Imagen archivo`, `Tipo de imagen`,
 `Texto Alternativo Imagen Destacada`, `Generado`, `Aprobado Para Publicar`, `Publicado`,
-`Preparado`, `Publicitado`, `URL Portal`.
+`Preparado`, `Publicitado`, `URL Portal`, `Autor y cargo`, `Destacado`.
 
 **Bloqueo actual:** para *escribir* el `Publicado` de vuelta hace falta la llave JSON del service
 account `hermes-sheet@voces-campesinas.iam.gserviceaccount.com`. Leer ya funciona porque el enlace
@@ -107,6 +114,8 @@ npm run dev                 # servidor local
 npm run build               # genera dist/
 npm run publicar            # simulación: qué se publicaría del Sheet
 npm run publicar:aplicar    # publica y marca Publicado + URL Portal
+npm run destacados          # simulación: qué notas entran o salen de destacados según el Sheet
+npm run destacados:aplicar  # aplica la columna Destacado al frontmatter de las notas publicadas
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
 npm run mercados            # dólar, euro, oro, plata y bitcoin
@@ -327,6 +336,12 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   «Editorial» (`VOCES-EDT-nnn`) u «Opinión» (`VOCES-OPI-nnn`) y firma en `Autor y cargo`, aparece sola.
   En la cabecera se apretó el relleno de los enlaces entre 901 y 1100 px para que el logo y el menú no
   queden pegados; a ≤900 px sigue el menú móvil.
+- Destacados desde el Sheet: se agregó la columna **X `Destacado`** (casilla booleana, con nota de ayuda)
+  al Sheet `Portal Noticias`, `publicar.mjs` la lee al crear una nota (``destacado: ${destacado}``) y
+  `src/pages/../scripts/destacados.mjs` (`npm run destacados[:aplicar]`) la sincroniza con las notas ya
+  publicadas. Con la columna como fuente única, se limpiaron las marcas que traía el WordPress y quedó
+  destacada solo `VOCES-006-PN-Suba_Ancestral` (fila 7), aunque su fecha sea del 12 de noviembre: la
+  franja «Destacados del campo» la muestra como principal y completa con las cuatro más recientes.
 - Buscador en la columna lateral: nueva caja `src/components/BuscadorSidebar.astro` (campo + botón «Buscar»)
   al tope del sidebar, tanto en `Sidebar.astro` como en el `col-lateral` propio de la portada; envía a
   `/buscar/?q=…` y esa página lee el parámetro y busca sola (input `id="q-sidebar"` para no chocar con el

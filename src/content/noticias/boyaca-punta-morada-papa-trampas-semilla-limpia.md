@@ -13,7 +13,7 @@ referencia: true
 categoria: "produccion"
 categoriaLabel: "Producción"
 tags: []
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-004-PN-Papa_Boyaca"
 wpId: 1845

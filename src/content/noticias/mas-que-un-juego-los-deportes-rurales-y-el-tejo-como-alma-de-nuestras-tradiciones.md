@@ -18,7 +18,7 @@ tags:
     name: "Tejo"
   - slug: "turmeque"
     name: "Turmequé"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 1226
 wpUrl: "https://portal.vocescampesinas.co/2026/06/01/mas-que-un-juego-los-deportes-rurales-y-el-tejo-como-alma-de-nuestras-tradiciones/"

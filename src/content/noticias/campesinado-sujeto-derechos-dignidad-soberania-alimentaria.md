@@ -22,7 +22,7 @@ tags:
     name: "Sujetos de derechos"
   - slug: "territorio-campesino"
     name: "Territorio campesino"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 1815
 wpUrl: "https://portal.vocescampesinas.co/2026/11/03/campesinado-sujeto-derechos-dignidad-soberania-alimentaria/"

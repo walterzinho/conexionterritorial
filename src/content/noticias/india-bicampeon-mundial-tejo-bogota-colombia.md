@@ -12,7 +12,7 @@ referencia: true
 categoria: "eventos"
 categoriaLabel: "Eventos"
 tags: []
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 1862
 wpUrl: "https://portal.vocescampesinas.co/2026/11/04/india-bicampeon-mundial-tejo-bogota-colombia/"

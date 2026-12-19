@@ -20,7 +20,7 @@ tags:
     name: "Cóndor"
   - slug: "conservacion"
     name: "Conservación"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-003-PN-Condor_Comunidades"
 wpId: 2342

@@ -8,7 +8,7 @@ tipoImagen: "referencia"
 categoria: "soycampesino"
 categoriaLabel: "#SoyCampesino"
 tags: [{ slug: "suba", name: "Suba" }, { slug: "cabildo-muisca", name: "Cabildo Muisca" }, { slug: "semillas-nativas", name: "Semillas Nativas" }, { slug: "papa-nativa", name: "Papa Nativa" }, { slug: "bogota-rural", name: "Bogotá Rural" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-006-PN-Suba_Ancestral"
 ---

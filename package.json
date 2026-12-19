@@ -18,6 +18,8 @@
     "conciliar": "node scripts/conciliar-sheet.mjs",
     "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
     "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar",
+    "destacados": "node scripts/destacados.mjs",
+    "destacados:aplicar": "node scripts/destacados.mjs --aplicar",
     "baloto": "node scripts/baloto.mjs",
     "mercados": "node scripts/mercados.mjs",
     "publicidad": "node scripts/importar-publicidad.mjs",

@@ -22,7 +22,7 @@ tags:
     name: "Seguridad Alimentaria"
   - slug: "vias-terciarias"
     name: "Vías Terciarias"
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 wpId: 2401
 wpUrl: "https://portal.vocescampesinas.co/2026/11/26/15-millones-de-campesinos-garantizan-la-comida-del-pais/"

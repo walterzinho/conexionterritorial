@@ -70,6 +70,51 @@ function normalizarFecha(valor) {
 }
 
 const verdadero = (v) => ['true', 'verdadero', 'si', 'sí', '1', 'x'].includes(String(v ?? '').trim().toLowerCase());
+
+/**
+ * Contenido de la celda → markdown del cuerpo.
+ * - Los párrafos de prosa con saltos de línea simples se unen con espacio (como se escriben en la celda).
+ * - Las líneas de lista (`- `, `* `, `• `, `1. `) se conservan una por línea: si se unieran con espacio,
+ *   las cuatro variedades de papa de la nota de Suba salían como un solo párrafo con guiones.
+ * - Las líneas de título (`## …`) quedan como bloque propio.
+ */
+function cuerpoDesdeSheet(valor) {
+  const lineas = String(valor ?? '').replace(/\r\n/g, '\n').split('\n');
+  const esItem = (l) => /^\s*(?:[-*•]|\d+[.)])\s+/.test(l);
+  const esTitulo = (l) => /^\s*#{1,6}\s+/.test(l);
+  const bloques = [];
+  let tipo = null; // 'prosa' | 'lista'
+  let buffer = '';
+  const vaciar = () => {
+    const t = buffer.trim();
+    if (t) bloques.push(t);
+    buffer = '';
+    tipo = null;
+  };
+  for (const cruda of lineas) {
+    const l = cruda.replace(/\s+$/, '');
+    if (!l.trim()) {
+      vaciar();
+      continue;
+    }
+    if (esTitulo(l)) {
+      vaciar();
+      bloques.push(l.trim());
+      continue;
+    }
+    if (esItem(l)) {
+      if (tipo !== 'lista') vaciar();
+      tipo = 'lista';
+      buffer += (buffer ? '\n' : '') + l.trim();
+      continue;
+    }
+    if (tipo === 'lista') vaciar();
+    tipo = 'prosa';
+    buffer = buffer ? `${buffer} ${l.trim()}` : l.trim();
+  }
+  vaciar();
+  return bloques.join('\n\n');
+}
 const comillas = (s) => `"${String(s ?? '').replace(/"/g, '\\"')}"`;
 
 const cuenta = await leerCuenta();
@@ -112,7 +157,7 @@ for (const archivo of await readdir(path.join(RAIZ, 'src/content/noticias'))) {
   yaEnElSitio.push({ slug: archivo.replace(/\.md$/, ''), palabras: palabras(titulo) });
 }
 
-const filas = await valores(cuenta, ID, `'${HOJA}'!A1:W600`);
+const filas = await valores(cuenta, ID, `'${HOJA}'!A1:Z600`); // hasta Z: la X es «Destacado»
 const [cabecera, ...cuerpo] = filas;
 const col = Object.fromEntries(cabecera.map((h, i) => [String(h).trim(), i]));
 const falta = ['Código', 'Título SEO', 'Slug', 'Contenido Artículo', 'Categoría', 'Aprobado Para Publicar'].filter(
@@ -186,12 +231,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     continue;
   }
 
-  const cuerpoMd = String(datos[col['Contenido Artículo']] ?? '')
-    .replace(/\r\n/g, '\n')
-    .split(/\n{2,}/)
-    .map((p) => p.replace(/\n/g, ' ').trim())
-    .filter(Boolean)
-    .join('\n\n');
+  const cuerpoMd = cuerpoDesdeSheet(datos[col['Contenido Artículo']]);
 
   if (cuerpoMd.length < 200) {
     avisos.push(`fila ${fila} (${titulo.slice(0, 40)}…): el contenido tiene ${cuerpoMd.length} caracteres — no se publica`);

@@ -1,4 +1,9 @@
 import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const RAIZ_PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 
 export interface Nota {
   id: string;
@@ -68,12 +73,24 @@ export function aTarjeta(nota: Nota) {
 
 /**
  * srcset de una portada local: los WebP se generan en tres anchos (480, 900 y 1400).
- * Devuelve undefined si la URL no es un WebP local (p. ej. una imagen remota).
+ * Solo entran las variantes que existen en `public/`: una portada de menos de 480 px
+ * (p. ej. la foto de El Tejo, 355×200, venida de WordPress) no tiene `-480`/`-900`
+ * porque `scripts/variantes.mjs` no amplía imágenes, y listarlas igual dejaba 13 tarjetas
+ * del sitio con la imagen rota (srcset → 404). Sin variantes devuelve undefined y la
+ * plantilla cae a la portada original. También undefined para URLs remotas.
  */
 export function srcsetDe(url?: string): string | undefined {
-  if (!url || !url.endsWith('.webp') || /-(480|900)\.webp$/.test(url)) return undefined;
+  if (!url || !url.startsWith('/') || !url.endsWith('.webp') || /-(480|900)\.webp$/.test(url)) {
+    return undefined;
+  }
   const base = url.replace(/\.webp$/, '');
-  return `${base}-480.webp 480w, ${base}-900.webp 900w, ${url} 1400w`;
+  const partes: string[] = [];
+  for (const w of [480, 900] as const) {
+    const candidato = `${base}-${w}.webp`;
+    if (existsSync(path.join(RAIZ_PUBLIC, candidato))) partes.push(`${candidato} ${w}w`);
+  }
+  if (!partes.length) return undefined;
+  return [...partes, `${url} 1400w`].join(', ');
 }
 
 /** Destacadas primero; si hay menos de `n`, completa con las más recientes. */

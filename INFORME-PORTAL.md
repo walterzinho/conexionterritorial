@@ -80,6 +80,17 @@ Reglas:
    WordPress se limpiaron. La franja muestra las marcadas por fecha (hasta 5) y completa con las más
    recientes; la portada excluye las destacadas de «Últimas noticias».
 
+8. **Actualizar una nota ya publicada**: se corrige la fila en el Sheet y se corre
+   `node scripts/publicar.mjs --fila N --forzar --aplicar` (sin `--fila` no la toca porque ya tiene
+   `URL Portal`). Reescribe el `.md` completo desde la fila —frontmatter, cuerpo y foto—, así que
+   cualquier retoque hecho a mano en el `.md` se pierde; luego `npm run build`. Cuidado: `--forzar`
+   también se salta las guardias de duplicado.
+9. El **cuerpo** de la celda `Contenido Artículo` pasa a markdown así: las líneas de prosa se unen
+   con espacio; las líneas de lista (`- `, `* `, `• `, `1. `) quedan una por línea como lista real;
+   las de `## …` son subtítulos propios. Ejemplo: las cuatro variedades de papa de la nota de Suba
+   solo salieron como viñetas cuando el equipo las dejó una por línea en el Sheet **y** el publicador
+   dejó de unirlas con espacio (`cuerpoDesdeSheet()` en `scripts/publicar.mjs`).
+
 Columnas reconocidas: `Item`, `Código`, `Fecha`, `Territorio`, `URL Fuente`, `Título SEO`, `Slug`,
 `Extracto`, `Contenido Artículo`, `Categoría`, `Etiquetas`, `Imagen archivo`, `Tipo de imagen`,
 `Texto Alternativo Imagen Destacada`, `Generado`, `Aprobado Para Publicar`, `Publicado`,
@@ -114,6 +125,7 @@ npm run dev                 # servidor local
 npm run build               # genera dist/
 npm run publicar            # simulación: qué se publicaría del Sheet
 npm run publicar:aplicar    # publica y marca Publicado + URL Portal
+node scripts/publicar.mjs --fila N --forzar --aplicar   # republica una nota ya publicada con los cambios del Sheet
 npm run destacados          # simulación: qué notas entran o salen de destacados según el Sheet
 npm run destacados:aplicar  # aplica la columna Destacado al frontmatter de las notas publicadas
 npm run loteria             # resultados de loterías
@@ -342,6 +354,19 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   publicadas. Con la columna como fuente única, se limpiaron las marcas que traía el WordPress y quedó
   destacada solo `VOCES-006-PN-Suba_Ancestral` (fila 7), aunque su fecha sea del 12 de noviembre: la
   franja «Destacados del campo» la muestra como principal y completa con las cuatro más recientes.
+- Nota de Suba actualizada desde el Sheet: el equipo quitó en el Sheet el párrafo final sobre lo que
+  «no precisa la fuente original» y separó las cuatro variedades de papa en líneas de lista. Se
+  republicó con `--fila 7 --forzar --aplicar`; el cuerpo ya no trae ese párrafo y las variedades
+  salen como lista de cuatro viñetas. Al republicar apareció un bug de la columna nueva: `publicar.mjs`
+  leía la hoja hasta W (`A1:W600`) y no veía `Destacado` en X, así que escribió `destacado: false`;
+  corregido a `A1:Z600` y la nota volvió a quedar destacada.
+- Imágenes: `srcsetDe()` (`src/lib/posts.ts`) ahora solo lista las variantes `-480`/`-900` que existen
+  en `public/`. La portada de El Tejo, 355×200 en el WordPress, no tiene variantes porque `variantes.mjs`
+  no amplía, y el srcset que las listaba igual dejaba 13 tarjetas con la imagen rota (entre ellas
+  «Más de #soycampesino» en la nota de Suba). Sin variantes devuelve `undefined` y la tarjeta usa la
+  portada original. Esa foto sigue siendo de baja resolución (355×200): conviene reemplazarla en
+  `imagenes-entrada/`. Auditoría tras el arreglo: 0 imágenes faltantes y 0 enlaces internos rotos
+  (10.126 enlaces) en `dist`.
 - Buscador en la columna lateral: nueva caja `src/components/BuscadorSidebar.astro` (campo + botón «Buscar»)
   al tope del sidebar, tanto en `Sidebar.astro` como en el `col-lateral` propio de la portada; envía a
   `/buscar/?q=…` y esa página lee el parámetro y busca sola (input `id="q-sidebar"` para no chocar con el

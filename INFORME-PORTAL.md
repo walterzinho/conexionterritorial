@@ -77,8 +77,11 @@ Reglas:
    publicar se escribe en el frontmatter (`destacado`); para las notas ya publicadas se corre
    `npm run destacados:aplicar` (`scripts/destacados.mjs`: cruza `codigoSheet`, slug o título ≥0.40 y
    prefiere la fila con `Publicado` si hay duplicados). La columna manda: las marcas que traía el
-   WordPress se limpiaron. La franja muestra las marcadas por fecha (hasta 5) y completa con las más
-   recientes; la portada excluye las destacadas de «Últimas noticias».
+   WordPress se limpiaron. **La franja tiene 5 casillas y solo cuentan las 5 marcadas con fecha de
+   publicación más reciente**: aunque el Sheet marque 10, las marcadas más viejas no salen; si hay menos
+   de 5 marcadas, se completa con las notas no marcadas más recientes (nunca opinión ni editoriales). El
+   aviso de la casilla en el Sheet lo explica, y `getDestacadas()` ordena las marcadas por `pubDate`
+   descendente antes de recortar a 5. La portada excluye las destacadas de «Últimas noticias».
 
 8. **Actualizar una nota ya publicada**: se corrige la fila en el Sheet y se corre
    `node scripts/publicar.mjs --fila N --forzar --aplicar` (sin `--fila` no la toca porque ya tiene
@@ -354,6 +357,13 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   publicadas. Con la columna como fuente única, se limpiaron las marcas que traía el WordPress y quedó
   destacada solo `VOCES-006-PN-Suba_Ancestral` (fila 7), aunque su fecha sea del 12 de noviembre: la
   franja «Destacados del campo» la muestra como principal y completa con las cuatro más recientes.
+- Regla de destacados aclarada (20/12/2026): la franja tiene 5 casillas y, aunque el Sheet marque más
+  notas, solo quedan las 5 marcadas con la fecha de publicación más reciente. `getDestacadas()` ahora
+  ordena explícitamente las marcadas por `pubDate` descendente y recorta a 5. Comprobado marcando
+  temporalmente El Niño y 15 Millones (6 marcadas): la franja pasó a Niño como principal + 15 Millones,
+  Arroz, Meta y Paisaje, y Suba (marcada, misma fecha) quedó fuera; revertido el cambio y verificado
+  que la portada volvió a Arroz + Meta, Paisaje, Suba y El Niño. El aviso de la columna X del Sheet
+  ahora también dice que solo caben 5 y que entran las más recientes.
 - Notas VOCES-008-PN-Arroz_Colombia (fila 9) y VOCES-009-PN-Paisaje_Agropecuario (fila 10) revisadas
   contra sus fuentes y publicadas el 12/11/2026: «Arroz en Colombia: caen producción y consumo en medio
   de debate» (Producción, foto `Arroz_Cazanare.jpg`) y «Paz de Ariporo busca primer sello mundial Sipam

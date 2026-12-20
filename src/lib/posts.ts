@@ -93,10 +93,18 @@ export function srcsetDe(url?: string): string | undefined {
   return [...partes, `${url} 1400w`].join(', ');
 }
 
-/** Destacadas primero; si hay menos de `n`, completa con las más recientes. */
+/**
+ * Franja de destacados de portada. La marca del Sheet (`destacado`) puede cubrir más notas de
+ * las que caben en la franja: mandan las `n` (5) con fecha de publicación más reciente, aunque
+ * haya 10 marcadas. Si sobran casillas, se completan con las notas no marcadas más recientes
+ * (nunca editoriales ni opinión).
+ */
 export async function getDestacadas(n = 5): Promise<Nota[]> {
   const notas = await getNotas();
-  const marcadas = notas.filter((p) => p.data.destacado);
+  const marcadas = notas
+    .filter((p) => p.data.destacado)
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+    .slice(0, n);
   const resto = notas.filter((p) => !p.data.destacado && !esOpinion(p.data.categoria));
   return [...marcadas, ...resto].slice(0, n);
 }

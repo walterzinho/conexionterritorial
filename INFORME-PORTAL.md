@@ -15,11 +15,11 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 
 | Dato | Valor |
 |---|---|
-| Páginas generadas | 112 archivos HTML en `dist/` |
+| Páginas generadas | 123 archivos HTML en `dist/` |
 | Tiempo de build | ~5 s |
 | JavaScript externo | 0 archivos (todo lo interactivo va inline) |
 | Nota típica | 28 KB de HTML (el WordPress servía 132 KB) |
-| Contenido actual | 19 notas (17 importadas de WordPress + VOCES-006-PN-Suba_Ancestral y VOCES-007-PN-Mujeres_Meta, publicadas desde el Sheet), 8 de las 9 secciones con notas, 58 etiquetas |
+| Contenido actual | 21 notas (17 importadas de WordPress + VOCES-006-PN-Suba_Ancestral, VOCES-007-PN-Mujeres_Meta, VOCES-008-PN-Arroz_Colombia y VOCES-009-PN-Paisaje_Agropecuario publicadas desde el Sheet), 8 de las 9 secciones con notas, 67 etiquetas |
 
 ---
 
@@ -354,6 +354,21 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   publicadas. Con la columna como fuente única, se limpiaron las marcas que traía el WordPress y quedó
   destacada solo `VOCES-006-PN-Suba_Ancestral` (fila 7), aunque su fecha sea del 12 de noviembre: la
   franja «Destacados del campo» la muestra como principal y completa con las cuatro más recientes.
+- Notas VOCES-008-PN-Arroz_Colombia (fila 9) y VOCES-009-PN-Paisaje_Agropecuario (fila 10) revisadas
+  contra sus fuentes y publicadas el 12/11/2026: «Arroz en Colombia: caen producción y consumo en medio
+  de debate» (Producción, foto `Arroz_Cazanare.jpg`) y «Paz de Ariporo busca primer sello mundial Sipam
+  de la FAO en Colombia» (#SoyCampesino, foto `Paz_Ariporo.jpg`), ambas con sello de referencia. Cotejo:
+  en el arroz cuadran producción 3,23 Mt (−7,8 %), área 563.970 ha, 1.er semestre 2026 (876.400 t,
+  −12,3 %), departamentos, consumo 41,52 kg (−8,2 %), citas de Dangond, Valencia y Robledo, y el pedido
+  de Fedearroz; en el paisaje cuadran las 512.000 ha, conucos, majadeo, Carta de 2023, 104 Sipam en 29
+  países y la postulación de septiembre en Ciudad de México. Correcciones hechas en el Sheet antes de
+  publicar: alt de ambas fotos ajustado a lo que muestran (arrozal con canales de riego y ganado en
+  sabana inundable), quitado el párrafo «La fuente original no precisa…» del cierre de Paisaje, y en
+  Arroz se precisó que el 98 % de hogares es estimación del Departamento de Agricultura de EE. UU.
+  (citada por El Colombiano) y se dejó «Las cifras de Fedearroz» (sin «oficiales»). Las cuatro filas del
+  12/11 quedaron con `Destacado = TRUE` por decisión del usuario: la franja muestra Arroz como principal,
+  Meta, Paisaje y Suba al lado, y El Niño como quinto. La API de Drive sigue deshabilitada en el
+  proyecto de la cuenta de servicio (403); las fotos se dejan en `imagenes-entrada/`.
 - Nota VOCES-007-PN-Mujeres_Meta (fila 8) revisada contra el comunicado del ICA del 16/10/2026 y
   publicada: «Mujeres rurales del Meta registran predios para exportar cítricos y piña» (12/11/2026,
   #SoyCampesino, 5 etiquetas, foto `Mujeres Productoras.jpg` con sello de referencia). Correcciones

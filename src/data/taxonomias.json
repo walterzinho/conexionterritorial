@@ -1,16 +1,16 @@
 {
-  "generado": "2026-12-20T03:38:28.128Z",
+  "generado": "2026-12-20T22:03:35.355Z",
   "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
       "slug": "soycampesino",
       "label": "#SoyCampesino",
-      "count": 7
+      "count": 8
     },
     {
       "slug": "produccion",
       "label": "Producción",
-      "count": 3
+      "count": 4
     },
     {
       "slug": "ganaderia",
@@ -48,6 +48,11 @@
       "slug": "ica",
       "label": "ICA",
       "count": 3
+    },
+    {
+      "slug": "seguridad-alimentaria",
+      "label": "Seguridad Alimentaria",
+      "count": 2
     },
     {
       "slug": "bogota-rural",
@@ -90,13 +95,28 @@
       "count": 1
     },
     {
-      "slug": "seguridad-alimentaria",
-      "label": "Seguridad Alimentaria",
+      "slug": "vias-terciarias",
+      "label": "Vías Terciarias",
       "count": 1
     },
     {
-      "slug": "vias-terciarias",
-      "label": "Vías Terciarias",
+      "slug": "arroz",
+      "label": "Arroz",
+      "count": 1
+    },
+    {
+      "slug": "fedearroz",
+      "label": "Fedearroz",
+      "count": 1
+    },
+    {
+      "slug": "produccion-agricola",
+      "label": "Producción Agrícola",
+      "count": 1
+    },
+    {
+      "slug": "rentabilidad",
+      "label": "Rentabilidad",
       "count": 1
     },
     {
@@ -257,6 +277,31 @@
     {
       "slug": "exportacion-agricola",
       "label": "Exportación Agrícola",
+      "count": 1
+    },
+    {
+      "slug": "paisaje-agropecuario",
+      "label": "Paisaje Agropecuario",
+      "count": 1
+    },
+    {
+      "slug": "paz-de-ariporo",
+      "label": "Paz de Ariporo",
+      "count": 1
+    },
+    {
+      "slug": "casanare",
+      "label": "Casanare",
+      "count": 1
+    },
+    {
+      "slug": "upra",
+      "label": "Upra",
+      "count": 1
+    },
+    {
+      "slug": "sipam-fao",
+      "label": "Sipam FAO",
       "count": 1
     },
     {

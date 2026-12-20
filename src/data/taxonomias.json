@@ -1,11 +1,11 @@
 {
-  "generado": "2026-12-20T03:24:26.217Z",
+  "generado": "2026-12-20T03:38:28.128Z",
   "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
       "slug": "soycampesino",
       "label": "#SoyCampesino",
-      "count": 6
+      "count": 7
     },
     {
       "slug": "produccion",
@@ -45,6 +45,11 @@
   ],
   "etiquetas": [
     {
+      "slug": "ica",
+      "label": "ICA",
+      "count": 3
+    },
+    {
       "slug": "bogota-rural",
       "label": "Bogotá Rural",
       "count": 2
@@ -57,11 +62,6 @@
     {
       "slug": "territorio-campesino",
       "label": "Territorio campesino",
-      "count": 2
-    },
-    {
-      "slug": "ica",
-      "label": "ICA",
       "count": 2
     },
     {
@@ -237,6 +237,26 @@
     {
       "slug": "turmeque",
       "label": "Turmequé",
+      "count": 1
+    },
+    {
+      "slug": "mujer-rural",
+      "label": "Mujer Rural",
+      "count": 1
+    },
+    {
+      "slug": "meta",
+      "label": "Meta",
+      "count": 1
+    },
+    {
+      "slug": "buenas-practicas-agricolas",
+      "label": "Buenas Prácticas Agrícolas",
+      "count": 1
+    },
+    {
+      "slug": "exportacion-agricola",
+      "label": "Exportación Agrícola",
       "count": 1
     },
     {

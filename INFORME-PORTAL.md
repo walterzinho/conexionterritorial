@@ -15,11 +15,11 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 
 | Dato | Valor |
 |---|---|
-| Páginas generadas | 103 |
+| Páginas generadas | 112 archivos HTML en `dist/` |
 | Tiempo de build | ~5 s |
 | JavaScript externo | 0 archivos (todo lo interactivo va inline) |
 | Nota típica | 28 KB de HTML (el WordPress servía 132 KB) |
-| Contenido actual | 18 notas (17 importadas de WordPress + VOCES-006-PN-Suba_Ancestral, primera publicada desde el Sheet), 8 de las 9 secciones con notas, 54 etiquetas |
+| Contenido actual | 19 notas (17 importadas de WordPress + VOCES-006-PN-Suba_Ancestral y VOCES-007-PN-Mujeres_Meta, publicadas desde el Sheet), 8 de las 9 secciones con notas, 58 etiquetas |
 
 ---
 
@@ -354,6 +354,20 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   publicadas. Con la columna como fuente única, se limpiaron las marcas que traía el WordPress y quedó
   destacada solo `VOCES-006-PN-Suba_Ancestral` (fila 7), aunque su fecha sea del 12 de noviembre: la
   franja «Destacados del campo» la muestra como principal y completa con las cuatro más recientes.
+- Nota VOCES-007-PN-Mujeres_Meta (fila 8) revisada contra el comunicado del ICA del 16/10/2026 y
+  publicada: «Mujeres rurales del Meta registran predios para exportar cítricos y piña» (12/11/2026,
+  #SoyCampesino, 5 etiquetas, foto `Mujeres Productoras.jpg` con sello de referencia). Correcciones
+  hechas en el Sheet antes de publicar: la cita dice «actores fundamentales» (era «esenciales»), el
+  cierre de la cita quedó en «…destacó el gerente seccional del ICA en el Meta» (se quitó «cuyo nombre
+  propio no precisa el comunicado oficial»), AFROLEJANÍAS «con participación de mujeres de comunidades
+  afrodescendientes» (no «integrada por»), extracto con «en el registro de hectáreas» y texto
+  alternativo ajustado a la foto («Mujeres rurales empacando limas y piñas en canastillas en una finca
+  frutícola»). Datos cotejados y correctos: cinco asociaciones y municipios, 2 ha de lima Tahití
+  (ASOAGROLLERAS), 2 ha de piña (ASOABA), 4 ha en trámite (AFROLEJANÍAS), 14 certificaciones BPA
+  2024–2026, 56 lugares de producción, talleres de 21 y 35 mujeres y la línea gratuita 01 8000 412 718.
+  La fila traía `Destacado = TRUE`, así que la portada quedó con esta nota como principal y Suba de
+  segunda (misma fecha 12/11; el orden lo decide el slug): El Cóndor salió de las cinco casillas y
+  encabeza «Últimas noticias».
 - Nota de Suba actualizada desde el Sheet: el equipo quitó en el Sheet el párrafo final sobre lo que
   «no precisa la fuente original» y separó las cuatro variedades de papa en líneas de lista. Se
   republicó con `--fila 7 --forzar --aplicar`; el cuerpo ya no trae ese párrafo y las variedades

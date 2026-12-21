@@ -12,7 +12,8 @@
  *  - resuelve plataforma e id del video desde la URL (YouTube: watch/shorts/live/youtu.be;
  *    TikTok: /video/<id> o enlace corto, que se sigue hasta resolverlo);
  *  - consulta oEmbed (sin llave ni API key) para el título y la miniatura si faltan;
- *  - descarga la miniatura y la guarda como WebP de 640 y 320 px en public/biblioteca/videos/;
+ *  - descarga la miniatura (en YouTube, maxresdefault.jpg 1280×720; si no existe, sd/hq) y la guarda
+ *    como WebP de 1280, 640 y 320 px en public/biblioteca/videos/;
  *  - escribe la entrada en src/data/videos.json y marca la fila (Miniatura, Publicado).
  *
  * La miniatura descargada es propia: la página no hace ninguna petición a Google/TikTok
@@ -108,14 +109,15 @@ async function oembed(plataforma, url) {
   }
 }
 
-/** Descarga la miniatura (oEmbed, o las de i.ytimg) y la guarda en WebP 640 y 320. */
+/** Descarga la miniatura (en YouTube primero las de i.ytimg a máxima resolución) y la guarda en WebP 1280/640/320. */
 async function guardarMiniatura(plataforma, videoId, thumbUrl) {
   const urls = [];
-  if (thumbUrl) urls.push(thumbUrl);
   if (plataforma === 'youtube' && videoId) {
     urls.push(`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`);
+    urls.push(`https://i.ytimg.com/vi/${videoId}/sddefault.jpg`);
     urls.push(`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`);
   }
+  if (thumbUrl) urls.push(thumbUrl);
   for (const u of urls) {
     try {
       const r = await fetch(u, { headers: { 'User-Agent': UA } });
@@ -124,8 +126,9 @@ async function guardarMiniatura(plataforma, videoId, thumbUrl) {
       const buf = Buffer.from(await r.arrayBuffer());
       const base = path.join(DIR_IMG, videoId || `video-${Date.now()}`);
       const master = await sharp(buf).rotate().resize({ width: 1280, withoutEnlargement: true }).toBuffer();
-      await sharp(master).resize({ width: 640 }).webp({ quality: 80 }).toFile(`${base}-640.webp`);
-      await sharp(master).resize({ width: 320 }).webp({ quality: 78 }).toFile(`${base}-320.webp`);
+      await sharp(master).resize({ width: 1280, withoutEnlargement: true }).webp({ quality: 82 }).toFile(`${base}-1280.webp`);
+      await sharp(master).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${base}-640.webp`);
+      await sharp(master).resize({ width: 320, withoutEnlargement: true }).webp({ quality: 78 }).toFile(`${base}-320.webp`);
       return { ok: true, origen: u };
     } catch {
       /* prueba la siguiente URL */

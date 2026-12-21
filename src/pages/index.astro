@@ -8,12 +8,13 @@ import PromosProgramas from '../components/PromosProgramas.astro';
 import MomentosHome from '../components/MomentosHome.astro';
 import PersonajesHome from '../components/PersonajesHome.astro';
 import PodcastHome from '../components/PodcastHome.astro';
+import VideosHome from '../components/VideosHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
 import BuscadorSidebar from '../components/BuscadorSidebar.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion } from '../lib/posts';
-import { getPodcast } from '../lib/biblioteca';
+import { getPodcast, getVideos } from '../lib/biblioteca';
 import prog from '../data/programacion.json';
 
 const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -57,6 +58,8 @@ const personajesPortada = (await getCollection('personajes'))
   }));
 // Últimos episodios de la Biblioteca audiovisual para la portada (hasta 4).
 const podcastPortada = getPodcast().episodios.slice(0, 4);
+const { videos } = getVideos();
+const videosPortada = videos.slice(0, 3); // los 3 últimos videos propios (biblioteca audiovisual)
 const panel = await getDestacadas(5);
 // «Últimas noticias» no repite lo que ya está en la franja de destacados.
 const idsPanel = new Set(panel.map((n) => n.id));
@@ -146,6 +149,16 @@ const jsonLd = {
             </section>
           )}
         </div>
+      )}
+
+      {videosPortada.length > 0 && (
+        <section class="bloque-videos">
+          <div class="bloque-cab">
+            <h2 class="bloque-titulo chico">Videos</h2>
+            <a href="/biblioteca/#videos" class="bloque-link">Ver biblioteca →</a>
+          </div>
+          <VideosHome items={videosPortada} />
+        </section>
       )}
 
       {recientes.length > 3 && (
@@ -302,6 +315,9 @@ const jsonLd = {
   }
   .bloque-momentos {
     margin-bottom: 1.75rem;
+  }
+  .bloque-videos {
+    margin: 1.75rem 0;
   }
   .bloque-duo {
     margin: 1.75rem 0;

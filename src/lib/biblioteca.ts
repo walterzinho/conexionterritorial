@@ -103,8 +103,8 @@ export const miniaturaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte
   PORTADA_PROGRAMA[e.programa]?.mini ||
   PORTADA_DEFECTO;
 
-/** Miniatura de 320 px de un video (si existe la de 640). */
-export const miniaturaVideo = (v: Pick<VideoBiblioteca, 'miniatura'>, tamano: 320 | 640 = 640): string =>
+/** Variante de la miniatura de un video: la ruta del JSON es la de 640 y de ahí salen 320 y 1280. */
+export const miniaturaVideo = (v: Pick<VideoBiblioteca, 'miniatura'>, tamano: 320 | 640 | 1280 = 640): string =>
   (v.miniatura ?? '').replace(/-640\.webp$/, `-${tamano}.webp`);
 
 const porFechaDesc = <T extends { fecha?: string }>(lista: T[]): T[] =>

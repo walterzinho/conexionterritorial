@@ -700,3 +700,30 @@ Comprobado tras `npm run portadas` y `npm run build`: las tarjetas de /bibliotec
 de Región Activa (`/biblioteca/portadas/episodios/que-valores-fortalecen-las-comunidades-640.webp`,
 640 px) y el bloque Podcast de la portada su `-160.webp`; Campesinos no cambió. Sin desbordes
 (1265/1280).
+
+### Videos en la portada y miniaturas en alta (21/12/2026)
+
+El usuario preguntó si los videos iban en la portada como el podcast, en un «video destacado» del
+sidebar o en el main. Se recomendó y aprobó: **sección «Videos» en el main, después del dúo Personajes |
+Podcast**; al pulsar ▶ reproduce en la misma tarjeta con iframe al clic; y mejorar la miniatura.
+
+- `src/components/VideosHome.astro` (nuevo): hasta 3 tarjetas `.vid` con miniatura local 16:9
+  (`srcset` 640/1280), ▶ `.js-video`, extra «YouTube · fecha», título, descripción, «Ver en YouTube ↗»;
+  el iframe (`youtube-nocookie.com/embed/<id>?autoplay=1&rel=0`, o `tiktok.com/embed/v2/<id>`) se crea
+  solo al clic (`marco.replaceChildren(ifr)`); script con `astro:page-load`, guarda `dataset.listo` en
+  cada botón y una llamada directa para la carga inicial. Grid `repeat(auto-fit, minmax(230px,1fr))`:
+  con 1 video queda una tarjeta ancha (820 px, 16:9), con 2 dos columnas y con 3 fila de tres; TikTok
+  usa proporción 9:16 con tope de 460 px.
+- `src/pages/index.astro`: importa `VideosHome` y `getVideos`; `const videosPortada = getVideos().videos.slice(0, 3)`;
+  sección `.bloque-videos` (cabecera «Videos» + enlace «Ver biblioteca →» a `/biblioteca/#videos`,
+  margen 1.75rem) justo después de `.bloque-duo`; no aparece si `videos.json` está vacío.
+- Miniaturas: `scripts/publicar-videos.mjs` ahora prueba primero `i.ytimg.com/vi/<id>/maxresdefault.jpg`
+  (1280×720), luego `sddefault` y `hqdefault`, y deja el oEmbed solo de respaldo (antes usaba primero la
+  del oEmbed, 480×360, y la estiraba a 640). Genera WebP de 1280, 640 y 320 (sin ampliar); las
+  miniaturas quedan 16:9 reales (1280×720, 640×360, 320×180). `miniaturaVideo()` acepta 320 | 640 | 1280.
+  VID-001 se regeneró con `node scripts/publicar-videos.mjs --fila 2 --forzar --aplicar`.
+- Comprobado en el navegador: la sección aparece después de `.bloque-duo`, tarjeta de 820 px con la
+  miniatura 640w, sin iframe antes del clic; al pulsar ▶ queda
+  `iframe src="https://www.youtube-nocookie.com/embed/kXI3bA0xkqo?autoplay=1&rel=0"` dentro del marco de
+  460 px, el botón desaparece; en 390 la tarjeta mide 327 px (375/390, sin desbordes); la biblioteca
+  sigue mostrando su tarjeta de video (320×180). Build `01:21:08`.

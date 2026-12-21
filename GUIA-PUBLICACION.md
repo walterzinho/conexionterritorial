@@ -277,9 +277,10 @@ Los videos propios (YouTube y TikTok) se cargan en la hoja **`Videos`** del Shee
    (`AAAA-MM-DD`, p. ej. `2026-12-20`), y marcar `Aprobado Para Publicar`.
 2. Correr `npm run videos:aplicar` (sin `:aplicar` solo muestra qué haría). El script descarga la miniatura a
    `public/biblioteca/videos/`, escribe `src/data/videos.json` y marca `Miniatura` y `Publicado` en la fila.
-3. `npm run build`. Caen en `/biblioteca/#video-<Código>` … `/biblioteca/#videos`: la miniatura es propia y el
-   reproductor de YouTube/TikTok solo se carga cuando alguien pulsa ▶ (hasta entonces no hay petición a esas
-   plataformas).
+3. `npm run build`. Caen en `/biblioteca/#video-<Código>` … `/biblioteca/#videos` y, los **3 últimos**, en la
+   sección «Videos» de la portada (después de Personajes | Podcast): la miniatura es propia y el reproductor
+   de YouTube/TikTok solo se carga cuando alguien pulsa ▶ (hasta entonces no hay petición a esas plataformas).
+   La miniatura se baja en la mayor resolución de YouTube (`maxresdefault.jpg`, 1280×720).
 
 Para corregir un video ya publicado: cambiar la fila y correr
 `node scripts/publicar-videos.mjs --fila N --forzar --aplicar`.

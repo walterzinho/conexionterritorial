@@ -650,3 +650,32 @@ pulsar ▶ se inserta `youtube-nocookie.com/embed/kXI3bA0xkqo?autoplay=1&rel=0` 
 encrypted-media; picture-in-picture; fullscreen"`. El buscador ya lista el video (`c: 'Video'`, enlace
 `/biblioteca/#video-VID-001`). Sugerencias para el usuario en YouTube: miniatura propia en color
 (1280×720), categoría «Noticias y política» o «Educación» y corregir «a.  m.» en la descripción.
+
+### Portadas por episodio con productor y título (21/12/2026)
+
+El usuario pidió que la portada generada mostrara, **debajo del nombre del programa, quién lo produce**
+(visibilidad para la entidad) y que **incluyera el título del episodio**. Se le mostraron bosquejos
+(en `.borrador/`, ya borrados) y aprobó: portada de programa actualizada + una portada por episodio,
+y que la biblioteca muestre las de episodio.
+
+- `scripts/portadas-biblioteca.mjs` (ahora `npm run portadas`) se reescribió: genera la portada de cada
+  programa con «Produce: ANUC La Palma» / «Produce: CorpoActúa» debajo del nombre (desaparece la línea
+  «Magazín radial · …» del pie y queda solo «El Campo Nos Une · vocescampesinas.co») y, leyendo
+  `src/data/podcast.json`, **una portada por episodio** con el nombre, el productor y el título del
+  episodio en una banda oscura abajo (partido en hasta 3 líneas según el largo, con el guion conservado
+  en «Nuevo Presidente en Colombia / - 2026»). Todas 1400×1400 PNG con paleta (< 512 KB: programa 253 y
+  224 KB; episodios 255 y 227 KB) + WebP 640 y 160, en `public/biblioteca/portadas/` y
+  `public/biblioteca/portadas/episodios/<slug>.*`. Escribe el mapa
+  `src/data/portadas-episodios.json` (slug → grande, mini, png) y borra los archivos de episodios que ya
+  no están en `podcast.json`. Los programas desconocidos usan la paleta de Campesinos y su nombre
+  partido en dos líneas.
+- `src/lib/biblioteca.ts`: `portadaDe()` y `miniaturaDe()` prefieren la portada generada del episodio
+  (`PORTADA_EPISODIO[slug]`) → arte de AzuraCast → portada del programa.
+- `package.json`: `"portadas": "node scripts/portadas-biblioteca.mjs"`.
+- Comprobado en el navegador: los textos de /biblioteca/ usan
+  `/biblioteca/portadas/episodios/<slug>-640.webp` en Destacados y `-160.webp` en la lista y en el bloque
+  Podcast de la portada (todas cargan, naturalWidth > 0), sin desbordes (1265/1280). La reproducción y
+  los filtros siguen igual (solo cambian las imágenes).
+- Para AzuraCast: los PNG de programa (253 y 224 KB, 1400×1400) se pueden subir como arte del podcast; los
+  PNG de cada episodio, como arte de episodio en AzuraCast (para que el RSS/Spotify lo use). La
+  biblioteca ya muestra las portadas de episodio aunque no se suban a AzuraCast.

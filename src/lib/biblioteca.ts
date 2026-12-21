@@ -7,6 +7,7 @@
  */
 import podcastCrudo from '../data/podcast.json';
 import videosCrudo from '../data/videos.json';
+import portadasEpisodiosCrudo from '../data/portadas-episodios.json';
 
 export interface ProgramaPodcast {
   id: string | number;
@@ -78,13 +79,29 @@ export const PORTADA_PROGRAMA: Record<string, { grande: string; mini: string }> 
 };
 const PORTADA_DEFECTO = '/biblioteca/portadas/magazin-campesinos-en-accion-640.webp';
 
-/** Portada grande (tarjetas de destacados) de un episodio. */
-export const portadaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte'>): string =>
-  e.arte || PORTADA_PROGRAMA[e.programa]?.grande || PORTADA_DEFECTO;
+/** Portadas generadas por episodio (scripts/portadas-biblioteca.mjs), por slug del episodio. */
+interface PortadaEpisodio {
+  grande: string;
+  mini: string;
+  png?: string;
+}
+const PORTADA_EPISODIO: Record<string, PortadaEpisodio> =
+  (portadasEpisodiosCrudo as { portadas?: Record<string, PortadaEpisodio> }).portadas ?? {};
 
-/** Miniatura (filas de la lista) de un episodio. */
-export const miniaturaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte' | 'arteMini'>): string =>
-  e.arteMini || e.arte || PORTADA_PROGRAMA[e.programa]?.mini || PORTADA_DEFECTO;
+/**
+ * Portada grande (tarjetas de destacados) de un episodio: la generada para el episodio
+ * (con su título) si existe; si no, la de AzuraCast y en su defecto la del programa.
+ */
+export const portadaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte'>): string =>
+  PORTADA_EPISODIO[e.slug]?.grande || e.arte || PORTADA_PROGRAMA[e.programa]?.grande || PORTADA_DEFECTO;
+
+/** Miniatura (filas de la lista) de un episodio: la generada para el episodio, si existe. */
+export const miniaturaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' | 'arteMini'>): string =>
+  PORTADA_EPISODIO[e.slug]?.mini ||
+  e.arteMini ||
+  e.arte ||
+  PORTADA_PROGRAMA[e.programa]?.mini ||
+  PORTADA_DEFECTO;
 
 /** Miniatura de 320 px de un video (si existe la de 640). */
 export const miniaturaVideo = (v: Pick<VideoBiblioteca, 'miniatura'>, tamano: 320 | 640 = 640): string =>

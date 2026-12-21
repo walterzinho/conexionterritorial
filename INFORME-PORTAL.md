@@ -727,3 +727,12 @@ Podcast**; al pulsar ▶ reproduce en la misma tarjeta con iframe al clic; y mej
   `iframe src="https://www.youtube-nocookie.com/embed/kXI3bA0xkqo?autoplay=1&rel=0"` dentro del marco de
   460 px, el botón desaparece; en 390 la tarjeta mide 327 px (375/390, sin desbordes); la biblioteca
   sigue mostrando su tarjeta de video (320×180). Build `01:21:08`.
+
+### Corrección: el iframe del video no llenaba el marco (21/12/2026)
+
+Al reproducir desde la portada, el iframe de YouTube quedaba pequeño (tamaño intrínseco) en la esquina
+del marco oscuro: el estilo `.vid-marco iframe` era un `<style>` con scope de Astro y el atributo de
+scope no llega a los iframes creados dinámicamente (no existen en la plantilla al compilar). Se cambió a
+`.vid-marco :global(iframe)` en `src/components/VideosHome.astro` y en `src/pages/biblioteca.astro`
+(la biblioteca tenía el mismo defecto). Comprobado tras el clic: portada → marco 818×460 e iframe
+818×460; biblioteca → marco 274×154 e iframe 274×154. Build `01:25:09`.

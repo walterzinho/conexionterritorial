@@ -37,8 +37,10 @@ export interface EpisodioPodcast {
   duracion?: number | null;
   /** URL del audio (AzuraCast). */
   audio: string;
-  /** Arte propio del episodio; si falta se usa la portada del programa. */
+  /** Arte propio del episodio (640 px, ya descargado a public/) o del programa; si falta se usa la portada local. */
   arte?: string;
+  /** Miniatura de 160 px del arte del episodio (para las filas de la lista). */
+  arteMini?: string;
   numero?: number | null;
   temporada?: number | null;
 }
@@ -81,8 +83,8 @@ export const portadaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte'>): string
   e.arte || PORTADA_PROGRAMA[e.programa]?.grande || PORTADA_DEFECTO;
 
 /** Miniatura (filas de la lista) de un episodio. */
-export const miniaturaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte'>): string =>
-  PORTADA_PROGRAMA[e.programa]?.mini || e.arte || PORTADA_DEFECTO;
+export const miniaturaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte' | 'arteMini'>): string =>
+  e.arteMini || e.arte || PORTADA_PROGRAMA[e.programa]?.mini || PORTADA_DEFECTO;
 
 /** Miniatura de 320 px de un video (si existe la de 640). */
 export const miniaturaVideo = (v: Pick<VideoBiblioteca, 'miniatura'>, tamano: 320 | 640 = 640): string =>

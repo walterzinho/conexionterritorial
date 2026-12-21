@@ -1,0 +1,213 @@
+#!/usr/bin/env node
+/**
+ * Sincroniza los podcast de AzuraCast con `src/data/podcast.json` (Biblioteca audiovisual).
+ *
+ *   npm run podcast            # o: node scripts/sync-podcast.mjs
+ *   node scripts/sync-podcast.mjs --sin-arte   # no vuelve a descargar arte que ya está en disco
+ *
+ * Lee la API pública de AzuraCast (sin llave):
+ *   /api/station/<shortcode>/public/podcasts          → lista de podcast visibles
+ *   /api/station/1/public/podcast/<id>/episodes       → episodios (links.episodes del podcast)
+ * El audio se reproduce directo desde `links.download` del episodio (audio/mpeg con Range).
+ * El arte de cada episodio (si es propio) se descarga y se guarda local en WebP de 640 y 160 px
+ * dentro de `public/biblioteca/podcast/`; si no hay arte propio se usan las portadas locales.
+ *
+ * Si la red falla se conserva el JSON anterior y se avisa (nunca rompe el build).
+ */
+import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const BASE = 'https://emisora.vocescampesinas.co';
+const ESTACION = 'vocescampesinas';
+const RAIZ = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const SALIDA = path.join(RAIZ, 'src/data/podcast.json');
+const DIR_ARTE = path.join(RAIZ, 'public/biblioteca/podcast');
+const SIN_ARTE = process.argv.includes('--sin-arte');
+const UA = 'Mozilla/5.0 (compatible; VocesCampesinasBiblioteca/1.0)';
+
+/** Nombres canónicos de los programas (el título del podcast en AzuraCast puede variar). */
+const NOMBRE_CANONICO = {
+  'magazin-campesinos-en-accion': 'Magazín Campesinos en Acción',
+  'magazin-region-activa': 'Magazín Región Activa',
+};
+
+const normal = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const slugify = (s) =>
+  normal(s)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 70);
+
+/** Slug del programa a partir del título/descripción del podcast de AzuraCast. */
+function slugDePrograma(pod) {
+  const texto = normal(`${pod.title ?? ''} ${pod.description ?? ''}`);
+  if (texto.includes('campesinos') && texto.includes('accion')) return 'magazin-campesinos-en-accion';
+  if (texto.includes('region activa')) return 'magazin-region-activa';
+  return slugify(pod.title ?? '') || `programa-${String(pod.id ?? '').slice(0, 8)}`;
+}
+
+/** Marca de tiempo Unix → fecha local de Colombia (AAAA-MM-DD). */
+function fechaBogota(unix) {
+  const n = Number(unix);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date(n * 1000));
+}
+
+async function json(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return await r.json();
+}
+
+/** Descarga un arte (jpg/png/…) y lo deja en WebP de 640 y 160 px. Devuelve rutas públicas. */
+async function guardarArte(url, nombreBase) {
+  const destino640 = path.join(DIR_ARTE, `${nombreBase}-640.webp`);
+  const destino160 = path.join(DIR_ARTE, `${nombreBase}-160.webp`);
+  if (SIN_ARTE) {
+    try {
+      await stat(destino640);
+      return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: false };
+    } catch {
+      /* no existe: se descarga igual */
+    }
+  }
+  const r = await fetch(url, { headers: { 'User-Agent': UA } });
+  if (!r.ok) throw new Error(`arte ${r.status}`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  await mkdir(DIR_ARTE, { recursive: true });
+  const maestro = await sharp(buf).rotate().resize({ width: 1200, withoutEnlargement: true }).toBuffer();
+  await sharp(maestro).resize({ width: 640 }).webp({ quality: 82 }).toFile(destino640);
+  await sharp(maestro).resize({ width: 160 }).webp({ quality: 80 }).toFile(destino160);
+  return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: true };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+let previo = { actualizado: null, programas: [], episodios: [] };
+try {
+  previo = JSON.parse(await readFile(SALIDA, 'utf8'));
+} catch {
+  /* sin JSON previo: se crea */
+}
+
+let podcasts;
+try {
+  podcasts = await json(`${BASE}/api/station/${ESTACION}/public/podcasts`);
+} catch (e) {
+  console.error(`No se pudo consultar AzuraCast (${e.message}). Se conserva el podcast.json anterior.`);
+  process.exit(1);
+}
+
+const programas = [];
+const episodios = [];
+const usados = new Set();
+let artesNuevas = 0;
+
+for (const pod of Array.isArray(podcasts) ? podcasts : []) {
+  if (pod.is_published === false || pod.is_enabled === false) continue;
+  const slug = slugDePrograma(pod);
+  const nombre = NOMBRE_CANONICO[slug] ?? String(pod.title ?? '').trim();
+  const produce = String(pod.author ?? '').trim();
+  const feedUrl = String(pod.links?.public_feed ?? `${BASE}/public/${ESTACION}/podcast/${pod.id}/feed`).replace(
+    '/public/1/',
+    `/public/${ESTACION}/`
+  );
+
+  // Arte propio del podcast (se usa para episodios que no tengan arte propio)
+  let artePod = null;
+  if (pod.has_custom_art && pod.art) {
+    try {
+      const a = await guardarArte(pod.art, `programa-${slug}`);
+      artePod = a;
+      if (a.nueva) artesNuevas += 1;
+    } catch {
+      /* se intenta luego por episodio */
+    }
+  }
+
+  programas.push({
+    id: pod.id,
+    slug,
+    nombre,
+    descripcion: String(pod.description ?? '').trim(),
+    produce,
+    arte: artePod?.arte ?? '',
+    feedUrl,
+  });
+
+  const urlEps = pod.links?.episodes ?? `${BASE}/api/station/1/public/podcast/${pod.id}/episodes`;
+  let eps = [];
+  try {
+    eps = await json(urlEps);
+  } catch (e) {
+    console.error(`  aviso: no se pudieron leer los episodios de «${nombre}» (${e.message})`);
+  }
+
+  for (const ep of Array.isArray(eps) ? eps : []) {
+    if (ep.is_published === false) continue;
+    const titulo = String(ep.title ?? '').trim();
+    if (!titulo) continue;
+
+    let slugEp = slugify(titulo) || `ep-${String(ep.id).slice(0, 8)}`;
+    if (usados.has(slugEp)) slugEp = `${slugEp}-${String(ep.id).slice(0, 6)}`;
+    usados.add(slugEp);
+
+    const unix = ep.publish_at || ep.created_at || 0;
+    let arte = artePod?.arte ?? '';
+    let arteMini = artePod?.arteMini ?? '';
+    if (ep.has_custom_art && ep.art) {
+      try {
+        const a = await guardarArte(ep.art, String(ep.id));
+        arte = a.arte;
+        arteMini = a.arteMini;
+        if (a.nueva) artesNuevas += 1;
+      } catch (e) {
+        console.error(`  aviso: arte de «${titulo}» no se pudo descargar (${e.message})`);
+      }
+    }
+
+    const media = ep.media ?? {};
+    episodios.push({
+      id: String(ep.id),
+      slug: slugEp,
+      programa: slug,
+      programaNombre: nombre,
+      produce,
+      titulo,
+      descripcion: String(ep.description || ep.description_short || '').trim(),
+      fecha: fechaBogota(unix),
+      duracion: Number(media.length) > 0 ? Math.round(Number(media.length)) : null,
+      audio: String(ep.links?.download ?? ''),
+      arte,
+      arteMini,
+      numero: Number(ep.episode_number) > 0 ? Number(ep.episode_number) : null,
+      temporada: Number(ep.season_number) > 0 ? Number(ep.season_number) : null,
+      _unix: Number(unix) || 0,
+    });
+  }
+}
+
+if (!Array.isArray(podcasts) || (!programas.length && previo.programas?.length)) {
+  console.error('AzuraCast no devolvió podcasts; se conserva el podcast.json anterior.');
+  process.exit(1);
+}
+
+// Más recientes primero (por marca de tiempo real; la fecha sola puede empatar).
+episodios.sort((a, b) => b._unix - a._unix || a.titulo.localeCompare(b.titulo, 'es'));
+const salida = {
+  actualizado: new Date().toISOString(),
+  programas,
+  episodios: episodios.map(({ _unix, ...e }) => e),
+};
+
+await writeFile(SALIDA, `${JSON.stringify(salida, null, 2)}\n`, 'utf8');
+
+console.log(`podcast: ${programas.length} · episodios: ${episodios.length} · arte descargada: ${artesNuevas}`);
+for (const p of programas) console.log(`  · ${p.nombre} — ${p.produce || 'sin productor'} — feed: ${p.feedUrl}`);
+for (const e of salida.episodios) {
+  const dur = e.duracion ? `${Math.floor(e.duracion / 60)}:${String(e.duracion % 60).padStart(2, '0')}` : '—';
+  console.log(`  - [${e.fecha}] ${e.programaNombre}: «${e.titulo}» (${dur}) → /biblioteca/#ep-${e.slug}`);
+  if (!e.audio) console.log('      aviso: sin URL de descarga/audio');
+}
+console.log('\nSiguiente paso: npm run build');

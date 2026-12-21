@@ -135,6 +135,7 @@ npm run destacados          # simulación: qué notas entran o salen de destacad
 npm run destacados:aplicar  # aplica la columna Destacado al frontmatter de las notas publicadas
 npm run videos              # simulación: videos de la hoja «Videos» → src/data/videos.json
 npm run videos:aplicar      # ídem, descargando miniaturas y marcando Publicado
+npm run podcast             # sincroniza los podcast de AzuraCast → src/data/podcast.json
 node scripts/portadas-biblioteca.mjs   # portadas 1400×1400 y variantes de la Biblioteca audiovisual
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
@@ -509,10 +510,44 @@ hace la petición a Google). En 390 px no hay desbordes (375/390) y el bloque du
 video de prueba, su fila en la hoja `Videos`, sus miniaturas y el demo de audio se borraron; `videos.json`
 quedó vacío y `podcast.json` también.
 
-**Pendiente (cuando el usuario cuadre AzuraCast):** crear en AzuraCast un podcast por programa (arte PNG
-1400, sincronizado con la playlist, idioma es-CO, categoría Society & Culture, autor Voces Campesinas) y
-escribir `scripts/sync-podcast.mjs` (`npm run podcast`): leer `/api/station/vocescampesinas/public/podcasts`
-(verificado que responde 200 `[]` hoy, también con el id `1`) y el detalle/episodios o, en su defecto, el RSS
-del podcast; volcar la forma de `src/data/podcast.json` y comprobar antes si «ocultar» el podcast apaga el
-RSS/API (decidir ocultar o dejar visible sin enlazar). Después: reclamar el RSS en Spotify y enviarlo a
-YouTube Studio para difusión.
+**Podcast conectado a AzuraCast (21/12/2026).** El usuario creó en AzuraCast el podcast «Podcast
+Campesinos en Acción» (autor ANUC La Palma, idioma es, categoría Society & Culture - Personal Journals,
+episodio de prueba «Nuevo Presidente 2026», 23:09, 22,2 MB ≈ 128 kbps, arte propio del episodio en
+1500×1500) y se escribió `scripts/sync-podcast.mjs` (`npm run podcast`), que lee la API pública sin llave:
+- `GET /api/station/vocescampesinas/public/podcasts` → lista (id, title, description, author, email,
+  has_custom_art, art, episodes, links.episodes, links.public_feed). Acepta el shortcode o el id `1`.
+- `GET <links.episodes>` (usa `/api/station/1/public/podcast/<id>/episodes`) → por episodio: id, title,
+  description, season_number, episode_number (`-1` = sin número → `null`), publish_at y created_at (Unix),
+  media { length (s), size, original_name }, has_custom_art, art, links.download.
+- El audio se reproduce directo desde `links.download` (`.../download.mp3`): responde `200 audio/mpeg`,
+  `Accept-Ranges: bytes` y `206` con Range; aunque trae `Content-Disposition: attachment`, el `<audio>` lo
+  reproduce (comprobado en el navegador: `duration` 1388,75 s y el tiempo avanzando).
+- El script mapea el podcast a nuestro slug canónico (`campesinos` + `accion` → `magazin-campesinos-en-accion`;
+  `region activa` → `magazin-region-activa`), pone el nombre canónico «Magazín Campesinos en Acción» aunque
+  el título de AzuraCast diga «Podcast Campesinos en Acción», toma `produce` del author, la fecha de
+  `publish_at` en hora de Bogotá (20/12/2026, no 21/12 UTC), la duración de `media.length` y ordena por
+  marca de tiempo real. Descarga el arte propio de cada episodio (o del podcast si lo tiene) a
+  `public/biblioteca/podcast/<id>-640.webp` y `-160.webp` y escribe `arte` / `arteMini` en el JSON; si un
+  episodio no tiene arte, la página usa las portadas locales de los programas. `--sin-arte` evita volver
+  a descargar lo que ya está en disco. Si AzuraCast no responde, conserva el JSON anterior y sale con
+  error (no rompe el build).
+- `src/lib/biblioteca.ts`: nuevo campo `arteMini`; `miniaturaDe()` prefiere `arteMini` → `arte` → portada
+  local. `package.json`: `"podcast": "node scripts/sync-podcast.mjs"`.
+- Comprobado con el episodio real en `/biblioteca/` (1 tarjeta en Destacados con el arte del programa,
+  1 fila con su miniatura, «ANUC La Palma · 20 de dic de 2026 · 23:09») y en la portada: el bloque duo
+  aparece con Podcast y 1 fila que lleva a `/biblioteca/#ep-nuevo-presidente-2026`; el ▶ suena
+  (`0:01 / 23:08`), sin desbordes a 390 (375/390). Los chips de programa solo se muestran cuando hay más
+  de un programa con episodios.
+
+**Pendientes/observaciones para el usuario en AzuraCast:**
+- El podcast **no tiene arte propio** (`has_custom_art: false` en el podcast; el arte propio está solo en
+  el episodio): el `itunes:image` del RSS (lo que verán Spotify y YouTube) sale con la imagen por defecto.
+  Hay que subir la portada en el podcast (el logo de Magazín Campesinos en Acción o el PNG generado).
+- El episodio viene con temporada 2 y número `-1` (sin número); no se muestra en el portal; si quieren
+  numerarlos, se pone en AzuraCast.
+- El podcast debe quedar **visible** en AzuraCast: la sincronización y el RSS dependen de la API pública.
+  Si se oculta, hay que probar si el RSS sigue respondiendo; mientras tanto, no ocultarlo (nada en el
+  portal enlaza sus páginas públicas).
+- Para sumar episodios: subir a AzuraCast (MP3 mono 128 kbps) y correr `npm run podcast && npm run build`.
+  Para el segundo programa: crear el podcast «Región Activa» (autor CorpoActúa, arte del programa, etc.);
+  el script lo reconoce solo por el título o la descripción.

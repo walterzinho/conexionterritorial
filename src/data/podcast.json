@@ -1,5 +1,32 @@
 {
-  "actualizado": null,
-  "programas": [],
-  "episodios": []
+  "actualizado": "2026-12-21T02:38:14.922Z",
+  "programas": [
+    {
+      "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
+      "slug": "magazin-campesinos-en-accion",
+      "nombre": "Magazín Campesinos en Acción",
+      "descripcion": "Magazín Campesinos en Acción \"El Podcast\"",
+      "produce": "ANUC La Palma",
+      "arte": "",
+      "feedUrl": "https://emisora.vocescampesinas.co/public/vocescampesinas/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/feed"
+    }
+  ],
+  "episodios": [
+    {
+      "id": "1f1fce71-2d86-6b5e-bae9-61175c0bb5ad",
+      "slug": "nuevo-presidente-2026",
+      "programa": "magazin-campesinos-en-accion",
+      "programaNombre": "Magazín Campesinos en Acción",
+      "produce": "ANUC La Palma",
+      "titulo": "Nuevo Presidente 2026",
+      "descripcion": "Magazín Campesinos en Acción \"El Podcast\" - Nuevo Presidente",
+      "fecha": "2026-12-20",
+      "duracion": 1389,
+      "audio": "https://emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad/download.mp3",
+      "arte": "/biblioteca/podcast/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad-640.webp",
+      "arteMini": "/biblioteca/podcast/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad-160.webp",
+      "numero": null,
+      "temporada": 2
+    }
+  ]
 }

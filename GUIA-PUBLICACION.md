@@ -286,3 +286,19 @@ Para corregir un video ya publicado: cambiar la fila y correr
 
 Podcast: pendiente de conectar AzuraCast (ver plan de la Biblioteca audiovisual). Los audios se suben a
 AzuraCast en MP3 mono 128 kbps; el portal solo lee la lista.
+
+
+### Podcast (AzuraCast)
+
+Los episodios de los magacines se suben a **AzuraCast** (no al Sheet): en `emisora.vocescampesinas.co`,
+dentro del podcast de cada programa (`Podcast Campesinos en Acción`; para el otro magacín, crear
+`Podcast Región Activa` con autor CorpoActúa y la portada del programa). Subir el audio en **MP3 mono
+128 kbps**, con título (el tema del día) y descripción. Después, en el computador:
+
+`npm run podcast` (sincroniza la lista desde AzuraCast) y `npm run build`.
+
+El podcast debe quedar visible en AzuraCast (su API pública alimenta la biblioteca y su RSS es el que se
+reclama en Spotify y se envía a YouTube). El arte del programa se sube en el podcast, no solo en el
+episodio: es la imagen que verán Spotify y YouTube. La biblioteca muestra en Destacados los 4 últimos
+episodios y debajo la lista completa por fecha, filtrable por programa; en la portada aparecen los
+últimos 4 en el bloque Podcast, al lado de Personajes.

@@ -486,7 +486,7 @@ también tiene el bloque **Dónde escucharnos** (señal en vivo + YouTube, TikTo
   escribe `src/data/videos.json` y marca `Miniatura` y `Publicado`. `--aplicar` ejecuta; la simulación no toca
   la hoja ni la red salvo oEmbed.
 - Hoja **`Videos`** en el Sheet (sheetId 1443200740): `Item`, `Código`, `Título`, `Plataforma` (lista
-  YouTube/TikTok), `URL`, `Programa`, `Descripción corta`, `Fecha` (AAMM-DD; se acepta serial o dd/mm/aaaa),
+  YouTube/TikTok), `URL`, `Programa`, `Descripción corta`, `Fecha` (`AAAA-MM-DD`; también se acepta serial de Excel o dd/mm/aaaa),
   `Miniatura` (la llena el script), `Aprobado Para Publicar` y `Publicado` (casillas).
 
 **Portada:** el bloque `bloque-duo` sustituye a la antigua sección de Personajes: con episodios en el JSON se

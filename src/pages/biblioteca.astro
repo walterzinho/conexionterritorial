@@ -22,8 +22,10 @@ import {
   PORTADA_PROGRAMA,
 } from '../lib/biblioteca';
 
-const { episodios } = getPodcast();
+const { episodios, programas } = getPodcast();
 const { videos } = getVideos();
+/** Podcast con episodios y feed: van en <head> (autodescubrimiento) y en «Dónde escucharnos». */
+const feeds = programas.filter((p) => p.feedUrl && episodios.some((e) => e.programa === p.slug));
 const destacados = episodios.slice(0, 4);
 const filtros = programasConEpisodios(episodios);
 const canales = CANALES.filter((c) => c.url);
@@ -62,6 +64,9 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
 ---
 
 <BaseLayout title="Biblioteca audiovisual" description={descripcion} currentPath="/biblioteca/" jsonLd={jsonLd}>
+  {feeds.map((p) => (
+    <link slot="head" rel="alternate" type="application/rss+xml" title={`${p.nombre} (podcast)`} href={p.feedUrl} />
+  ))}
   <header class="bib-hero">
     <div class="container">
       <p class="bib-kicker">Voces Campesinas</p>
@@ -272,13 +277,24 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     <section class="bib-seccion" id="canales" aria-labelledby="t-canales">
       <div class="bib-cab">
         <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
-        <p class="bib-nota">Señal en vivo y canales de la emisora</p>
+        <p class="bib-nota">
+          {feeds.length
+            ? 'Señal en vivo, canales de la emisora y el RSS de los podcast'
+            : 'Señal en vivo y canales de la emisora'}
+        </p>
       </div>
       <div class="can-grid">
         {canales.map((c) => (
           <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
             <span class="can-nombre">{c.nombre}</span>
             <span class="can-texto">{c.texto}</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+        {feeds.map((p) => (
+          <a class="can can-rss" href={p.feedUrl} target="_blank" rel="noopener">
+            <span class="can-nombre">RSS del podcast</span>
+            <span class="can-texto">{p.nombre}: el enlace para suscribirte desde tu app de podcast o un directorio.</span>
             <span class="can-flecha" aria-hidden="true">→</span>
           </a>
         ))}

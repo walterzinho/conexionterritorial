@@ -23,6 +23,7 @@
     "videos": "node scripts/publicar-videos.mjs",
     "videos:aplicar": "node scripts/publicar-videos.mjs --aplicar",
     "podcast": "node scripts/sync-podcast.mjs",
+    "audio": "node scripts/preparar-audio.mjs",
     "baloto": "node scripts/baloto.mjs",
     "mercados": "node scripts/mercados.mjs",
     "publicidad": "node scripts/importar-publicidad.mjs",

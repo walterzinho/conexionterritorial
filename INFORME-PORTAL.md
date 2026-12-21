@@ -136,6 +136,7 @@ npm run destacados:aplicar  # aplica la columna Destacado al frontmatter de las 
 npm run videos              # simulación: videos de la hoja «Videos» → src/data/videos.json
 npm run videos:aplicar      # ídem, descargando miniaturas y marcando Publicado
 npm run podcast             # sincroniza los podcast de AzuraCast → src/data/podcast.json
+npm run audio -- "archivo.wav"  # MP3 mono 128 kbps, −16 LUFS y nombre listo para AzuraCast (a audio-listo/)
 node scripts/portadas-biblioteca.mjs   # portadas 1400×1400 y variantes de la Biblioteca audiovisual
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
@@ -540,9 +541,9 @@ episodio de prueba «Nuevo Presidente 2026», 23:09, 22,2 MB ≈ 128 kbps, arte 
   de un programa con episodios.
 
 **Pendientes/observaciones para el usuario en AzuraCast:**
-- El podcast **no tiene arte propio** (`has_custom_art: false` en el podcast; el arte propio está solo en
-  el episodio): el `itunes:image` del RSS (lo que verán Spotify y YouTube) sale con la imagen por defecto.
-  Hay que subir la portada en el podcast (el logo de Magazín Campesinos en Acción o el PNG generado).
+- Arte del podcast: el usuario lo subió el 21/12/2026 (1500×1500 JPG sRGB, 173 KB: cumple Apple
+  1400–3000 px y Spotify 640–10000; el RSS ya trae `itunes:image` propio). Los episodios sin arte
+  propio heredan el del podcast.
 - El episodio viene con temporada 2 y número `-1` (sin número); no se muestra en el portal; si quieren
   numerarlos, se pone en AzuraCast.
 - El podcast debe quedar **visible** en AzuraCast: la sincronización y el RSS dependen de la API pública.
@@ -551,3 +552,48 @@ episodio de prueba «Nuevo Presidente 2026», 23:09, 22,2 MB ≈ 128 kbps, arte 
 - Para sumar episodios: subir a AzuraCast (MP3 mono 128 kbps) y correr `npm run podcast && npm run build`.
   Para el segundo programa: crear el podcast «Región Activa» (autor CorpoActúa, arte del programa, etc.);
   el script lo reconoce solo por el título o la descripción.
+
+### Revisión del feed, RSS del portal y preparación de audio (21/12/2026)
+
+El usuario preguntó por el RSS de AzuraCast y por cómo mejorar la subida. Tras revisar el feed
+(`/public/1/podcast/<id>/feed`) se decidió **seguir con el feed de AzuraCast** como canónico para Spotify
+y YouTube (no se genera un feed propio): el usuario completa los metadatos en AzuraCast y numera los
+episodios; el podcast de «Región Activa» lo crea él cuando tenga el audio. Se implementaron cuatro
+mejoras:
+
+1. **Revisor del feed en `sync-podcast.mjs`** (`npm run podcast`): al final lee el RSS de cada podcast y
+   lista avisos de lo que conviene completar en AzuraCast: `<link>` vacío, título que contiene «Podcast»,
+   descripción del podcast < 120 caracteres, categoría «Personal Journals», falta de correo del dueño,
+   arte del podcast ausente / no cuadrado / < 1400 px / > 3000 px / > 512 KB, `itunes:type` serial (fijo
+   en AzuraCast: pide numerar episodios y avisa que Apple los muestra del más antiguo al más nuevo),
+   episodio sin número positivo, descripción < 80 caracteres, título < 25 caracteres, sin `enclosure` o
+   sin `itunes:duration`. Es informativo: nunca bloquea ni toca el JSON. Con el feed del 21/12 dio 7
+   avisos (link vacío, título «Podcast…», descripción de 41 caracteres, categoría Diarios personales,
+   descripción del episodio de 60 caracteres, título de 21 caracteres, episodio sin número).
+2. **Autodescubrimiento RSS**: `BaseLayout.astro` estrena `<slot name="head" />` (antes de `</head>`);
+   `/biblioteca/` inserta ahí un `<link rel="alternate" type="application/rss+xml" title="<nombre> (podcast)"
+   href="<feedUrl>">` por cada podcast con episodios (los `feedUrl` ya estaban en `podcast.json`). Se
+   comprobó en `dist/biblioteca/index.html` que además queda el RSS general del sitio y que el resto de
+   páginas no cambia.
+3. **Tarjeta «RSS del podcast»** en «Dónde escucharnos» (solo si hay podcast con episodios), con el
+   enlace al feed de AzuraCast (abre en pestaña nueva) y la nota de la sección pasando a «Señal en vivo,
+   canales de la emisora y el RSS de los podcast». Verificado en el navegador: 6 tarjetas, sin desbordes
+   (1265/1280).
+4. **Preparador de audio «npm run audio»** (`scripts/preparar-audio.mjs`): convierte con ffmpeg lo que
+   se le pase (archivos o carpeta; wav, mp3, m4a, aac, flac, ogg, opus, wma, aif) a **MP3 mono 44,1 kHz
+   128 kbps CBR**, con **loudnorm en dos pasadas a −16 LUFS y pico −1 dBTP**, etiquetas ID3 (title = tema
+   del archivo, artist/album = nombre del programa, date = fecha, genre = Podcast) y lo guarda en
+   `audio-listo/` (añadido a `.gitignore`) como `magazin-campesinos-accion_AAAA-MM-DD_tema.mp3` o
+   `magazin-region-activa_…`. Opciones: `--programa campesinos|region` (si falta, deduce «Región Activa»
+   por el nombre), `--fecha AAAA-MM-DD` (por omisión hoy en Bogotá), `--salida carpeta`,
+   `--sin-normalizar`; si ya existe el nombre añade `-2`. Probado con un WAV estéreo 48 kHz de 15 s:
+   salió MP3 mono 44,1 kHz 128 kbps, −16,0 LUFS, etiquetas correctas y nombre esperado; también se probó
+   carpeta + `--programa region --fecha 2026-12-20 --sin-normalizar`. La salida de prueba se borró.
+5. **Guía**: `GUIA-PUBLICACION.md` → «Podcast (AzuraCast)» reescrita con el flujo completo (preparar
+   audio, subir con metadatos, datos del podcast en AzuraCast, sincronizar y revisar avisos, Spotify y
+   YouTube; advertencia de publicidad/música para YouTube; Colombia habilitada para RSS en YouTube).
+
+**Avisos/pendientes del lado del usuario** (no bloquean): completar en AzuraCast título, sitio web,
+descripción, categoría y número del episodio; descripción y título de cada episodio; crear
+«Podcast Región Activa» cuando haya audio; reclamar el RSS en Spotify for Creators y conectarlo en
+YouTube Studio.

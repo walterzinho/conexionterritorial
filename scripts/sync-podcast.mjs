@@ -12,6 +12,9 @@
  * El arte de cada episodio (si es propio) se descarga y se guarda local en WebP de 640 y 160 px
  * dentro de `public/biblioteca/podcast/`; si no hay arte propio se usan las portadas locales.
  *
+ * Al final lee el RSS de cada podcast y deja avisos de lo que conviene completar en AzuraCast
+ * (link, descripción, categoría, arte, número de episodio, descripción y título de cada episodio).
+ *
  * Si la red falla se conserva el JSON anterior y se avisa (nunca rompe el build).
  */
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -68,7 +71,7 @@ async function guardarArte(url, nombreBase) {
   if (SIN_ARTE) {
     try {
       await stat(destino640);
-      return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: false };
+      return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: false, ancho: null, alto: null, bytes: null };
     } catch {
       /* no existe: se descarga igual */
     }
@@ -76,11 +79,89 @@ async function guardarArte(url, nombreBase) {
   const r = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!r.ok) throw new Error(`arte ${r.status}`);
   const buf = Buffer.from(await r.arrayBuffer());
+  const meta = await sharp(buf).metadata();
   await mkdir(DIR_ARTE, { recursive: true });
   const maestro = await sharp(buf).rotate().resize({ width: 1200, withoutEnlargement: true }).toBuffer();
   await sharp(maestro).resize({ width: 640 }).webp({ quality: 82 }).toFile(destino640);
   await sharp(maestro).resize({ width: 160 }).webp({ quality: 80 }).toFile(destino160);
-  return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: true };
+  return {
+    arte: `/biblioteca/podcast/${nombreBase}-640.webp`,
+    arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`,
+    nueva: true,
+    ancho: meta.width ?? null,
+    alto: meta.height ?? null,
+    bytes: buf.length,
+  };
+}
+
+// ── Revisión del RSS ─────────────────────────────────────────────────────────
+const dec = (t) =>
+  String(t ?? '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+const saca = (xml, re) => {
+  const m = xml.match(re);
+  return m ? dec(m[1]).trim() : '';
+};
+
+/** Lee el RSS de AzuraCast y devuelve una lista de avisos para completar en el panel. */
+async function revisarFeed(info) {
+  const avisos = [];
+  let xml;
+  try {
+    const r = await fetch(info.feedUrl, { headers: { 'User-Agent': UA } });
+    if (!r.ok) throw new Error(String(r.status));
+    xml = await r.text();
+  } catch (e) {
+    return [`no se pudo leer el feed (${e.message})`];
+  }
+  const canal = xml.split(/<item[\s>]/)[0] ?? '';
+  const items = xml.split(/<item[\s>]/).slice(1);
+
+  if (!saca(canal, /<link>([\s\S]*?)<\/link>/))
+    avisos.push('sitio web (link) vacío: ponlo en «Sitio web» del podcast (Spotify lo muestra)');
+  const titulo = saca(canal, /<title>([\s\S]*?)<\/title>/);
+  if (/podcast/i.test(titulo))
+    avisos.push(`título del podcast «${titulo}»: quita la palabra «Podcast» (es el nombre que se ve en Spotify y YouTube)`);
+  const desc = saca(canal, /<description>([\s\S]*?)<\/description>/);
+  if (desc.length < 120)
+    avisos.push(`descripción del podcast muy corta (${desc.length} caracteres): escribe 2–4 frases para Spotify/YouTube`);
+  if (/personal journals/i.test(canal))
+    avisos.push('categoría «Diarios personales»: cámbiala a «Sociedad y cultura» o «Noticias»');
+  if (!/<itunes:email>[^<]+<\/itunes:email>/.test(canal))
+    avisos.push('falta el correo del dueño (Spotify y YouTube mandan ahí el código)');
+  if (!info.hasCustomArt) {
+    avisos.push('el podcast no tiene arte propio: súbelo en el podcast (no solo en el episodio)');
+  } else if (info.arteInfo?.ancho) {
+    const a = info.arteInfo;
+    const mal = [];
+    if (a.ancho !== a.alto) mal.push('no es cuadrado');
+    if (a.ancho < 1400) mal.push('mide menos de 1400 px');
+    if (a.ancho > 3000) mal.push('pasa de 3000 px (Apple pide máximo 3000)');
+    if (a.bytes > 512 * 1024) mal.push(`pesa ${Math.round(a.bytes / 1024)} KB (Apple pide menos de 512 KB)`);
+    if (mal.length) avisos.push(`arte del podcast (${a.ancho}×${a.alto} px): ${mal.join(', ')}`);
+  }
+
+  const serial = /<itunes:type>\s*serial\s*<\/itunes:type>/.test(canal);
+  const sinNumero = [];
+  for (const it of items) {
+    const t = saca(it, /<title>([\s\S]*?)<\/title>/) || '(sin título)';
+    const d = saca(it, /<description>([\s\S]*?)<\/description>/);
+    const num = Number(saca(it, /<itunes:episode>([\s\S]*?)<\/itunes:episode>/) || NaN);
+    if (!(num > 0)) sinNumero.push(t);
+    if (d.length < 80) avisos.push(`«${t}»: descripción de episodio muy corta (${d.length} caracteres; escribe 50–100 palabras)`);
+    if (t.length < 25) avisos.push(`«${t}»: título de ${t.length} caracteres; conviene un título con el tema (50–70)`);
+    if (!/<enclosure[^>]+url="/.test(it)) avisos.push(`«${t}»: sin archivo de audio (enclosure)`);
+    if (!/<itunes:duration>/.test(it)) avisos.push(`«${t}»: sin duración`);
+  }
+  if (serial && sinNumero.length)
+    avisos.push(`tipo serial (AzuraCast no lo deja cambiar): numera los episodios (1, 2, 3…) — faltan: ${sinNumero.map((x) => `«${x}»`).join(', ')}`);
+  else if (serial && items.length)
+    avisos.push('tipo serial (fijo en AzuraCast): Apple Podcasts los mostrará del más antiguo al más nuevo');
+  return avisos;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -102,6 +183,7 @@ try {
 const programas = [];
 const episodios = [];
 const usados = new Set();
+const paraRevisar = [];
 let artesNuevas = 0;
 
 for (const pod of Array.isArray(podcasts) ? podcasts : []) {
@@ -135,6 +217,7 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
     arte: artePod?.arte ?? '',
     feedUrl,
   });
+  paraRevisar.push({ nombre, feedUrl, hasCustomArt: !!pod.has_custom_art, arteInfo: artePod });
 
   const urlEps = pod.links?.episodes ?? `${BASE}/api/station/1/public/podcast/${pod.id}/episodes`;
   let eps = [];
@@ -210,4 +293,17 @@ for (const e of salida.episodios) {
   console.log(`  - [${e.fecha}] ${e.programaNombre}: «${e.titulo}» (${dur}) → /biblioteca/#ep-${e.slug}`);
   if (!e.audio) console.log('      aviso: sin URL de descarga/audio');
 }
+console.log('\nRevisión del feed (lo que se puede completar en AzuraCast):');
+let totalAvisos = 0;
+for (const info of paraRevisar) {
+  const avisos = await revisarFeed(info);
+  if (!avisos.length) {
+    console.log(`  ✓ ${info.nombre}: feed en orden`);
+    continue;
+  }
+  console.log(`  ${info.nombre}: ${avisos.length} aviso(s)`);
+  for (const a of avisos) console.log(`    · ${a}`);
+  totalAvisos += avisos.length;
+}
+if (totalAvisos) console.log('  (Son sugerencias: el feed ya es válido y el portal funciona igual.)');
 console.log('\nSiguiente paso: npm run build');

@@ -290,15 +290,61 @@ AzuraCast en MP3 mono 128 kbps; el portal solo lee la lista.
 
 ### Podcast (AzuraCast)
 
-Los episodios de los magacines se suben a **AzuraCast** (no al Sheet): en `emisora.vocescampesinas.co`,
+Los episodios de los magazines se suben a **AzuraCast** (no al Sheet): en `emisora.vocescampesinas.co`,
 dentro del podcast de cada programa (`Podcast Campesinos en Acción`; para el otro magacín, crear
-`Podcast Región Activa` con autor CorpoActúa y la portada del programa). Subir el audio en **MP3 mono
-128 kbps**, con título (el tema del día) y descripción. Después, en el computador:
+`Podcast Región Activa` con autor CorpoActúa y la portada del programa). El podcast debe quedar **visible**
+en AzuraCast: su API pública alimenta la biblioteca y su RSS es el que se reclama en Spotify y se envía
+a YouTube.
 
-`npm run podcast` (sincroniza la lista desde AzuraCast) y `npm run build`.
+**1. Preparar el audio en el PC** (ffmpeg ya está instalado):
 
-El podcast debe quedar visible en AzuraCast (su API pública alimenta la biblioteca y su RSS es el que se
-reclama en Spotify y se envía a YouTube). El arte del programa se sube en el podcast, no solo en el
-episodio: es la imagen que verán Spotify y YouTube. La biblioteca muestra en Destacados los 4 últimos
-episodios y debajo la lista completa por fecha, filtrable por programa; en la portada aparecen los
-últimos 4 en el bloque Podcast, al lado de Personajes.
+    npm run audio -- "C:\ruta\del\episodio.wav"
+    npm run audio -- "C:\ruta\carpeta-de-pregrabados" --programa region --fecha 2026-12-20
+
+Deja cada archivo en `audio-listo\` como MP3 **mono 44,1 kHz 128 kbps**, sonoridad **−16 LUFS** y pico
+−1 dBTP, con nombre `magazin-campesinos-accion_AAAA-MM-DD_tema.mp3` (o `magazin-region-activa_…`) y las
+etiquetas puestas. Si no se da `--programa`, lo adivina por el nombre del archivo («Region Activa» →
+Región Activa; lo demás, Campesinos en Acción). `--sin-normalizar` solo convierte; `--salida carpeta`
+cambia el destino.
+
+Reglas de edición: ~0,3 s de silencio al inicio y al final, sin silencios largos; crossfade en cortes;
+en Región Activa editar los 5 temas musicales. Ojo con YouTube: el podcast subido por RSS **no puede
+llevar publicidad** (las pautas leídas se declaran como contenido de marca) y la música con derechos
+puede recibir reclamación.
+
+**2. Subir el episodio a AzuraCast** y completar, antes de guardar:
+
+- **Título**: con el tema, 50–70 caracteres (no solo el nombre del día).
+- **Descripción**: 50–100 palabras (tema, locutores o invitados, territorios, fecha; palabras clave en
+  la primera frase). Es también lo que se ve en «Ver más» del portal.
+- **Número de episodio**: consecutivo (1, 2, 3…); **temporada**: 1. AzuraCast emite el feed como
+  `serial`, que exige número positivo (`-1` no es válido); sin numerar, `npm run podcast` lo avisa.
+- **Fecha de publicación**: la de emisión (se puede programar).
+- **Arte**: en el arte del **podcast** (una sola vez; 1400–3000 px, cuadrado, JPG/PNG, menos de 512 KB).
+  Solo subir arte por episodio si es especial.
+- `explicit` = false e idioma es (ya están).
+
+**Datos del podcast (una vez, en AzuraCast, editar el podcast)**:
+- Título sin la palabra «Podcast»: «Magazín Campesinos en Acción» (es el nombre que se ve en Spotify y
+  YouTube).
+- «Sitio web»: `https://vocescampesinas.co/biblioteca/` (llena el `<link>` del RSS, hoy vacío).
+- Descripción de 2–4 frases.
+- Categoría: «Sociedad y cultura» o «Noticias» en lugar de «Diarios personales».
+- Autor: ANUC La Palma (Campesinos en Acción) / CorpoActúa (Región Activa). Correo: el del canal.
+
+**3. Sincronizar y publicar en el portal**:
+
+    npm run podcast
+    npm run build
+
+`npm run podcast` deja al final una **revisión del feed** con avisos de lo que falta en AzuraCast (sitio
+web, título, descripción, categoría, arte, número del episodio, descripción y título de cada episodio).
+Son sugerencias: el feed ya es válido y el portal funciona igual.
+
+**4. Spotify y YouTube** (una vez por programa, con el feed del podcast que aparece en el portal en
+«Dónde escucharnos → RSS del podcast»):
+- Spotify for Creators → reclamar con «Find an existing show → Somewhere else» y el enlace del feed;
+  llega un código de 8 dígitos al correo del feed (`vocescampesinasco@gmail.com`).
+- YouTube Studio → Contenido → Podcasts → «Conectar con RSS feed» (Colombia está habilitada); también
+  llega un código al correo del feed. YouTube no permite editar el audio después: si se re-sube al feed
+  se usa «Re-upload from RSS feed».

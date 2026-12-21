@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-21T02:38:14.922Z",
+  "actualizado": "2026-12-21T05:08:48.822Z",
   "programas": [
     {
       "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
@@ -7,7 +7,7 @@
       "nombre": "Magazín Campesinos en Acción",
       "descripcion": "Magazín Campesinos en Acción \"El Podcast\"",
       "produce": "ANUC La Palma",
-      "arte": "",
+      "arte": "/biblioteca/podcast/programa-magazin-campesinos-en-accion-640.webp",
       "feedUrl": "https://emisora.vocescampesinas.co/public/vocescampesinas/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/feed"
     }
   ],

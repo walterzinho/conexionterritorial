@@ -597,3 +597,36 @@ mejoras:
 descripción, categoría y número del episodio; descripción y título de cada episodio; crear
 «Podcast Región Activa» cuando haya audio; reclamar el RSS en Spotify for Creators y conectarlo en
 YouTube Studio.
+
+### Segundo podcast: Región Activa (21/12/2026)
+
+El usuario creó en AzuraCast el podcast «Magazín Región Activa» (autor CorpoActúa, arte propio de
+1024×1024, categoría «Society & Culture › Relationships») con el episodio «Que Valores Fortalecen las
+Comunidades» (21/12/2026, 8733 s = 2:25:33, número 1, temporada 3, sin arte propio de episodio: hereda el
+del podcast, audio por el prefijo OP3). `node scripts/sync-podcast.mjs` lo reconoció solo por el título
+(`slug magazin-region-activa`, nombre canónico «Magazín Región Activa», produce «CorpoActúa») y el
+resultado fue: **2 podcast · 2 episodios · 3 artes descargadas**; `podcast.json` ordena por fecha
+(Región Activa 21/12 primero, Campesinos 7/11 después).
+
+Comprobado en el navegador: `/biblioteca/` muestra 2 tarjetas en Destacados (arte, programa, tema,
+productor, fecha, duración), 2 filas en «Todos los episodios», y ahora **3 chips** (Todos · Magazín
+Región Activa · Magazín Campesinos en Acción) que filtran (Región Activa deja 1 visible); la portada
+muestra las 2 filas en el bloque Podcast con sus anclas (`#ep-que-valores-fortalecen-las-comunidades`,
+`#ep-nuevo-presidente-en-colombia-2026`); el ▶ del episodio de Región Activa suena por `op3.dev`
+(`0:01 / 2:25:33`, duración 8733,08 s, sin errores). Sin desbordes (1265/1280).
+
+Cambios del script en esta pasada:
+- El revisor ahora también marca la subcategoría «Relationships» (Relaciones), además de «Personal
+  Journals».
+- Se guarda `public/biblioteca/podcast/arte.json` con las medidas y el peso de cada arte descargado
+  (ancho, alto, bytes) para que la revisión con `--sin-arte` siga dando los mismos avisos sin volver a
+  bajar las imágenes. Comprobado: con y sin `--sin-arte` salen los mismos avisos.
+
+Avisos que quedan: **Campesinos en Acción (3)** — sitio web vacío, categoría «Diarios personales», tipo
+serial. **Región Activa (5)** — sitio web vacío, descripción del podcast de 103 caracteres, categoría
+«Relaciones», arte de 1024×1024 px (Apple pide mínimo 1400×1400), tipo serial. Además, observaciones para
+el usuario: el arte de Región Activa se lee «REGION ACTIVA MAGAZINNE» (sin tilde y con dos N) y el título
+del episodio va sin tilde y en Mayúsculas De Título («Que Valores Fortalecen las Comunidades»; se sugiere
+«Qué valores fortalecen las comunidades»); las temporadas quedaron 2 (Campesinos) y 3 (Región Activa).
+En el portal existe la portada generada `public/biblioteca/portadas/magazin-region-activa.png`
+(1400×1400, 593 KB) por si se quiere usar como arte en AzuraCast.

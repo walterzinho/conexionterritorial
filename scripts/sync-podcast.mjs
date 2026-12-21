@@ -26,6 +26,7 @@ const ESTACION = 'vocescampesinas';
 const RAIZ = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const SALIDA = path.join(RAIZ, 'src/data/podcast.json');
 const DIR_ARTE = path.join(RAIZ, 'public/biblioteca/podcast');
+const META_ARTE = path.join(DIR_ARTE, 'arte.json');
 const SIN_ARTE = process.argv.includes('--sin-arte');
 const UA = 'Mozilla/5.0 (compatible; VocesCampesinasBiblioteca/1.0)';
 
@@ -58,6 +59,14 @@ function fechaBogota(unix) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date(n * 1000));
 }
 
+/** Medidas de los artes ya descargados (para poder revisar sin volver a bajarlos con --sin-arte). */
+let metaArte = {};
+try {
+  metaArte = JSON.parse(await readFile(META_ARTE, 'utf8'));
+} catch {
+  /* aún no hay arte.json */
+}
+
 async function json(url) {
   const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
   if (!r.ok) throw new Error(`${r.status} ${url}`);
@@ -71,7 +80,15 @@ async function guardarArte(url, nombreBase) {
   if (SIN_ARTE) {
     try {
       await stat(destino640);
-      return { arte: `/biblioteca/podcast/${nombreBase}-640.webp`, arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`, nueva: false, ancho: null, alto: null, bytes: null };
+      const m = metaArte[nombreBase] ?? {};
+      return {
+        arte: `/biblioteca/podcast/${nombreBase}-640.webp`,
+        arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`,
+        nueva: false,
+        ancho: m.ancho ?? null,
+        alto: m.alto ?? null,
+        bytes: m.bytes ?? null,
+      };
     } catch {
       /* no existe: se descarga igual */
     }
@@ -84,6 +101,9 @@ async function guardarArte(url, nombreBase) {
   const maestro = await sharp(buf).rotate().resize({ width: 1200, withoutEnlargement: true }).toBuffer();
   await sharp(maestro).resize({ width: 640 }).webp({ quality: 82 }).toFile(destino640);
   await sharp(maestro).resize({ width: 160 }).webp({ quality: 80 }).toFile(destino160);
+  metaArte[nombreBase] = { ancho: meta.width ?? null, alto: meta.height ?? null, bytes: buf.length };
+  await writeFile(META_ARTE, `${JSON.stringify(metaArte, null, 2)}
+`, 'utf8');
   return {
     arte: `/biblioteca/podcast/${nombreBase}-640.webp`,
     arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`,
@@ -129,8 +149,12 @@ async function revisarFeed(info) {
   const desc = saca(canal, /<description>([\s\S]*?)<\/description>/);
   if (desc.length < 120)
     avisos.push(`descripción del podcast muy corta (${desc.length} caracteres): escribe 2–4 frases para Spotify/YouTube`);
-  if (/personal journals/i.test(canal))
-    avisos.push('categoría «Diarios personales»: cámbiala a «Sociedad y cultura» o «Noticias»');
+  if (/Personal Journals|>\s*Relationships</i.test(canal))
+    avisos.push(
+      /personal journals/i.test(canal)
+        ? 'categoría «Diarios personales»: cámbiala a «Sociedad y cultura» o «Noticias»'
+        : 'categoría «Relaciones»: cámbiala a «Sociedad y cultura», «Artes» o «Noticias»'
+    );
   if (!/<itunes:email>[^<]+<\/itunes:email>/.test(canal))
     avisos.push('falta el correo del dueño (Spotify y YouTube mandan ahí el código)');
   if (!info.hasCustomArt) {

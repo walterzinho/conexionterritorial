@@ -31,7 +31,7 @@ wpUrl: "https://portal.vocescampesinas.co/2026/05/09/inicia-la-temporada-2026-de
 
 <h3 class="wp-block-heading">Horario y Canales de Transmisión</h3>
 
-<p class="wp-block-paragraph">Para esta nueva etapa, el magacín mantendrá su tradicional cita con los oyentes, acompañando el inicio de la jornada en las veredas con información veraz y de interés directo para la comunidad:</p>
+<p class="wp-block-paragraph">Para esta nueva etapa, el magazín mantendrá su tradicional cita con los oyentes, acompañando el inicio de la jornada en las veredas con información veraz y de interés directo para la comunidad:</p>
 
 <ul class="wp-block-list">
 <li><strong>Días de emisión:</strong> Episodios Originales Sábados, Reemisión Martes.</li>

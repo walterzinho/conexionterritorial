@@ -158,6 +158,7 @@ npm run conciliar           # notas del sitio que no tienen fila en el Sheet
 
 - **Nada en mayúsculas sostenidas**: títulos, botones, categorías y nombres van en caja normal.
   Solo la primera letra; artículos y preposiciones en minúscula.
+- **Magazín** se escribe con z, y su plural es **magazines** (nunca «magacín», «magacines» ni «magazínes»).
 - Las imágenes ilustrativas llevan el sello **"Imagen de referencia"** en el pie de foto; las fotos
   propias o enviadas llevan **"Imagen propia"**; los afiches oficiales y las piezas de promoción
   **no llevan sello**.

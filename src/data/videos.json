@@ -1,4 +1,16 @@
 {
-  "actualizado": null,
-  "videos": []
+  "actualizado": "2026-12-21T05:44:59.193Z",
+  "videos": [
+    {
+      "id": "VID-001",
+      "plataforma": "youtube",
+      "videoId": "kXI3bA0xkqo",
+      "url": "https://www.youtube.com/watch?v=kXI3bA0xkqo",
+      "titulo": "Magazín Campesinos en Acción - 19/12/2026 - www.VocesCampesinas.co",
+      "descripcion": "",
+      "programa": "Magazín Campesinos en Acción",
+      "fecha": "2026-12-19",
+      "miniatura": "/biblioteca/videos/kXI3bA0xkqo-640.webp"
+    }
+  ]
 }

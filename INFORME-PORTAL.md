@@ -632,3 +632,21 @@ En el portal existe la portada generada `public/biblioteca/portadas/magazin-regi
 (1400×1400, 236 KB) por si se quiere usar como arte en AzuraCast. Las dos portadas generadas se
 recomprimieron con paleta (de 593 y 679 KB a 236 y 258 KB) para cumplir el límite de 512 KB de Apple
 Podcasts, y `scripts/portadas-biblioteca.mjs` ya exporta los PNG así.
+
+### Primer video publicado en la Biblioteca audiovisual (21/12/2026)
+
+El usuario señaló el video de YouTube `https://youtube.com/live/kXI3bA0xkqo` («Magazín Campesinos en
+Acción - 19/12/2026 - www.VocesCampesinas.co», canal VocesCampesinasCo: en vivo del 19/12/2026 de
+06:38 a 07:02, VOD de 23:48, 19 vistas, miniatura automática en blanco y negro, categoría
+«Entretenimiento») y aprobó agregarlo a la biblioteca con el título de YouTube y fecha 19/12/2026.
+Se escribió la **fila 2 de la hoja «Videos»**: Item 1, Código `VID-001`, Título de YouTube, Plataforma
+YouTube, URL `https://youtube.com/live/kXI3bA0xkqo`, Programa «Magazín Campesinos en Acción», Fecha
+`2026-12-19`, Aprobado=TRUE; `node scripts/publicar-videos.mjs --aplicar` resolvió el id
+`kXI3bA0xkqo`, guardó la miniatura en `public/biblioteca/videos/kXI3bA0xkqo-640.webp` y `-320.webp`
+(14 KB / 38 KB), escribió `src/data/videos.json` (URL normalizada a `youtube.com/watch?v=…`, descripción
+vacía) y marcó Miniatura y Publicado en la hoja. En el navegador: tarjeta en `/biblioteca/#videos` con
+extra «YouTube · 19 de dic de 2026», título completo, «Ver en YouTube →», sin iframe hasta el clic; al
+pulsar ▶ se inserta `youtube-nocookie.com/embed/kXI3bA0xkqo?autoplay=1&rel=0` con `allow="autoplay;
+encrypted-media; picture-in-picture; fullscreen"`. El buscador ya lista el video (`c: 'Video'`, enlace
+`/biblioteca/#video-VID-001`). Sugerencias para el usuario en YouTube: miniatura propia en color
+(1280×720), categoría «Noticias y política» o «Educación» y corregir «a.  m.» en la descripción.

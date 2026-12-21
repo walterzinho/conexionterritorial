@@ -629,4 +629,6 @@ el usuario: el arte de Región Activa se lee «REGION ACTIVA MAGAZINNE» (sin ti
 del episodio va sin tilde y en Mayúsculas De Título («Que Valores Fortalecen las Comunidades»; se sugiere
 «Qué valores fortalecen las comunidades»); las temporadas quedaron 2 (Campesinos) y 3 (Región Activa).
 En el portal existe la portada generada `public/biblioteca/portadas/magazin-region-activa.png`
-(1400×1400, 593 KB) por si se quiere usar como arte en AzuraCast.
+(1400×1400, 236 KB) por si se quiere usar como arte en AzuraCast. Las dos portadas generadas se
+recomprimieron con paleta (de 593 y 679 KB a 236 y 258 KB) para cumplir el límite de 512 KB de Apple
+Podcasts, y `scripts/portadas-biblioteca.mjs` ya exporta los PNG así.

@@ -87,7 +87,10 @@ const portadas = [
 
 for (const p of portadas) {
   const base = path.join(OUT, p.slug);
-  const maestro = await sharp(Buffer.from(svg(p))).png({ compressionLevel: 9 }).toBuffer();
+  // PNG con paleta: 1400×1400 y menos de 512 KB (límite de Apple Podcasts para el arte)
+  const maestro = await sharp(Buffer.from(svg(p)))
+    .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
+    .toBuffer();
   await sharp(maestro).toFile(`${base}.png`);
   for (const w of [640, 160]) {
     await sharp(maestro).resize({ width: w }).webp({ quality: 82 }).toFile(`${base}-${w}.webp`);

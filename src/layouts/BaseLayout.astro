@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TickerAliados from '../components/TickerAliados.astro';
 import StreamPlayer from '../components/BarraEmisora.astro';
+import ReproductorPodcast from '../components/ReproductorPodcast.astro';
 import Ticker from '../components/Ticker.astro';
 import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID, UMAMI } from '../consts';
@@ -148,5 +149,6 @@ const titulares = (await getNotas())
     <TickerAliados />
     <Footer />
     <StreamPlayer />
+    <ReproductorPodcast />
   </body>
 </html>

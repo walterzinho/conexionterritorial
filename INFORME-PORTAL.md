@@ -736,3 +736,44 @@ scope no llega a los iframes creados dinámicamente (no existen en la plantilla 
 `.vid-marco :global(iframe)` en `src/components/VideosHome.astro` y en `src/pages/biblioteca.astro`
 (la biblioteca tenía el mismo defecto). Comprobado tras el clic: portada → marco 818×460 e iframe
 818×460; biblioteca → marco 274×154 e iframe 274×154. Build `01:25:09`.
+
+### Portada: Personajes a lo ancho, Podcast | Videos en dúo, reproductor global persistente (21/12/2026)
+
+Peticiones del usuario: (1) Personajes vuelve a ocupar un solo espacio a lo ancho como antes y
+Podcast y Videos comparten un bloque mitad y mitad «para que no quede tan grande el video»; (2) al
+pulsar un podcast en la portada debe sonar ahí mismo, no mandar a la biblioteca; (3) el reproductor de
+podcast no debe cortarse al cambiar de página, y si la emisora estaba sonando antes de un podcast,
+debe volver al terminar.
+
+- **Portada (`index.astro`)**: Personajes es otra vez una sección a todo el ancho (sin `compacto`).
+  Nuevo `.bloque-duo.duo` con **Podcast | Videos** (cada mitad con su cabecera y «Ver biblioteca →»);
+  `videosPortada = videos.slice(0, 2)`; la sección solo se dibuja si hay podcast o videos y pasa a una
+  columna si falta uno. `VideosHome.astro` queda en una sola columna (tarjeta ancha dentro de la mitad).
+- **`PodcastHome.astro`**: las filas dejaron de ser enlaces a `/biblioteca/#ep-…` y ahora son botones
+  `.js-play` (con `data-audio/titulo/prog/arte/slug`, `aria-pressed`, `js-play-ic`) que arrancan el
+  episodio en el reproductor global desde la portada; estilo `.php-row.sonando`.
+- **Reproductor global (`src/components/ReproductorPodcast.astro`, nuevo, en `BaseLayout` tras
+  `StreamPlayer`)**: contiene la barra `#rep` (`transition:persist`), sus estilos y un script único que
+  atiende todos los `.js-play` de la página, la barra (play/pausa, avance, cerrar) y
+  `window.__podcastRepro = { cargar, alternarEpisodio, datosDeBoton, hayEpisodio }`. El audio del podcast
+  se crea una sola vez con `new Audio()` y se guarda en `window.__podcastAudio` **sin colgarlo del DOM**
+  (el router de Astro reemplaza el `<body>` y mueve los persistidos con `moveBefore`; además, en
+  transiciones de vista Chromium pausa el audio de forma intermitente). Por eso hay una bandera
+  `estado.debeSonar`: el evento `pause` la revisa y, si el episodio debe seguir sonando, llama a
+  `play()` a los 60 ms (reanudar donde iba). El estado vive en `window.__podcastEstado`
+  (`actual`, `vivoPausado`, `debeSonar`) para sobrevivir a cada página.
+- **Relación con la señal en vivo (`window.__vcAudio`, la barra de la emisora que ya persistía)**: al
+  empezar un podcast se pausa la emisora si sonaba y se marca `vivoPausado`; si la emisora vuelve a
+  sonar (clic en `#vcPlay`), se pausa el podcast; al terminar el episodio (si no hay siguiente en la
+  biblioteca) o al cerrar la barra, se reanuda la emisora con `#vcPlay.click()`. Se arregló de paso la
+  exclusión mutua anterior, que usaba ids viejos (`audioElement`/`playPauseBtn`) y no funcionaba.
+- **`biblioteca.astro`**: se le quitó la barra `#rep`, su CSS y toda la lógica del reproductor (ahora
+  global); conserva chips de filtro y el vídeo al clic; el hash `/biblioteca/#ep-<slug>` carga el
+  episodio pausado con `__podcastRepro.hayEpisodio()`.
+- **Comprobado en el navegador (Chromium, preview)**: 7 saltos seguidos (portada → nota → biblioteca →
+  portada → nota → programación → biblioteca → portada) con el episodio sonando: `currentTime` subió de
+  1,9 s a 12,2 s sin pausas; pausa manual con la barra se mantiene al navegar; el clic en fila de la
+  portada suena sin salir de `/`; la emisora encendida sigue tras navegar; podcast sobre emisora pausa
+  la emisora (`vivoPausado`) y un `ended` la reanuda (`#vcPlay.on`, icono ❚❚); `/biblioteca/#ep-…` carga
+  pausado, los chips filtran, el vídeo carga su iframe; en 390 el dúo se apila (327 px) y no hay
+  desbordes (375/390). Build `01:46:01`.

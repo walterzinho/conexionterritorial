@@ -302,48 +302,9 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     </section>
   </main>
 
-  <p class="solo-lectores" id="rep-aviso" aria-live="polite"></p>
-
-  <div class="rep" id="rep" hidden>
-    <audio id="rep-audio" preload="none"></audio>
-    <div class="rep-in">
-      <img id="rep-art" class="rep-art" alt="" width="46" height="46" />
-      <div class="rep-txt">
-        <span id="rep-prog" class="rep-prog"></span>
-        <strong id="rep-titulo" class="rep-titulo"></strong>
-      </div>
-      <button type="button" id="rep-toggle" class="rep-btn" aria-label="Reproducir">▶</button>
-      <div class="rep-barra">
-        <input
-          type="range"
-          id="rep-seek"
-          class="rep-seek"
-          min="0"
-          max="100"
-          value="0"
-          step="1"
-          aria-label="Avanzar o retroceder en el episodio"
-        />
-        <span id="rep-tiempo" class="rep-tiempo">0:00</span>
-      </div>
-      <button type="button" id="rep-cerrar" class="rep-cerrar" aria-label="Cerrar el reproductor">✕</button>
-    </div>
-  </div>
 </BaseLayout>
 
 <style>
-  .solo-lectores {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   /* Portada de la página */
   .bib-hero {
     background:
@@ -826,107 +787,6 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     font-weight: 700;
   }
 
-  /* Reproductor fijo (va por encima de la barra de la señal en vivo, 72 px) */
-  .rep {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 72px;
-    z-index: 990;
-    background: var(--ink);
-    color: var(--paper);
-    border-top: 2px solid var(--ocre);
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
-  }
-  .rep[hidden] {
-    display: none !important;
-  }
-  .rep-in {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 0.5rem 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .rep-art {
-    width: 46px;
-    height: 46px;
-    border-radius: 6px;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #33302c;
-  }
-  .rep-txt {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  .rep-prog {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    color: var(--ocre-claro);
-  }
-  .rep-titulo {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .rep-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: none;
-    background: var(--terracota);
-    color: #fff;
-    font-size: 0.95rem;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .rep-btn:hover {
-    background: var(--terracota-osc);
-  }
-  .rep-barra {
-    flex: 0 1 250px;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-  .rep-seek {
-    flex: 1 1 auto;
-    min-width: 0;
-    accent-color: var(--ocre);
-    cursor: pointer;
-  }
-  .rep-tiempo {
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: rgba(247, 243, 236, 0.85);
-  }
-  .rep-cerrar {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.95rem;
-    cursor: pointer;
-    padding: 0.35rem 0.2rem;
-    flex-shrink: 0;
-  }
-  .rep-cerrar:hover {
-    color: #fff;
-  }
-
   @media (max-width: 760px) {
     .ep {
       grid-template-columns: 68px minmax(0, 1fr) auto;
@@ -948,18 +808,6 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     .bib-hero {
       padding: 2rem 0 1.7rem;
     }
-    .rep-in {
-      flex-wrap: wrap;
-      row-gap: 0.35rem;
-      padding: 0.5rem 0.8rem 0.55rem;
-    }
-    .rep-art {
-      display: none;
-    }
-    .rep-barra {
-      order: 5;
-      flex: 1 1 100%;
-    }
     .vid-grid {
       grid-template-columns: 1fr;
     }
@@ -970,157 +818,7 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
 </style>
 
 <script>
-  type DatosEpisodio = { audio: string; titulo: string; prog: string; arte: string; slug: string };
-
-  const fmtTiempo = (s: number): string => {
-    if (!Number.isFinite(s) || s < 0) return '0:00';
-    const total = Math.floor(s);
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const r = total % 60;
-    return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
-  };
-
   function iniciarBiblioteca() {
-    const rep = document.getElementById('rep');
-    const audio = document.getElementById('rep-audio') as HTMLAudioElement | null;
-    if (!rep || !audio) return;
-    if (rep.dataset.listo === '1') return;
-    rep.dataset.listo = '1';
-
-    const art = document.getElementById('rep-art') as HTMLImageElement | null;
-    const prog = document.getElementById('rep-prog');
-    const titulo = document.getElementById('rep-titulo');
-    const toggle = document.getElementById('rep-toggle') as HTMLButtonElement | null;
-    const seek = document.getElementById('rep-seek') as HTMLInputElement | null;
-    const tiempo = document.getElementById('rep-tiempo');
-    const cerrar = document.getElementById('rep-cerrar') as HTMLButtonElement | null;
-    const aviso = document.getElementById('rep-aviso');
-    let actual: DatosEpisodio | null = null;
-
-    const pintarBotones = (slug: string | null, sonando: boolean) => {
-      document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
-        const activo = !!slug && b.dataset.slug === slug && sonando;
-        b.classList.toggle('sonando', activo);
-        const ic = b.querySelector('.js-play-ic');
-        if (ic) ic.textContent = activo ? '❚❚' : '▶';
-        const tx = b.querySelector('.js-play-tx');
-        if (tx) tx.textContent = activo ? 'Pausar' : b.dataset.etiqueta || 'Escuchar';
-        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
-      });
-    };
-
-    const datosDe = (b: HTMLButtonElement): DatosEpisodio | null => {
-      if (!b.dataset.audio) return null;
-      return {
-        audio: b.dataset.audio,
-        titulo: b.dataset.titulo || '',
-        prog: b.dataset.prog || '',
-        arte: b.dataset.arte || '',
-        slug: b.dataset.slug || '',
-      };
-    };
-
-    const cargar = (d: DatosEpisodio, reproducir: boolean) => {
-      rep.hidden = false;
-      if (art) {
-        art.src = d.arte;
-        art.alt = '';
-      }
-      if (prog) prog.textContent = d.prog;
-      if (titulo) titulo.textContent = d.titulo;
-      if (seek) {
-        seek.max = '100';
-        seek.value = '0';
-      }
-      if (tiempo) tiempo.textContent = '0:00';
-      audio.src = d.audio;
-      if (titulo) audio.title = d.titulo;
-      if (aviso) aviso.textContent = '';
-      if (reproducir) {
-        // Si la señal en vivo está sonando, se detiene (su botón lleva la clase playing).
-        const btnVivo = document.getElementById('playPauseBtn');
-        if (btnVivo && btnVivo.classList.contains('playing')) (btnVivo as HTMLButtonElement).click();
-        audio.play().catch(() => {
-          if (aviso) aviso.textContent = 'No se pudo reproducir el episodio. Inténtalo de nuevo.';
-        });
-      }
-    };
-
-    const reproducirBoton = (b: HTMLButtonElement) => {
-      const d = datosDe(b);
-      if (!d) return;
-      if (actual && actual.slug === d.slug) {
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-        return;
-      }
-      actual = d;
-      cargar(d, true);
-    };
-
-    document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
-      b.addEventListener('click', () => reproducirBoton(b));
-    });
-
-    audio.addEventListener('play', () => {
-      if (toggle) {
-        toggle.textContent = '❚❚';
-        toggle.setAttribute('aria-label', 'Pausar');
-      }
-      if (aviso) aviso.textContent = '';
-      if (actual) pintarBotones(actual.slug, true);
-    });
-    audio.addEventListener('pause', () => {
-      if (toggle) {
-        toggle.textContent = '▶';
-        toggle.setAttribute('aria-label', 'Reproducir');
-      }
-      if (actual) pintarBotones(actual.slug, false);
-    });
-    audio.addEventListener('loadedmetadata', () => {
-      if (seek) {
-        seek.max = String(Math.max(1, Math.floor(audio.duration || 0)));
-        seek.value = '0';
-      }
-      if (tiempo) tiempo.textContent = `0:00 / ${fmtTiempo(audio.duration || 0)}`;
-    });
-    audio.addEventListener('timeupdate', () => {
-      if (seek && audio.duration) seek.value = String(Math.floor(audio.currentTime));
-      if (tiempo) tiempo.textContent = `${fmtTiempo(audio.currentTime)} / ${fmtTiempo(audio.duration || 0)}`;
-    });
-    audio.addEventListener('ended', () => {
-      if (!actual) return;
-      const filas = [...document.querySelectorAll<HTMLElement>('.ep')].filter((li) => !li.hidden);
-      const i = filas.findIndex((li) => li.id === `ep-${actual!.slug}`);
-      const siguiente = filas[i + 1] ?? filas[0];
-      const btn = siguiente?.querySelector<HTMLButtonElement>('.js-play');
-      if (btn && btn.dataset.slug !== actual.slug) reproducirBoton(btn);
-    });
-
-    if (toggle) {
-      toggle.addEventListener('click', () => {
-        if (!audio.src) return;
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-      });
-    }
-    if (seek) {
-      seek.addEventListener('input', () => {
-        if (audio.duration) audio.currentTime = Number(seek.value);
-      });
-    }
-    if (cerrar) {
-      cerrar.addEventListener('click', () => {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-        rep.hidden = true;
-        actual = null;
-        pintarBotones(null, false);
-      });
-    }
-
     // Filtros por programa
     const chips = [...document.querySelectorAll<HTMLButtonElement>('.js-filtro')];
     chips.forEach((chip) => {
@@ -1151,23 +849,19 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       });
     });
 
-    // Si se vuelve a encender la señal en vivo, el podcast se pausa
-    const vivo = document.getElementById('audioElement') as HTMLAudioElement | null;
-    if (vivo && vivo.dataset.podcastPausa !== '1') {
-      vivo.dataset.podcastPausa = '1';
-      vivo.addEventListener('play', () => {
-        if (!audio.paused) audio.pause();
-      });
-    }
-
-    // Enlaces compartidos tipo /biblioteca/#ep-<slug>: deja el episodio cargado (sin autoplay)
-    if (location.hash.startsWith('#ep-') && !actual) {
+    // Enlaces compartidos /biblioteca/#ep-<slug>: deja el episodio cargado (pausado) en la barra global,
+    // siempre que no haya ya un episodio cargado o sonando.
+    const api = (window as unknown as { __podcastRepro?: {
+      cargar: (d: { audio: string; titulo: string; prog: string; arte: string; slug: string }, reproducir: boolean) => void;
+      datosDeBoton: (b: HTMLButtonElement) => { audio: string; titulo: string; prog: string; arte: string; slug: string } | null;
+      hayEpisodio: () => boolean;
+    } }).__podcastRepro;
+    if (api && location.hash.startsWith('#ep-') && !api.hayEpisodio()) {
       const li = document.getElementById(location.hash.slice(1));
       const btn = li?.querySelector<HTMLButtonElement>('.js-play');
-      const d = btn ? datosDe(btn) : null;
+      const d = btn ? api.datosDeBoton(btn) : null;
       if (d) {
-        actual = d;
-        cargar(d, false);
+        api.cargar(d, false);
         setTimeout(() => li?.scrollIntoView({ block: 'center' }), 80);
       }
     }

@@ -59,7 +59,7 @@ const personajesPortada = (await getCollection('personajes'))
 // Últimos episodios de la Biblioteca audiovisual para la portada (hasta 4).
 const podcastPortada = getPodcast().episodios.slice(0, 4);
 const { videos } = getVideos();
-const videosPortada = videos.slice(0, 3); // los 3 últimos videos propios (biblioteca audiovisual)
+const videosPortada = videos.slice(0, 2); // los 2 últimos videos propios (sección Videos de la portada)
 const panel = await getDestacadas(5);
 // «Últimas noticias» no repite lo que ya está en la franja de destacados.
 const idsPanel = new Set(panel.map((n) => n.id));
@@ -128,17 +128,18 @@ const jsonLd = {
         {recientes.slice(0, 3).map((n) => <NewsCard {...aTarjeta(n)} variant="default" />)}
       </div>
 
-      {(personajesPortada.length > 0 || podcastPortada.length > 0) && (
-        <div class:list={['bloque-duo', { duo: personajesPortada.length > 0 && podcastPortada.length > 0 }]}>
-          {personajesPortada.length > 0 && (
-            <section class="bloque-personajes">
-              <div class="bloque-cab">
-                <h2 class="bloque-titulo chico">Personajes</h2>
-                <a href="/personajes/" class="bloque-link">Ver todos →</a>
-              </div>
-              <PersonajesHome items={personajesPortada} compacto={podcastPortada.length > 0} />
-            </section>
-          )}
+      {personajesPortada.length > 0 && (
+        <section class="bloque-personajes">
+          <div class="bloque-cab">
+            <h2 class="bloque-titulo chico">Personajes</h2>
+            <a href="/personajes/" class="bloque-link">Ver todos →</a>
+          </div>
+          <PersonajesHome items={personajesPortada} />
+        </section>
+      )}
+
+      {(podcastPortada.length > 0 || videosPortada.length > 0) && (
+        <div class:list={['bloque-duo', { duo: podcastPortada.length > 0 && videosPortada.length > 0 }]}>
           {podcastPortada.length > 0 && (
             <section class="bloque-podcast">
               <div class="bloque-cab">
@@ -148,17 +149,16 @@ const jsonLd = {
               <PodcastHome items={podcastPortada} />
             </section>
           )}
+          {videosPortada.length > 0 && (
+            <section class="bloque-videos">
+              <div class="bloque-cab">
+                <h2 class="bloque-titulo chico">Videos</h2>
+                <a href="/biblioteca/#videos" class="bloque-link">Ver biblioteca →</a>
+              </div>
+              <VideosHome items={videosPortada} />
+            </section>
+          )}
         </div>
-      )}
-
-      {videosPortada.length > 0 && (
-        <section class="bloque-videos">
-          <div class="bloque-cab">
-            <h2 class="bloque-titulo chico">Videos</h2>
-            <a href="/biblioteca/#videos" class="bloque-link">Ver biblioteca →</a>
-          </div>
-          <VideosHome items={videosPortada} />
-        </section>
       )}
 
       {recientes.length > 3 && (
@@ -316,7 +316,7 @@ const jsonLd = {
   .bloque-momentos {
     margin-bottom: 1.75rem;
   }
-  .bloque-videos {
+  .bloque-personajes {
     margin: 1.75rem 0;
   }
   .bloque-duo {
@@ -330,8 +330,9 @@ const jsonLd = {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1.5rem;
   }
-  .bloque-personajes,
-  .bloque-podcast {
+  .bloque-duo .bloque-personajes,
+  .bloque-podcast,
+  .bloque-videos {
     min-width: 0;
   }
   @media (max-width: 1100px) {

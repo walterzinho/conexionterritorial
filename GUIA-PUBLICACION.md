@@ -263,3 +263,26 @@ que se aplica en las dos plantillas (`/personajes/` y `/personajes/<slug>/`) par
 un aire de archivo. No se modifica el archivo de imagen: es solo presentación; si se quiere cambiar la
 intensidad se ajusta en esas tres hojas de estilo (`/personajes/`, `/personajes/<slug>/` y
 `src/components/PersonajesHome.astro`).
+
+
+---
+
+## 12. Videos (biblioteca audiovisual)
+
+Los videos propios (YouTube y TikTok) se cargan en la hoja **`Videos`** del Sheet, no en `Portal Noticias`.
+
+1. En la hoja `Videos`, una fila por video: `Código` (`VID-001`…), `URL` (el enlace del video; también sirve
+   un enlace corto de TikTok), `Plataforma` (`YouTube` o `TikTok`, lista desplegable), `Título` (si se deja
+   vacío se toma el título de YouTube/TikTok), `Programa` (opcional), `Descripción corta` (opcional), `Fecha`
+   (`AAAA-MM-DD`, p. ej. `2026-12-20`), y marcar `Aprobado Para Publicar`.
+2. Correr `npm run videos:aplicar` (sin `:aplicar` solo muestra qué haría). El script descarga la miniatura a
+   `public/biblioteca/videos/`, escribe `src/data/videos.json` y marca `Miniatura` y `Publicado` en la fila.
+3. `npm run build`. Caen en `/biblioteca/#video-<Código>` … `/biblioteca/#videos`: la miniatura es propia y el
+   reproductor de YouTube/TikTok solo se carga cuando alguien pulsa ▶ (hasta entonces no hay petición a esas
+   plataformas).
+
+Para corregir un video ya publicado: cambiar la fila y correr
+`node scripts/publicar-videos.mjs --fila N --forzar --aplicar`.
+
+Podcast: pendiente de conectar AzuraCast (ver plan de la Biblioteca audiovisual). Los audios se suben a
+AzuraCast en MP3 mono 128 kbps; el portal solo lee la lista.

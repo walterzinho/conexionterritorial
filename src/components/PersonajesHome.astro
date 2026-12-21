@@ -16,7 +16,7 @@ export interface PersonajePortada {
   tipoImagen?: string;
 }
 
-const { items = [] } = Astro.props as { items: PersonajePortada[] };
+const { items = [], compacto = false } = Astro.props as { items: PersonajePortada[]; compacto?: boolean };
 const ancha = items.length === 1;
 const iniciales = (nombre: string) =>
   nombre
@@ -29,7 +29,7 @@ const iniciales = (nombre: string) =>
 
 {
   items.length > 0 && (
-    <div class:list={['ph', ancha ? 'ph-ancha' : 'ph-fila']}>
+    <div class:list={['ph', ancha ? 'ph-ancha' : 'ph-fila', compacto ? 'ph-compacto' : '']}>
       {items.map((p) => (
         <a class="ph-card" href={p.href}>
           <div class="ph-foto">
@@ -171,6 +171,33 @@ const iniciales = (nombre: string) =>
     font-size: 0.98rem;
   }
 
+  /* Modo compacto: la tarjeta comparte fila con el bloque de podcast de la portada. */
+  .ph-compacto.ph-ancha .ph-card {
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .ph-compacto.ph-ancha .ph-info {
+    padding: 0.7rem 0.9rem 0.7rem 0;
+  }
+  .ph-compacto.ph-ancha .ph-info h3 {
+    font-size: 1.08rem;
+  }
+  .ph-compacto .ph-resena {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0.3rem 0 0;
+  }
+  .ph-compacto .ph-ver {
+    display: none;
+  }
+  .ph-compacto.ph-fila {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sello {
     position: absolute;
     top: 0.45rem;
@@ -195,6 +222,10 @@ const iniciales = (nombre: string) =>
     .ph-ancha .ph-card {
       grid-template-columns: 130px minmax(0, 1fr);
       gap: 0.85rem;
+    }
+    .ph-compacto.ph-ancha .ph-card {
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 0.8rem;
     }
     .ph-ancha .ph-info {
       padding: 0.8rem 0.9rem 0.8rem 0;

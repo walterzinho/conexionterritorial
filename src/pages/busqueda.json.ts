@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { getNotas, urlNota, esOpinion } from '../lib/posts';
+import { getPodcast, getVideos } from '../lib/biblioteca';
 
 /** Texto plano del cuerpo markdown, para el buscador. */
 const limpiar = (md: string) =>
@@ -38,6 +39,34 @@ export const GET: APIRoute = async () => {
       k: n.data.tags.map((t) => t.name).join(' '),
       o: esOpinion(n.data.categoria) ? 1 : 0,
       x: cuerpo.slice(0, 1400),
+    });
+  }
+
+  // Biblioteca audiovisual: podcast y videos (los enlaces apuntan a su ancla en /biblioteca/).
+  const { episodios } = getPodcast();
+  for (const e of episodios) {
+    items.push({
+      t: e.titulo,
+      d: e.descripcion || '',
+      u: `/biblioteca/#ep-${e.slug}`,
+      c: 'Podcast',
+      f: String(e.fecha || '').slice(0, 10),
+      k: `${e.programaNombre} ${e.produce ?? ''}`.trim(),
+      o: 0,
+      x: e.descripcion || '',
+    });
+  }
+  const { videos } = getVideos();
+  for (const v of videos) {
+    items.push({
+      t: v.titulo,
+      d: v.descripcion || '',
+      u: `/biblioteca/#video-${v.id}`,
+      c: 'Video',
+      f: String(v.fecha || '').slice(0, 10),
+      k: `${v.plataforma} ${v.programa ?? ''}`.trim(),
+      o: 0,
+      x: v.descripcion || '',
     });
   }
 

@@ -117,6 +117,8 @@ está público. Sin la llave, el marcado de `Publicado` queda manual.
 | Loterías en el sidebar | `src/data/loteria.json` | `IndicadoresMini.astro` | con cada `npm run loteria` + build |
 | Precios del campo | SIPSA/DANE, boletín semanal de precios mayoristas (anexo Excel de la página del DANE) | `scripts/precios.mjs` → `src/data/precios.json` | semanal (lunes) |
 | Publicidad | banners en `imagenes-entrada/` (los que empiezan con «Banner» van a la franja horizontal; «FICT - Banner» es la pieza lateral) | `npm run publicidad` → WebP en `public/publicidad/` + `src/data/publicidad.json` | cuando cambie la campaña |
+| Podcast (Biblioteca audiovisual) | AzuraCast (API pública o RSS del podcast) | `scripts/sync-podcast.mjs` (pendiente cuando existan los podcast en AzuraCast) → `src/data/podcast.json` | al subir episodios |
+| Videos (Biblioteca audiovisual) | hoja `Videos` del Sheet | `npm run videos:aplicar` → miniatura local en `public/biblioteca/videos/` + `src/data/videos.json` | cuando se publique un video |
 
 ---
 
@@ -131,6 +133,9 @@ npm run publicar:aplicar    # publica y marca Publicado + URL Portal
 node scripts/publicar.mjs --fila N --forzar --aplicar   # republica una nota ya publicada con los cambios del Sheet
 npm run destacados          # simulación: qué notas entran o salen de destacados según el Sheet
 npm run destacados:aplicar  # aplica la columna Destacado al frontmatter de las notas publicadas
+npm run videos              # simulación: videos de la hoja «Videos» → src/data/videos.json
+npm run videos:aplicar      # ídem, descargando miniaturas y marcando Publicado
+node scripts/portadas-biblioteca.mjs   # portadas 1400×1400 y variantes de la Biblioteca audiovisual
 npm run loteria             # resultados de loterías
 npm run baloto              # Baloto, Revancha, MiLoto y ColorLOTO
 npm run mercados            # dólar, euro, oro, plata y bitcoin
@@ -442,3 +447,71 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
 **Decisiones pendientes del equipo**: quién administra el DNS de `vocescampesinas.co` y si hay
 acceso SSH al VPS; si el build se hace en el VPS o se sube `dist`; confirmar `www.` como dirección
 principal; si GA4 entra desde el primer día.
+
+
+---
+
+## 13. Biblioteca audiovisual (construida el 20/12/2026; podcast pendiente de AzuraCast)
+
+**Decisión del usuario:** sección única `/biblioteca/` llamada «Biblioteca audiovisual»; en el menú va dentro de
+**Emisora ▾** como primer ítem. Sin fichas ni páginas por episodio: arriba **Destacados** (4 tarjetas con los
+últimos episodios de los dos magacines) y abajo **la lista** en orden de fecha descendente, con chips para
+filtrar por programa y «Ver más» desplegable; un **reproductor fijo** abajo (encima de la barra de la señal en
+vivo, que mide 72 px) reproduce lo que se elija sin salir de la página. Los podcast los almacena AzuraCast
+(MP3 mono 128 kbps, podcast sincronizado con la playlist del programa) y de ahí se alimenta el JSON; nada de
+tubería propia de audio. Los videos propios (YouTube/TikTok) viven en la hoja `Videos` del Sheet. La página
+también tiene el bloque **Dónde escucharnos** (señal en vivo + YouTube, TikTok, Facebook e Instagram desde
+`CANALES` en `src/consts.ts`; Spotify y Apple Podcasts se agregan cuando existan).
+
+**Archivos nuevos:**
+- `src/pages/biblioteca.astro` — toda la página, el reproductor fijo y su script (vanilla, `astro:page-load`).
+  Anclas `#podcast`, `#videos`, `#canales`; filas `#ep-<slug>` y `#video-<id>`; cuando se entra con
+  `/biblioteca/#ep-<slug>` el episodio queda cargado en el reproductor (sin autoplay) y la fila centrada.
+  Vacíos: «Estamos cargando los primeros episodios» (con las dos portadas) y «Pronto, los videos…».
+- `src/lib/biblioteca.ts` — tipos, `getPodcast()`, `getVideos()`, `portadaDe`, `miniaturaDe`, `miniaturaVideo`,
+  `formatoDuracion`, `fechaCorta`, `colorDePrograma` y las portadas locales por programa.
+- `src/components/PodcastHome.astro` — lista compacta de la portada (cada fila enlaza a su ancla en
+  `/biblioteca/`).
+- `src/components/PersonajesHome.astro` — nuevo prop `compacto` (foto de 118 px, reseña en 2 líneas, sin
+  «Ver ficha»); se usa cuando la portada comparte fila con el podcast.
+- `src/data/podcast.json` y `src/data/videos.json` — fuentes del build. Hoy van vacíos
+  (`{ actualizado: null, programas/episodios/videos: [] }`): la página muestra los estados vacíos y la portada
+  queda como antes (Personajes a todo el ancho). No se inventaron datos.
+- `scripts/portadas-biblioteca.mjs` — genera en `public/biblioteca/portadas/` los PNG 1400×1400 (para
+  AzuraCast y el RSS) y los WebP de 640 y 160 px de los dos magacines (misma paleta y tipografía de la
+  parrilla; leyenda «Biblioteca audiovisual»).
+- `scripts/publicar-videos.mjs` (`npm run videos[:aplicar]`, `--fila N`, `--forzar`) — lee la hoja `Videos`,
+  resuelve el id de YouTube (watch/shorts/live/youtu.be) o TikTok (incluido enlace corto), pide título y
+  miniatura por oEmbed sin llave, descarga la miniatura (WebP 640 y 320 en `public/biblioteca/videos/`),
+  escribe `src/data/videos.json` y marca `Miniatura` y `Publicado`. `--aplicar` ejecuta; la simulación no toca
+  la hoja ni la red salvo oEmbed.
+- Hoja **`Videos`** en el Sheet (sheetId 1443200740): `Item`, `Código`, `Título`, `Plataforma` (lista
+  YouTube/TikTok), `URL`, `Programa`, `Descripción corta`, `Fecha` (AAMM-DD; se acepta serial o dd/mm/aaaa),
+  `Miniatura` (la llena el script), `Aprobado Para Publicar` y `Publicado` (casillas).
+
+**Portada:** el bloque `bloque-duo` sustituye a la antigua sección de Personajes: con episodios en el JSON se
+parte en dos columnas (Personajes en modo compacto | bloque «Podcast» con los últimos 4 episodios y enlace
+«Ver biblioteca →»); por debajo de 1100 px de viewport se apilan. Sin episodios no se dibuja el bloque de
+podcast y Personajes vuelve a ocupar todo el ancho.
+
+**Integración:** `busqueda.json.ts` suma los episodios y videos como entradas con `c: 'Podcast' | 'Video'` y
+enlace a su ancla; JSON-LD `CollectionPage` + `ItemList` de `PodcastEpisode` en `/biblioteca/`; el sitemap
+incluye la página automáticamente; el menú móvil hereda el ítem nuevo (vive en `NAV_ITEMS`).
+
+**Pruebas hechas (con datos temporales, ya retirados):** con 6 episodios de ejemplo y un MP3 de 18 s se
+verificó que las tarjetas y la lista salen en orden, los chips filtran (3 visibles / 3 ocultos), «Ver más»
+despliega, el ▶ carga el episodio en la barra fija (sonando en tarjeta y fila a la vez, `aria-pressed`),
+el tiempo avanza y el botón pausa, el episodio siguiente arranca al terminar, el enlace desde la portada
+`/biblioteca/#ep-…` deja el episodio cargado (pausado) y la fila centrada, y un video de prueba (YouTube)
+muestra su miniatura local y al pulsar ▶ inserta el iframe `youtube-nocookie.com/embed/…` (solo entonces se
+hace la petición a Google). En 390 px no hay desbordes (375/390) y el bloque duo se apila a 390 y 1024. El
+video de prueba, su fila en la hoja `Videos`, sus miniaturas y el demo de audio se borraron; `videos.json`
+quedó vacío y `podcast.json` también.
+
+**Pendiente (cuando el usuario cuadre AzuraCast):** crear en AzuraCast un podcast por programa (arte PNG
+1400, sincronizado con la playlist, idioma es-CO, categoría Society & Culture, autor Voces Campesinas) y
+escribir `scripts/sync-podcast.mjs` (`npm run podcast`): leer `/api/station/vocescampesinas/public/podcasts`
+(verificado que responde 200 `[]` hoy, también con el id `1`) y el detalle/episodios o, en su defecto, el RSS
+del podcast; volcar la forma de `src/data/podcast.json` y comprobar antes si «ocultar» el podcast apaga el
+RSS/API (decidir ocultar o dejar visible sin enlazar). Después: reclamar el RSS en Spotify y enviarlo a
+YouTube Studio para difusión.

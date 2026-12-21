@@ -51,6 +51,29 @@ export const SOCIAL = {
 };
 
 /**
+ * Canales de la Biblioteca audiovisual («Dónde escucharnos»). Vacío (`url: ''`)
+ * = el canal se omite hasta que exista. Cuando los podcasts se reclamen en
+ * Spotify y Apple Podcasts, se agregan aquí sus URLs.
+ */
+export interface Canal {
+  nombre: string;
+  texto: string;
+  url: string;
+  /** Solo para los enlaces que salen del portal (todos menos la señal en vivo). */
+  externo?: boolean;
+}
+export const CANALES: Canal[] = [
+  { nombre: 'Señal en vivo', texto: 'La emisora suena 24 horas: escúchala aquí mismo.', url: STREAM_URL },
+  { nombre: 'YouTube', texto: 'Videos y programas del canal de la emisora.', url: SOCIAL.youtube, externo: true },
+  { nombre: 'TikTok', texto: 'Los videos cortos del campo colombiano.', url: SOCIAL.tiktok, externo: true },
+  { nombre: 'Facebook', texto: 'Publicaciones y transmisiones en vivo.', url: SOCIAL.facebook, externo: true },
+  { nombre: 'Instagram', texto: 'Fotos y novedades de la emisora.', url: SOCIAL.instagram, externo: true },
+  // Pendientes de que existan los shows:
+  // { nombre: 'Spotify', texto: 'Los dos magacines en Spotify.', url: 'https://open.spotify.com/show/…', externo: true },
+  // { nombre: 'Apple Podcasts', texto: 'Los dos magacines en Apple Podcasts.', url: 'https://podcasts.apple.com/…', externo: true },
+];
+
+/**
  * Canales de contacto. Deja en null lo que no exista: la página omite la fila
  * en lugar de mostrar un dato de relleno.
  */
@@ -125,6 +148,7 @@ export const NAV_ITEMS = [
     href: '/quienes-somos',
     label: 'Emisora',
     children: [
+      { href: '/biblioteca', label: 'Biblioteca audiovisual' },
       { href: '/quienes-somos', label: 'Quiénes somos' },
       { href: '/programacion', label: 'Programación' },
       { href: '/equipo', label: 'Equipo' },

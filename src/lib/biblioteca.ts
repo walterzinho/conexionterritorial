@@ -1,0 +1,146 @@
+/**
+ * Biblioteca audiovisual del portal: podcast (sincronizados desde AzuraCast por
+ * `scripts/sync-podcast.mjs` → `src/data/podcast.json`) y videos propios
+ * (pestaña «Videos» del Sheet → `scripts/publicar-videos.mjs` → `src/data/videos.json`).
+ *
+ * El build lee solo los JSON; ninguna página depende de la red.
+ */
+import podcastCrudo from '../data/podcast.json';
+import videosCrudo from '../data/videos.json';
+
+export interface ProgramaPodcast {
+  id: string | number;
+  slug: string;
+  nombre: string;
+  descripcion?: string;
+  /** Quién produce el programa (ANUC La Palma / CorpoActúa). */
+  produce?: string;
+  /** URL o ruta de la portada cuadrada del podcast. */
+  arte?: string;
+  /** URL del RSS de AzuraCast para el programa. */
+  feedUrl?: string;
+}
+
+export interface EpisodioPodcast {
+  id: string;
+  /** Ancla de la fila en /biblioteca/ (`#ep-<slug>`). */
+  slug: string;
+  /** Slug del programa. */
+  programa: string;
+  programaNombre: string;
+  produce?: string;
+  titulo: string;
+  descripcion?: string;
+  /** Fecha de publicación, ISO (YYYY-MM-DD). */
+  fecha: string;
+  /** Duración en segundos (si se conoce). */
+  duracion?: number | null;
+  /** URL del audio (AzuraCast). */
+  audio: string;
+  /** Arte propio del episodio; si falta se usa la portada del programa. */
+  arte?: string;
+  numero?: number | null;
+  temporada?: number | null;
+}
+
+export interface VideoBiblioteca {
+  id: string;
+  plataforma: 'youtube' | 'tiktok';
+  videoId: string;
+  url: string;
+  titulo: string;
+  descripcion?: string;
+  programa?: string;
+  fecha: string;
+  /** Ruta local de la miniatura de 640 px URL (la de 320 se deriva con `-320.webp`). */
+  miniatura?: string;
+}
+
+/** Color de acento por programa (paleta tierra). */
+export const COLOR_PROGRAMA: Record<string, string> = {
+  'magazin-campesinos-en-accion': '#c08a2e',
+  'magazin-region-activa': '#4a5d3a',
+};
+export const colorDePrograma = (slug: string): string => COLOR_PROGRAMA[slug] ?? '#a63d1f';
+
+/** Portadas locales por programa (respaldo cuando el JSON todavía no trae `arte`). */
+export const PORTADA_PROGRAMA: Record<string, { grande: string; mini: string }> = {
+  'magazin-campesinos-en-accion': {
+    grande: '/biblioteca/portadas/magazin-campesinos-en-accion-640.webp',
+    mini: '/biblioteca/portadas/magazin-campesinos-en-accion-160.webp',
+  },
+  'magazin-region-activa': {
+    grande: '/biblioteca/portadas/magazin-region-activa-640.webp',
+    mini: '/biblioteca/portadas/magazin-region-activa-160.webp',
+  },
+};
+const PORTADA_DEFECTO = '/biblioteca/portadas/magazin-campesinos-en-accion-640.webp';
+
+/** Portada grande (tarjetas de destacados) de un episodio. */
+export const portadaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte'>): string =>
+  e.arte || PORTADA_PROGRAMA[e.programa]?.grande || PORTADA_DEFECTO;
+
+/** Miniatura (filas de la lista) de un episodio. */
+export const miniaturaDe = (e: Pick<EpisodioPodcast, 'programa' | 'arte'>): string =>
+  PORTADA_PROGRAMA[e.programa]?.mini || e.arte || PORTADA_DEFECTO;
+
+/** Miniatura de 320 px de un video (si existe la de 640). */
+export const miniaturaVideo = (v: Pick<VideoBiblioteca, 'miniatura'>, tamano: 320 | 640 = 640): string =>
+  (v.miniatura ?? '').replace(/-640\.webp$/, `-${tamano}.webp`);
+
+const porFechaDesc = <T extends { fecha?: string }>(lista: T[]): T[] =>
+  [...lista].sort((a, b) => String(b.fecha ?? '').localeCompare(String(a.fecha ?? '')));
+
+export interface DatosPodcast {
+  actualizado: string | null;
+  programas: ProgramaPodcast[];
+  episodios: EpisodioPodcast[];
+}
+
+/** Podcast de la biblioteca; los episodios siempre vienen de más reciente a más viejo. */
+export function getPodcast(): DatosPodcast {
+  const crudo = podcastCrudo as DatosPodcast;
+  return {
+    actualizado: crudo.actualizado ?? null,
+    programas: crudo.programas ?? [],
+    episodios: porFechaDesc(crudo.episodios ?? []),
+  };
+}
+
+export interface DatosVideos {
+  actualizado: string | null;
+  videos: VideoBiblioteca[];
+}
+
+/** Videos de la biblioteca, de más reciente a más viejo. */
+export function getVideos(): DatosVideos {
+  const crudo = videosCrudo as DatosVideos;
+  return { actualizado: crudo.actualizado ?? null, videos: porFechaDesc(crudo.videos ?? []) };
+}
+
+/** Programas que tienen al menos un episodio (para los chips de filtro). */
+export function programasConEpisodios(episodios: EpisodioPodcast[]): { slug: string; nombre: string }[] {
+  const vistos = new Map<string, { slug: string; nombre: string }>();
+  for (const e of episodios) if (!vistos.has(e.programa)) vistos.set(e.programa, { slug: e.programa, nombre: e.programaNombre });
+  return [...vistos.values()];
+}
+
+/** 3725 → «1:02:05» · 245 → «4:05» · vacío si no hay dato. */
+export function formatoDuracion(seg?: number | null): string {
+  if (!seg || !Number.isFinite(seg) || seg <= 0) return '';
+  const s = Math.round(seg);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return h
+    ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+    : `${m}:${String(r).padStart(2, '0')}`;
+}
+
+/** «2026-12-20» → «20 de diciembre de 2026» (fecha corta en es-CO). */
+export function fechaCorta(iso?: string): string {
+  if (!iso) return '';
+  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+}

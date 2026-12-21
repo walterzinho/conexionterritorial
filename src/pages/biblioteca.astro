@@ -1,0 +1,1161 @@
+---
+/**
+ * Biblioteca audiovisual de Voces Campesinas.
+ * Una sola página: podcast (destacados + lista con reproductor), videos propios
+ * (YouTube/TikTok, iframe solo al hacer clic) y canales de la emisora.
+ *
+ * Datos: src/data/podcast.json (lo escribe scripts/sync-podcast.mjs desde AzuraCast)
+ * y src/data/videos.json (lo escribe scripts/publicar-videos.mjs desde la hoja «Videos»).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CANALES, SITE_TITLE, SITE_URL } from '../consts';
+import {
+  getPodcast,
+  getVideos,
+  programasConEpisodios,
+  portadaDe,
+  miniaturaDe,
+  miniaturaVideo,
+  formatoDuracion,
+  fechaCorta,
+  colorDePrograma,
+  PORTADA_PROGRAMA,
+} from '../lib/biblioteca';
+
+const { episodios } = getPodcast();
+const { videos } = getVideos();
+const destacados = episodios.slice(0, 4);
+const filtros = programasConEpisodios(episodios);
+const canales = CANALES.filter((c) => c.url);
+const descripcion =
+  'La biblioteca audiovisual de Voces Campesinas: los podcast de Magazín Campesinos en Acción y Magazín Región Activa, los videos de la emisora y todos sus canales para escucharla.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Biblioteca audiovisual',
+  description: descripcion,
+  url: `${SITE_URL}/biblioteca/`,
+  isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: SITE_URL },
+  ...(episodios.length
+    ? {
+        mainEntity: {
+          '@type': 'ItemList',
+          name: 'Podcast de Voces Campesinas',
+          itemListElement: episodios.slice(0, 10).map((e, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'PodcastEpisode',
+              name: e.titulo,
+              url: `${SITE_URL}/biblioteca/#ep-${e.slug}`,
+              ...(e.fecha ? { datePublished: e.fecha } : {}),
+              ...(e.duracion ? { timeRequired: `PT${Math.round(e.duracion)}S` } : {}),
+              partOfSeries: { '@type': 'PodcastSeries', name: e.programaNombre },
+            },
+          })),
+        },
+      }
+    : {}),
+};
+const portadasEspera = Object.entries(PORTADA_PROGRAMA);
+---
+
+<BaseLayout title="Biblioteca audiovisual" description={descripcion} currentPath="/biblioteca/" jsonLd={jsonLd}>
+  <header class="bib-hero">
+    <div class="container">
+      <p class="bib-kicker">Voces Campesinas</p>
+      <h1 class="bib-h1">Biblioteca audiovisual</h1>
+      <p class="bib-intro">
+        Los podcast de los magacines, los videos de la emisora y todos los canales para escucharla, en un solo lugar.
+      </p>
+      <nav class="bib-anclas" aria-label="Secciones de la biblioteca">
+        <a href="#podcast">Podcast</a>
+        <a href="#videos">Videos</a>
+        <a href="#canales">Dónde escucharnos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container bib-cuerpo">
+    <section class="bib-seccion" id="podcast" aria-labelledby="t-podcast">
+      <div class="bib-cab">
+        <h2 id="t-podcast" class="bib-h2">Podcast</h2>
+        <p class="bib-nota">Magazín Campesinos en Acción · Magazín Región Activa</p>
+      </div>
+
+      {episodios.length > 0 ? (
+        <>
+          <h3 class="bib-sub">Últimos episodios</h3>
+          <div class="pod-dest">
+            {destacados.map((e) => (
+              <article class="pod-card" data-ep={e.slug}>
+                <div class="pod-card-art">
+                  <img
+                    src={portadaDe(e)}
+                    alt={`Portada de ${e.programaNombre}`}
+                    width="640"
+                    height="640"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="pod-card-cuerpo">
+                  <p class="pod-prog" style={`--pc:${colorDePrograma(e.programa)}`}>{e.programaNombre}</p>
+                  <h4 class="pod-card-tit">{e.titulo}</h4>
+                  <p class="pod-card-meta">
+                    {e.produce ? `${e.produce} · ` : ''}{fechaCorta(e.fecha)}{formatoDuracion(e.duracion) ? ` · ${formatoDuracion(e.duracion)}` : ''}
+                  </p>
+                  <button
+                    type="button"
+                    class="js-play pod-btn"
+                    data-audio={e.audio}
+                    data-titulo={e.titulo}
+                    data-prog={e.programaNombre}
+                    data-arte={portadaDe(e)}
+                    data-slug={e.slug}
+                    data-etiqueta="Escuchar"
+                    aria-pressed="false"
+                    aria-label={`Escuchar ${e.titulo}`}
+                  >
+                    <span class="js-play-ic" aria-hidden="true">▶</span>
+                    <span class="js-play-tx">Escuchar</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="pod-cabecera">
+            <h3 class="bib-sub">Todos los episodios</h3>
+            {filtros.length > 1 && (
+              <div class="pod-filtros" role="group" aria-label="Filtrar episodios por programa">
+                <button type="button" class="pod-chip js-filtro" data-filtro="todos" aria-pressed="true">Todos</button>
+                {filtros.map((p) => (
+                  <button
+                    type="button"
+                    class="pod-chip js-filtro"
+                    data-filtro={p.slug}
+                    aria-pressed="false"
+                    style={`--pc:${colorDePrograma(p.slug)}`}
+                  >
+                    {p.nombre}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <ol class="pod-lista">
+            {episodios.map((e) => (
+              <li class="ep" id={`ep-${e.slug}`} data-programa={e.programa}>
+                <img
+                  class="ep-art"
+                  src={miniaturaDe(e)}
+                  width="88"
+                  height="88"
+                  alt={`Portada de ${e.programaNombre}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="ep-info">
+                  <p class="ep-prog" style={`--pc:${colorDePrograma(e.programa)}`}>
+                    {e.programaNombre}{e.produce ? ` · ${e.produce}` : ''}
+                  </p>
+                  <h4 class="ep-tit">{e.titulo}</h4>
+                  <p class="ep-meta">
+                    {fechaCorta(e.fecha)}{formatoDuracion(e.duracion) ? ` · ${formatoDuracion(e.duracion)}` : ''}
+                  </p>
+                  {e.descripcion && (
+                    <details class="ep-mas">
+                      <summary>Ver más</summary>
+                      <p>{e.descripcion}</p>
+                    </details>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  class="js-play ep-play"
+                  data-audio={e.audio}
+                  data-titulo={e.titulo}
+                  data-prog={e.programaNombre}
+                  data-arte={portadaDe(e)}
+                  data-slug={e.slug}
+                  aria-pressed="false"
+                  aria-label={`Escuchar ${e.titulo}`}
+                >
+                  <span class="js-play-ic" aria-hidden="true">▶</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <div class="bib-vacio">
+          <p class="bib-vacio-t">Estamos cargando los primeros episodios.</p>
+          <p>
+            Aquí van a estar los pregrabados de los dos magacines. La lista aparece en cuanto se publique el primer episodio.
+          </p>
+          <div class="bib-vacio-artes">
+            {portadasEspera.map(([slug, p]) => (
+              <figure>
+                <img src={p.grande} width="640" height="640" alt="" loading="lazy" decoding="async" />
+                <figcaption>{slug.includes('campesinos') ? 'Magazín Campesinos en Acción' : 'Magazín Región Activa'}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    <section class="bib-seccion" id="videos" aria-labelledby="t-videos">
+      <div class="bib-cab">
+        <h2 id="t-videos" class="bib-h2">Videos</h2>
+        <p class="bib-nota">YouTube y TikTok</p>
+      </div>
+
+      {videos.length > 0 ? (
+        <div class="vid-grid">
+          {videos.map((v) => (
+            <article class="vid" id={`video-${v.id}`} data-plataforma={v.plataforma}>
+              <div class="vid-marco">
+                {v.miniatura ? (
+                  <img
+                    class="vid-poster"
+                    src={miniaturaVideo(v, 640)}
+                    srcset={`${miniaturaVideo(v, 320)} 320w, ${miniaturaVideo(v, 640)} 640w`}
+                    sizes="(max-width: 640px) 92vw, 320px"
+                    alt=""
+                    width="640"
+                    height={v.plataforma === 'tiktok' ? 1138 : 360}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="vid-sinfoto" aria-hidden="true">▶</span>
+                )}
+                {v.videoId && (
+                  <button
+                    type="button"
+                    class="js-video vid-btn"
+                    data-plataforma={v.plataforma}
+                    data-videoid={v.videoId}
+                    aria-label={`Reproducir ${v.titulo}`}
+                  >
+                    ▶
+                  </button>
+                )}
+              </div>
+              <div class="vid-info">
+                <p class="vid-plat">
+                  {v.plataforma === 'youtube' ? 'YouTube' : 'TikTok'}{v.fecha ? ` · ${fechaCorta(v.fecha)}` : ''}
+                </p>
+                <h4 class="vid-tit">{v.titulo}</h4>
+                {v.descripcion && <p class="vid-desc">{v.descripcion}</p>}
+                <a class="vid-enlace" href={v.url} target="_blank" rel="noopener">
+                  Ver en {v.plataforma === 'youtube' ? 'YouTube' : 'TikTok'} ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="bib-vacio">
+          <p class="bib-vacio-t">Pronto, los videos de la emisora aquí.</p>
+          <p>
+            Estamos organizando los videos del canal de YouTube y de TikTok para tenerlos en un solo lugar, y se puedan ver sin salir del portal.
+          </p>
+        </div>
+      )}
+    </section>
+
+    <section class="bib-seccion" id="canales" aria-labelledby="t-canales">
+      <div class="bib-cab">
+        <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
+        <p class="bib-nota">Señal en vivo y canales de la emisora</p>
+      </div>
+      <div class="can-grid">
+        {canales.map((c) => (
+          <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class="can-nombre">{c.nombre}</span>
+            <span class="can-texto">{c.texto}</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <p class="solo-lectores" id="rep-aviso" aria-live="polite"></p>
+
+  <div class="rep" id="rep" hidden>
+    <audio id="rep-audio" preload="none"></audio>
+    <div class="rep-in">
+      <img id="rep-art" class="rep-art" alt="" width="46" height="46" />
+      <div class="rep-txt">
+        <span id="rep-prog" class="rep-prog"></span>
+        <strong id="rep-titulo" class="rep-titulo"></strong>
+      </div>
+      <button type="button" id="rep-toggle" class="rep-btn" aria-label="Reproducir">▶</button>
+      <div class="rep-barra">
+        <input
+          type="range"
+          id="rep-seek"
+          class="rep-seek"
+          min="0"
+          max="100"
+          value="0"
+          step="1"
+          aria-label="Avanzar o retroceder en el episodio"
+        />
+        <span id="rep-tiempo" class="rep-tiempo">0:00</span>
+      </div>
+      <button type="button" id="rep-cerrar" class="rep-cerrar" aria-label="Cerrar el reproductor">✕</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Portada de la página */
+  .bib-hero {
+    background:
+      radial-gradient(900px 340px at 88% -10%, rgba(192, 138, 46, 0.34), transparent 60%),
+      linear-gradient(135deg, var(--ink) 0%, #33251d 55%, var(--terracota-osc) 100%);
+    color: var(--paper);
+    padding: 2.6rem 0 2.3rem;
+  }
+  .bib-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: none;
+    color: var(--ocre-claro);
+    margin: 0 0 0.5rem;
+  }
+  .bib-h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+    color: #fdfaf4;
+  }
+  .bib-intro {
+    margin: 0.7rem 0 1.1rem;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(247, 243, 236, 0.88);
+  }
+  .bib-anclas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .bib-anclas a {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--paper);
+    border: 1px solid rgba(247, 243, 236, 0.38);
+    border-radius: 999px;
+    padding: 0.34rem 0.85rem;
+    background: rgba(28, 25, 23, 0.25);
+  }
+  .bib-anclas a:hover {
+    background: var(--ocre);
+    border-color: var(--ocre);
+    color: var(--ink);
+  }
+
+  .bib-cuerpo {
+    padding-top: 0.6rem;
+    padding-bottom: 2.5rem;
+  }
+  .bib-seccion {
+    padding-top: 2rem;
+    scroll-margin-top: 96px;
+  }
+  .bib-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    border-bottom: 2px solid var(--green-700);
+    padding-bottom: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .bib-h2 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+  }
+  .bib-nota {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--gray-500);
+    font-weight: 600;
+  }
+  .bib-sub {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--green-800);
+    margin: 1.1rem 0 0.65rem;
+  }
+
+  .bib-vacio {
+    background: var(--white);
+    border: 1px dashed var(--gray-300);
+    border-radius: 12px;
+    padding: 1.4rem 1.3rem;
+    color: var(--gray-700);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .bib-vacio-t {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin: 0 0 0.3rem;
+  }
+  .bib-vacio p {
+    margin: 0 0 0.4rem;
+    max-width: 70ch;
+  }
+  .bib-vacio-artes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.9rem;
+  }
+  .bib-vacio-artes figure {
+    margin: 0;
+    width: 150px;
+  }
+  .bib-vacio-artes img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .bib-vacio-artes figcaption {
+    margin-top: 0.35rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    line-height: 1.3;
+  }
+
+  /* Podcast: destacados */
+  .pod-dest {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
+    gap: 1rem;
+  }
+  .pod-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 26, 20, 0.07);
+  }
+  .pod-card-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+  .pod-card-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.75rem 0.85rem 0.9rem;
+    flex: 1;
+  }
+  .pod-prog {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--pc, var(--green-700));
+  }
+  .pod-card-tit {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .pod-card-meta {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--gray-500);
+  }
+  .pod-btn {
+    margin-top: auto;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--terracota);
+    background: var(--paper);
+    color: var(--terracota-osc);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 0.42rem 0.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .pod-btn:hover {
+    background: var(--terracota);
+    color: #fff;
+  }
+  .pod-btn.sonando {
+    background: var(--terracota);
+    color: #fff;
+  }
+
+  /* Podcast: lista */
+  .pod-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .pod-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .pod-chip {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--gray-300);
+    background: var(--white);
+    color: var(--gray-700);
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .pod-chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .pod-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ep {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    gap: 0.9rem;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 0.7rem 0.8rem;
+    scroll-margin-top: 110px;
+  }
+  .ep[hidden] {
+    display: none !important;
+  }
+  .ep-art {
+    width: 88px;
+    height: 88px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    background: var(--gray-100);
+  }
+  .ep-info {
+    min-width: 0;
+  }
+  .ep-prog {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--pc, var(--green-700));
+  }
+  .ep-tit {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .ep-meta {
+    margin: 0.2rem 0 0;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+  }
+  .ep-mas {
+    margin-top: 0.3rem;
+  }
+  .ep-mas summary {
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  .ep-mas p {
+    margin: 0.4rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    max-width: 74ch;
+  }
+  .ep-play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: var(--terracota);
+    color: #fff;
+    font-size: 1.05rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(166, 61, 31, 0.35);
+  }
+  .ep-play:hover,
+  .ep-play.sonando {
+    background: var(--terracota-osc);
+  }
+
+  /* Videos */
+  .vid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .vid {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 26, 20, 0.07);
+  }
+  .vid-marco {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .vid[data-plataforma='tiktok'] .vid-marco {
+    aspect-ratio: 9 / 16;
+    max-height: 520px;
+  }
+  .vid-marco img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .vid-marco iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .vid-sinfoto {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(247, 243, 236, 0.5);
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--ink) 0%, #3a2a20 100%);
+  }
+  .vid-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: rgba(28, 25, 23, 0.62);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 4px;
+  }
+  .vid-btn:hover {
+    background: var(--terracota);
+    border-color: var(--terracota);
+  }
+  .vid-info {
+    padding: 0.7rem 0.85rem 0.85rem;
+  }
+  .vid-plat {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--terracota);
+  }
+  .vid-tit {
+    margin: 0.15rem 0 0.25rem;
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .vid-desc {
+    margin: 0 0 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--gray-600);
+  }
+  .vid-enlace {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--green-700);
+    text-decoration: none;
+  }
+  .vid-enlace:hover {
+    text-decoration: underline;
+  }
+
+  /* Canales */
+  .can-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+  }
+  .can {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-decoration: none;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--ocre);
+    border-radius: 10px;
+    padding: 0.8rem 2rem 0.8rem 0.9rem;
+    color: inherit;
+  }
+  .can:hover {
+    border-left-color: var(--terracota);
+    box-shadow: 0 3px 12px rgba(15, 26, 20, 0.1);
+  }
+  .can-nombre {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .can-texto {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--gray-600);
+  }
+  .can-flecha {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--terracota);
+    font-weight: 700;
+  }
+
+  /* Reproductor fijo (va por encima de la barra de la señal en vivo, 72 px) */
+  .rep {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    z-index: 990;
+    background: var(--ink);
+    color: var(--paper);
+    border-top: 2px solid var(--ocre);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
+  }
+  .rep[hidden] {
+    display: none !important;
+  }
+  .rep-in {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .rep-art {
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #33302c;
+  }
+  .rep-txt {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .rep-prog {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--ocre-claro);
+  }
+  .rep-titulo {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rep-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: var(--terracota);
+    color: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rep-btn:hover {
+    background: var(--terracota-osc);
+  }
+  .rep-barra {
+    flex: 0 1 250px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .rep-seek {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--ocre);
+    cursor: pointer;
+  }
+  .rep-tiempo {
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: rgba(247, 243, 236, 0.85);
+  }
+  .rep-cerrar {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 0.35rem 0.2rem;
+    flex-shrink: 0;
+  }
+  .rep-cerrar:hover {
+    color: #fff;
+  }
+
+  @media (max-width: 760px) {
+    .ep {
+      grid-template-columns: 68px minmax(0, 1fr) auto;
+      gap: 0.7rem;
+    }
+    .ep-art {
+      width: 68px;
+      height: 68px;
+    }
+    .ep-tit {
+      font-size: 0.95rem;
+    }
+    .ep-play {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .bib-hero {
+      padding: 2rem 0 1.7rem;
+    }
+    .rep-in {
+      flex-wrap: wrap;
+      row-gap: 0.35rem;
+      padding: 0.5rem 0.8rem 0.55rem;
+    }
+    .rep-art {
+      display: none;
+    }
+    .rep-barra {
+      order: 5;
+      flex: 1 1 100%;
+    }
+    .vid-grid {
+      grid-template-columns: 1fr;
+    }
+    .vid[data-plataforma='tiktok'] .vid-marco {
+      max-height: 78vh;
+    }
+  }
+</style>
+
+<script>
+  type DatosEpisodio = { audio: string; titulo: string; prog: string; arte: string; slug: string };
+
+  const fmtTiempo = (s: number): string => {
+    if (!Number.isFinite(s) || s < 0) return '0:00';
+    const total = Math.floor(s);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const r = total % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+  };
+
+  function iniciarBiblioteca() {
+    const rep = document.getElementById('rep');
+    const audio = document.getElementById('rep-audio') as HTMLAudioElement | null;
+    if (!rep || !audio) return;
+    if (rep.dataset.listo === '1') return;
+    rep.dataset.listo = '1';
+
+    const art = document.getElementById('rep-art') as HTMLImageElement | null;
+    const prog = document.getElementById('rep-prog');
+    const titulo = document.getElementById('rep-titulo');
+    const toggle = document.getElementById('rep-toggle') as HTMLButtonElement | null;
+    const seek = document.getElementById('rep-seek') as HTMLInputElement | null;
+    const tiempo = document.getElementById('rep-tiempo');
+    const cerrar = document.getElementById('rep-cerrar') as HTMLButtonElement | null;
+    const aviso = document.getElementById('rep-aviso');
+    let actual: DatosEpisodio | null = null;
+
+    const pintarBotones = (slug: string | null, sonando: boolean) => {
+      document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
+        const activo = !!slug && b.dataset.slug === slug && sonando;
+        b.classList.toggle('sonando', activo);
+        const ic = b.querySelector('.js-play-ic');
+        if (ic) ic.textContent = activo ? '❚❚' : '▶';
+        const tx = b.querySelector('.js-play-tx');
+        if (tx) tx.textContent = activo ? 'Pausar' : b.dataset.etiqueta || 'Escuchar';
+        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+    };
+
+    const datosDe = (b: HTMLButtonElement): DatosEpisodio | null => {
+      if (!b.dataset.audio) return null;
+      return {
+        audio: b.dataset.audio,
+        titulo: b.dataset.titulo || '',
+        prog: b.dataset.prog || '',
+        arte: b.dataset.arte || '',
+        slug: b.dataset.slug || '',
+      };
+    };
+
+    const cargar = (d: DatosEpisodio, reproducir: boolean) => {
+      rep.hidden = false;
+      if (art) {
+        art.src = d.arte;
+        art.alt = '';
+      }
+      if (prog) prog.textContent = d.prog;
+      if (titulo) titulo.textContent = d.titulo;
+      if (seek) {
+        seek.max = '100';
+        seek.value = '0';
+      }
+      if (tiempo) tiempo.textContent = '0:00';
+      audio.src = d.audio;
+      if (titulo) audio.title = d.titulo;
+      if (aviso) aviso.textContent = '';
+      if (reproducir) {
+        // Si la señal en vivo está sonando, se detiene (su botón lleva la clase playing).
+        const btnVivo = document.getElementById('playPauseBtn');
+        if (btnVivo && btnVivo.classList.contains('playing')) (btnVivo as HTMLButtonElement).click();
+        audio.play().catch(() => {
+          if (aviso) aviso.textContent = 'No se pudo reproducir el episodio. Inténtalo de nuevo.';
+        });
+      }
+    };
+
+    const reproducirBoton = (b: HTMLButtonElement) => {
+      const d = datosDe(b);
+      if (!d) return;
+      if (actual && actual.slug === d.slug) {
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+        return;
+      }
+      actual = d;
+      cargar(d, true);
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
+      b.addEventListener('click', () => reproducirBoton(b));
+    });
+
+    audio.addEventListener('play', () => {
+      if (toggle) {
+        toggle.textContent = '❚❚';
+        toggle.setAttribute('aria-label', 'Pausar');
+      }
+      if (aviso) aviso.textContent = '';
+      if (actual) pintarBotones(actual.slug, true);
+    });
+    audio.addEventListener('pause', () => {
+      if (toggle) {
+        toggle.textContent = '▶';
+        toggle.setAttribute('aria-label', 'Reproducir');
+      }
+      if (actual) pintarBotones(actual.slug, false);
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      if (seek) {
+        seek.max = String(Math.max(1, Math.floor(audio.duration || 0)));
+        seek.value = '0';
+      }
+      if (tiempo) tiempo.textContent = `0:00 / ${fmtTiempo(audio.duration || 0)}`;
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (seek && audio.duration) seek.value = String(Math.floor(audio.currentTime));
+      if (tiempo) tiempo.textContent = `${fmtTiempo(audio.currentTime)} / ${fmtTiempo(audio.duration || 0)}`;
+    });
+    audio.addEventListener('ended', () => {
+      if (!actual) return;
+      const filas = [...document.querySelectorAll<HTMLElement>('.ep')].filter((li) => !li.hidden);
+      const i = filas.findIndex((li) => li.id === `ep-${actual!.slug}`);
+      const siguiente = filas[i + 1] ?? filas[0];
+      const btn = siguiente?.querySelector<HTMLButtonElement>('.js-play');
+      if (btn && btn.dataset.slug !== actual.slug) reproducirBoton(btn);
+    });
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        if (!audio.src) return;
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      });
+    }
+    if (seek) {
+      seek.addEventListener('input', () => {
+        if (audio.duration) audio.currentTime = Number(seek.value);
+      });
+    }
+    if (cerrar) {
+      cerrar.addEventListener('click', () => {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        rep.hidden = true;
+        actual = null;
+        pintarBotones(null, false);
+      });
+    }
+
+    // Filtros por programa
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.js-filtro')];
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filtro || 'todos';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        document.querySelectorAll<HTMLElement>('.ep').forEach((li) => {
+          li.hidden = f !== 'todos' && li.dataset.programa !== f;
+        });
+      });
+    });
+
+    // Videos: el iframe solo se crea al pulsar ▶
+    document.querySelectorAll<HTMLButtonElement>('.js-video').forEach((b) => {
+      b.addEventListener('click', () => {
+        const marco = b.closest('.vid-marco');
+        const id = b.dataset.videoid || '';
+        if (!marco || !id) return;
+        const ifr = document.createElement('iframe');
+        ifr.src =
+          b.dataset.plataforma === 'youtube'
+            ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`
+            : `https://www.tiktok.com/embed/v2/${id}`;
+        ifr.title = (b.getAttribute('aria-label') || 'Video').replace(/^Reproducir\s+/, '');
+        ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        ifr.setAttribute('allowfullscreen', '');
+        marco.replaceChildren(ifr);
+      });
+    });
+
+    // Si se vuelve a encender la señal en vivo, el podcast se pausa
+    const vivo = document.getElementById('audioElement') as HTMLAudioElement | null;
+    if (vivo && vivo.dataset.podcastPausa !== '1') {
+      vivo.dataset.podcastPausa = '1';
+      vivo.addEventListener('play', () => {
+        if (!audio.paused) audio.pause();
+      });
+    }
+
+    // Enlaces compartidos tipo /biblioteca/#ep-<slug>: deja el episodio cargado (sin autoplay)
+    if (location.hash.startsWith('#ep-') && !actual) {
+      const li = document.getElementById(location.hash.slice(1));
+      const btn = li?.querySelector<HTMLButtonElement>('.js-play');
+      const d = btn ? datosDe(btn) : null;
+      if (d) {
+        actual = d;
+        cargar(d, false);
+        setTimeout(() => li?.scrollIntoView({ block: 'center' }), 80);
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', iniciarBiblioteca);
+</script>

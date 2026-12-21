@@ -679,3 +679,24 @@ y que la biblioteca muestre las de episodio.
 - Para AzuraCast: los PNG de programa (253 y 224 KB, 1400×1400) se pueden subir como arte del podcast; los
   PNG de cada episodio, como arte de episodio en AzuraCast (para que el RSS/Spotify lo use). La
   biblioteca ya muestra las portadas de episodio aunque no se suban a AzuraCast.
+
+### Segunda composición para Región Activa (21/12/2026)
+
+El usuario pidió mejorar las portadas de Región Activa y que no se parecieran a las de Campesinos en
+Acción, con otra composición para aprobar. Se le mostraron tres opciones (en `.borrador/`, ya borradas):
+A «Atardecer en ondas» (azul petróleo, sol coral, antena con ondas), B «Disco y calidez» (terracota con
+disco mostaza, título a la derecha y tarjeta crema) y C «Día claro» (crema, aves, montañas verdes).
+Aprobó la **B, solo para Región Activa**; Campesinos se queda con su composición de campos.
+
+`scripts/portadas-biblioteca.mjs` maneja ahora dos estilos por programa (`estilo: 'campos' | 'disco'`):
+- `campos` (Magazín Campesinos en Acción): igual que antes (cielo ocre, sol, lomas, nombre a la
+  izquierda, productor debajo y título en banda oscura). PNG 253 KB (programa) y 255 KB (episodio).
+- `disco` (Magazín Región Activa): fondo terracota en diagonal (#83381c → #5a2312 → #2a1009), halos y
+  trama de puntos, disco mostaza de 268 px de radio con surcos y brillo, nombre a la derecha (`x=668`,
+  168 px), pastilla «Produce: CorpoActúa» y tarjeta crema con el título del episodio. PNG 223 KB
+  (programa) y 216 KB (episodio), 1400×1400 con paleta + WebP 640/160. Los programas desconocidos siguen
+  usando `campos`.
+Comprobado tras `npm run portadas` y `npm run build`: las tarjetas de /biblioteca/ usan la portada nueva
+de Región Activa (`/biblioteca/portadas/episodios/que-valores-fortalecen-las-comunidades-640.webp`,
+640 px) y el bloque Podcast de la portada su `-160.webp`; Campesinos no cambió. Sin desbordes
+(1265/1280).

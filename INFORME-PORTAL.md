@@ -455,7 +455,7 @@ principal; si GA4 entra desde el primer día.
 
 **Decisión del usuario:** sección única `/biblioteca/` llamada «Biblioteca audiovisual»; en el menú va dentro de
 **Emisora ▾** como primer ítem. Sin fichas ni páginas por episodio: arriba **Destacados** (4 tarjetas con los
-últimos episodios de los dos magacines) y abajo **la lista** en orden de fecha descendente, con chips para
+últimos episodios de los dos magazines) y abajo **la lista** en orden de fecha descendente, con chips para
 filtrar por programa y «Ver más» desplegable; un **reproductor fijo** abajo (encima de la barra de la señal en
 vivo, que mide 72 px) reproduce lo que se elija sin salir de la página. Los podcast los almacena AzuraCast
 (MP3 mono 128 kbps, podcast sincronizado con la playlist del programa) y de ahí se alimenta el JSON; nada de
@@ -478,7 +478,7 @@ también tiene el bloque **Dónde escucharnos** (señal en vivo + YouTube, TikTo
   (`{ actualizado: null, programas/episodios/videos: [] }`): la página muestra los estados vacíos y la portada
   queda como antes (Personajes a todo el ancho). No se inventaron datos.
 - `scripts/portadas-biblioteca.mjs` — genera en `public/biblioteca/portadas/` los PNG 1400×1400 (para
-  AzuraCast y el RSS) y los WebP de 640 y 160 px de los dos magacines (misma paleta y tipografía de la
+  AzuraCast y el RSS) y los WebP de 640 y 160 px de los dos magazines (misma paleta y tipografía de la
   parrilla; leyenda «Biblioteca audiovisual»).
 - `scripts/publicar-videos.mjs` (`npm run videos[:aplicar]`, `--fila N`, `--forzar`) — lee la hoja `Videos`,
   resuelve el id de YouTube (watch/shorts/live/youtu.be) o TikTok (incluido enlace corto), pide título y

@@ -3,7 +3,7 @@
 > Reemplaza al plan «Biblioteca sonora» (20/12/2026, primera versión). Decidido con el usuario el 20/12/2026.
 > **Pendiente de aprobación: no se ha ejecutado nada.**
 
-**Meta:** una sola página `/biblioteca/` —la **Biblioteca audiovisual** de Voces Campesinas— que reúne los podcast de los dos magacines (servidos y administrados desde AzuraCast), los videos propios de YouTube y TikTok, y los canales de la emisora, con reproductor propio y sin fichas por episodio.
+**Meta:** una sola página `/biblioteca/` —la **Biblioteca audiovisual** de Voces Campesinas— que reúne los podcast de los dos magazines (servidos y administrados desde AzuraCast), los videos propios de YouTube y TikTok, y los canales de la emisora, con reproductor propio y sin fichas por episodio.
 
 **Arquitectura:** AzuraCast es el almacén y la fuente de los podcast (un solo archivo sirve para emitir y para la biblioteca); un script de sincronización baja la lista por la API pública de AzuraCast a `src/data/podcast.json` y el portal construye la página desde ese JSON. Los videos salen de una pestaña nueva del Sheet («Videos») por un script que resuelve título y miniatura por oEmbed y las guarda locales; los canales son una constante del portal. Página estática Astro, sin backend propio, sin feeds propios, sin conversión de audio.
 
@@ -13,7 +13,7 @@
 
 ## Decisiones tomadas (usuario, 20/12/2026)
 
-1. **Una sola página `/biblioteca/`**, sin páginas por episodio ni por programa: arriba **Destacados** (4 tarjetas con los últimos episodios de los dos magacines), abajo **todos los episodios en lista**, en orden de subida (más reciente primero), con chips para filtrar por programa; cada fila con carátula, programa, quién produce, tema, fecha, duración y ▶; un solo **reproductor fijo abajo**.
+1. **Una sola página `/biblioteca/`**, sin páginas por episodio ni por programa: arriba **Destacados** (4 tarjetas con los últimos episodios de los dos magazines), abajo **todos los episodios en lista**, en orden de subida (más reciente primero), con chips para filtrar por programa; cada fila con carátula, programa, quién produce, tema, fecha, duración y ▶; un solo **reproductor fijo abajo**.
 2. **AzuraCast como almacén**: los pregrabados se suben una vez a AzuraCast en **MP3 mono 128 kbps** (~58 MB/h; 30 h ≈ 1,7 GB); un podcast por programa **sincronizado con una playlist de Media** (la del programa/emisión); AzuraCast genera el RSS que se usará para Spotify y YouTube.
 3. **Nombre: Biblioteca audiovisual**, en el menú dentro de **Emisora ▾** como primer ítem (cabe completo). La ruta es `/biblioteca/`.
 4. **Videos**: datos en una **pestaña «Videos» del Sheet**, mismo patrón que noticias.

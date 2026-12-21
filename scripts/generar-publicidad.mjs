@@ -96,7 +96,7 @@ const piezas = [
     svg: svgFranja({
       kicker: 'Programación',
       titulo: 'La parrilla de la semana',
-      sub: 'Magazínes, noticias, música y reemisiones del campo colombiano',
+      sub: 'Magazines, noticias, música y reemisiones del campo colombiano',
       cta: 'Ver parrilla',
       acento: TERRACOTA,
     }),

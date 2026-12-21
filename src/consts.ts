@@ -69,8 +69,8 @@ export const CANALES: Canal[] = [
   { nombre: 'Facebook', texto: 'Publicaciones y transmisiones en vivo.', url: SOCIAL.facebook, externo: true },
   { nombre: 'Instagram', texto: 'Fotos y novedades de la emisora.', url: SOCIAL.instagram, externo: true },
   // Pendientes de que existan los shows:
-  // { nombre: 'Spotify', texto: 'Los dos magacines en Spotify.', url: 'https://open.spotify.com/show/…', externo: true },
-  // { nombre: 'Apple Podcasts', texto: 'Los dos magacines en Apple Podcasts.', url: 'https://podcasts.apple.com/…', externo: true },
+  // { nombre: 'Spotify', texto: 'Los dos magazines en Spotify.', url: 'https://open.spotify.com/show/…', externo: true },
+  // { nombre: 'Apple Podcasts', texto: 'Los dos magazines en Apple Podcasts.', url: 'https://podcasts.apple.com/…', externo: true },
 ];
 
 /**

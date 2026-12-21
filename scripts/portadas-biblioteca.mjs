@@ -149,7 +149,7 @@ async function escribirPortada(base, cfg) {
   const maestro = await sharp(Buffer.from(svg(cfg)))
     .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
     .toBuffer();
-  await sharp(maestro).toFile(`${base}.png`);
+  await writeFile(`${base}.png`, maestro); // se escribe el PNG con paleta tal cual (no se re-codifica)
   for (const w of [640, 160]) {
     await sharp(maestro).resize({ width: w }).webp({ quality: 82 }).toFile(`${base}-${w}.webp`);
   }

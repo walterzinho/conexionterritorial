@@ -786,3 +786,22 @@ debe volver al terminar.
   la emisora (`vivoPausado`) y un `ended` la reanuda (`#vcPlay.on`, icono ❚❚); `/biblioteca/#ep-…` carga
   pausado, los chips filtran, el vídeo carga su iframe; en 390 el dúo se apila (327 px) y no hay
   desbordes (375/390). Build `01:46:01`.
+
+### «En otros directorios» en la biblioteca (2026/12/25)
+
+- **`src/data/directorios.json`**: 22 directorios y buscadores de radio en línea donde ya está listada
+  la emisora (Radio Garden, OnlineRadioBox, Caimán Stereo, EmisorasEnVivo.com.co, radio.menu,
+  myRadioGlobal, Raddios, Radio Browser, miradio.link, myTuner Radio, Radiotune.fm, Radios Colombianas,
+  Emisoras Colombianas, TuneIn, radio.net, Radiozin, Emisoras Colombianas Online, Radios.com.co,
+  Radio Barfi, RadioAll, RD-O y Colombia.com), con `nombre` y `url`. Sale del inventario
+  `Documentsoces-campesinas-directorios.md`: se dejó fuera «Sitio propio» (es el portal) y la fila
+  de radio-browser se apuntó a `https://www.radio-browser.info/` en lugar de la URL de su API.
+- **Dónde se muestra (y dónde no)**: solo en `/biblioteca/`, dentro de la sección `#canales`
+  («Dónde escucharnos»), como bloque «En otros directorios» con enlaces externos
+  (`target="_blank" rel="noopener"`). Por decisión del usuario **no** se repite en `/quienes-somos`
+  para no duplicar contenido. `CANALES` (`src/consts.ts`) sigue teniendo solo la señal en vivo y las
+  redes de la emisora.
+- **Comprobación**: los 23 enlaces del inventario respondieron 200; quedan por corregir en los
+  directorios (no urgente) la ubicación que muestran EmisorasEnVivo.com.co («Palmira»), TuneIn y
+  Raddios («Bogotá»), y el favicon vacío en el registro de Radio Browser (que ya tiene la URL
+  correcta `…/listen/vocescampesinas/radio.mp3`, MP3 128 y `lastcheckok: 1`).

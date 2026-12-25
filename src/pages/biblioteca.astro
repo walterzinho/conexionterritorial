@@ -9,6 +9,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CANALES, SITE_TITLE, SITE_URL } from '../consts';
+import directorios from '../data/directorios.json';
 import {
   getPodcast,
   getVideos,
@@ -279,8 +280,8 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
         <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
         <p class="bib-nota">
           {feeds.length
-            ? 'Señal en vivo, canales de la emisora y el RSS de los podcast'
-            : 'Señal en vivo y canales de la emisora'}
+            ? 'Señal en vivo, canales de la emisora, el RSS de los podcast y otros directorios'
+            : 'Señal en vivo, canales de la emisora y otros directorios'}
         </p>
       </div>
       <div class="can-grid">
@@ -299,6 +300,23 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
           </a>
         ))}
       </div>
+
+      {directorios.length > 0 && (
+        <div class="dirs">
+          <h3 class="dirs-t">En otros directorios</h3>
+          <p class="dirs-nota">La emisora también está listada en estos buscadores de radio en línea:</p>
+          <ul class="dirs-lista">
+            {directorios.map((d) => (
+              <li>
+                <a href={d.url} target="_blank" rel="noopener">
+                  <span>{d.nombre}</span>
+                  <span class="dirs-flecha" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   </main>
 
@@ -745,6 +763,55 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
   }
 
   /* Canales */
+  .dirs {
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px dashed var(--gray-200);
+  }
+  .dirs-t {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    margin: 0 0 0.2rem;
+  }
+  .dirs-nota {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--gray-600);
+    margin: 0 0 0.7rem;
+  }
+  .dirs-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.4rem 0.8rem;
+  }
+  .dirs-lista a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .dirs-lista a:hover,
+  .dirs-lista a:focus-visible {
+    border-color: var(--ocre);
+    color: var(--terracota-osc);
+  }
+  .dirs-flecha {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    flex-shrink: 0;
+  }
   .can-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

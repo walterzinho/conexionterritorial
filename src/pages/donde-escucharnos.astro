@@ -307,7 +307,7 @@ const jsonLd = {
     margin: 0 0 0.8rem;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.7rem;
   }
   .como li {
@@ -346,7 +346,7 @@ const jsonLd = {
   /* Canales y RSS */
   .can-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.8rem;
   }
   .can {
@@ -397,7 +397,7 @@ const jsonLd = {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.5rem 0.9rem;
   }
   .dirs-lista a {
@@ -439,6 +439,15 @@ const jsonLd = {
     color: var(--gray-500);
   }
 
+  /* Las tres rejillas (cómo escucharla, canales y directorios) comparten columnas:
+     4 en escritorio, 2 en tableta y 1 en celular, para que ninguna rompa el ritmo de las otras. */
+  @media (max-width: 1000px) {
+    .como,
+    .can-grid,
+    .dirs-lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (max-width: 640px) {
     .de-hero {
       padding: 2rem 0 1.7rem;
@@ -447,7 +456,8 @@ const jsonLd = {
       padding: 1.2rem 1.1rem;
     }
     .como,
-    .can-grid {
+    .can-grid,
+    .dirs-lista {
       grid-template-columns: 1fr;
     }
   }

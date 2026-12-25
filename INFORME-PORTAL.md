@@ -840,6 +840,9 @@ debe volver al terminar.
   «Más de la emisora» de Quiénes somos ganó un enlace a la página nueva; `/contacto` pasó a título «Contacto»,
   h1 «Escríbenos» y descripción sin mención de escucha; se limpiaron imports y variables sin uso
   (`prog`/`emisora`/`totalProgramas` en quiénes somos; `MEDIO`/`STREAM_URL` en contacto).
+- **Rejillas a 4 columnas**: `auto-fit minmax(220px)` daba 5 columnas con 6 tarjetas de canales (5 + 1) y
+  rompía el ritmo; ahora «Cómo escucharla», «Canales» y «En otros directorios» comparten
+  `repeat(4, minmax(0,1fr))` en escritorio, `repeat(2, …)` hasta 1000 px y 1 columna por debajo de 640 px.
 - **Comprobado en navegador**: orden de secciones, 22 logos cargados, botón de vivo llama a `vcPlay` (con
   `vcPlay.click` intervenido: 1 clic), Emisora y el hijo marcados `active`, 4 columnas a 1280 y 1 a 390 sin
   desbordes (375/390, el `code` del stream envuelve a 288 px). Build `12:32:33`, 122 páginas.

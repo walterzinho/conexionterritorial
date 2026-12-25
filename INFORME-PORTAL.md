@@ -805,3 +805,20 @@ debe volver al terminar.
   directorios (no urgente) la ubicación que muestran EmisorasEnVivo.com.co («Palmira»), TuneIn y
   Raddios («Bogotá»), y el favicon vacío en el registro de Radio Browser (que ya tiene la URL
   correcta `…/listen/vocescampesinas/radio.mp3`, MP3 128 y `lastcheckok: 1`).
+
+### Biblioteca: «Dónde escucharnos» primero y logos de los directorios (25/12/2026)
+
+- **Orden de la página**: las secciones de `/biblioteca/` quedaron «Dónde escucharnos» (señal en vivo,
+  canales, RSS y los 22 directorios), «Podcast» y «Videos»; las anclas de la cabecera siguen ese orden.
+  El usuario decidió **mantener el nombre «Biblioteca audiovisual» y la ruta `/biblioteca/`**.
+- **Logos**: cada fila de «En otros directorios» lleva el icono de la plataforma (22 px) delante del
+  nombre, servido desde el propio portal (`public/biblioteca/directorios/<slug>.webp`, 64×64, 1–3 KB).
+  `scripts/logos-directorios.mjs` (`npm run logos`, opciones `--forzar`, `--solo <texto>`) lee
+  `src/data/directorios.json`, busca el `<link rel="icon">`/apple-touch-icon/svg de cada plataforma
+  (respaldo `/favicon.ico` con PNG incrustado), lo convierte a WebP y escribe el campo `logo` en el
+  JSON. Dos excepciones declaradas en `ESPECIALES` del script: **RD-O** (su icono es el logo de cada
+  emisora, no el de la plataforma; se dibuja su marca, el ◉ menta sobre oscuro de su encabezado) y
+  **Radio Barfi** (su favicon de 32 px se veía borroso; se toma el logo del encabezado).
+- **Comprobado**: 22 de 22 logos cargan (`naturalWidth > 0`), 4 columnas a 1280 y 1 a 390 sin
+  desbordes (375/390). Los archivos quedan versionados en el repo; si una plataforma cambia su icono,
+  `npm run logos -- --forzar` y `npm run build`. Build `12:15:25`.

@@ -37,7 +37,8 @@
     "aliados:aplicar": "node scripts/aliados.mjs --aplicar",
     "personajes": "node scripts/publicar-personajes.mjs",
     "personajes:aplicar": "node scripts/publicar-personajes.mjs --aplicar",
-    "variantes": "node scripts/variantes.mjs"
+    "variantes": "node scripts/variantes.mjs",
+    "logos": "node scripts/logos-directorios.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

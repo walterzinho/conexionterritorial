@@ -76,14 +76,63 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
         Los podcast de los magazines, los videos de la emisora y todos los canales para escucharla, en un solo lugar.
       </p>
       <nav class="bib-anclas" aria-label="Secciones de la biblioteca">
+        <a href="#canales">Dónde escucharnos</a>
         <a href="#podcast">Podcast</a>
         <a href="#videos">Videos</a>
-        <a href="#canales">Dónde escucharnos</a>
       </nav>
     </div>
   </header>
 
   <main class="container bib-cuerpo">
+    <section class="bib-seccion" id="canales" aria-labelledby="t-canales">
+      <div class="bib-cab">
+        <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
+        <p class="bib-nota">
+          {feeds.length
+            ? 'Señal en vivo, canales de la emisora, el RSS de los podcast y otros directorios'
+            : 'Señal en vivo, canales de la emisora y otros directorios'}
+        </p>
+      </div>
+      <div class="can-grid">
+        {canales.map((c) => (
+          <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class="can-nombre">{c.nombre}</span>
+            <span class="can-texto">{c.texto}</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+        {feeds.map((p) => (
+          <a class="can can-rss" href={p.feedUrl} target="_blank" rel="noopener">
+            <span class="can-nombre">RSS del podcast</span>
+            <span class="can-texto">{p.nombre}: el enlace para suscribirte desde tu app de podcast o un directorio.</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+
+      {directorios.length > 0 && (
+        <div class="dirs">
+          <h3 class="dirs-t">En otros directorios</h3>
+          <p class="dirs-nota">La emisora también está listada en estos buscadores de radio en línea:</p>
+          <ul class="dirs-lista">
+            {directorios.map((d) => (
+              <li>
+                <a href={d.url} target="_blank" rel="noopener">
+                  {d.logo ? (
+                    <img class="dirs-logo" src={d.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="dirs-logo dirs-logo-vacio" aria-hidden="true"></span>
+                  )}
+                  <span class="dirs-nombre">{d.nombre}</span>
+                  <span class="dirs-flecha" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+
     <section class="bib-seccion" id="podcast" aria-labelledby="t-podcast">
       <div class="bib-cab">
         <h2 id="t-podcast" class="bib-h2">Podcast</h2>
@@ -275,49 +324,6 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       )}
     </section>
 
-    <section class="bib-seccion" id="canales" aria-labelledby="t-canales">
-      <div class="bib-cab">
-        <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
-        <p class="bib-nota">
-          {feeds.length
-            ? 'Señal en vivo, canales de la emisora, el RSS de los podcast y otros directorios'
-            : 'Señal en vivo, canales de la emisora y otros directorios'}
-        </p>
-      </div>
-      <div class="can-grid">
-        {canales.map((c) => (
-          <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
-            <span class="can-nombre">{c.nombre}</span>
-            <span class="can-texto">{c.texto}</span>
-            <span class="can-flecha" aria-hidden="true">→</span>
-          </a>
-        ))}
-        {feeds.map((p) => (
-          <a class="can can-rss" href={p.feedUrl} target="_blank" rel="noopener">
-            <span class="can-nombre">RSS del podcast</span>
-            <span class="can-texto">{p.nombre}: el enlace para suscribirte desde tu app de podcast o un directorio.</span>
-            <span class="can-flecha" aria-hidden="true">→</span>
-          </a>
-        ))}
-      </div>
-
-      {directorios.length > 0 && (
-        <div class="dirs">
-          <h3 class="dirs-t">En otros directorios</h3>
-          <p class="dirs-nota">La emisora también está listada en estos buscadores de radio en línea:</p>
-          <ul class="dirs-lista">
-            {directorios.map((d) => (
-              <li>
-                <a href={d.url} target="_blank" rel="noopener">
-                  <span>{d.nombre}</span>
-                  <span class="dirs-flecha" aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
   </main>
 
 </BaseLayout>
@@ -788,11 +794,11 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     gap: 0.4rem 0.8rem;
   }
   .dirs-lista a {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.45rem 0.7rem;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.42rem 0.65rem;
     background: var(--white);
     border: 1px solid var(--gray-200);
     border-radius: 8px;
@@ -806,6 +812,21 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
   .dirs-lista a:focus-visible {
     border-color: var(--ocre);
     color: var(--terracota-osc);
+  }
+  .dirs-logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+  }
+  .dirs-logo-vacio {
+    background: var(--gray-200);
+  }
+  .dirs-nombre {
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
   .dirs-flecha {
     font-size: 0.75rem;

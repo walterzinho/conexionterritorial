@@ -5,7 +5,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { CONTACTO, MEDIO, SLOGAN_PORTAL, SITE_TITLE, SOCIAL, STREAM_URL } from '../consts';
+import { CONTACTO, SLOGAN_PORTAL, SITE_TITLE, SOCIAL } from '../consts';
 
 const canales = [
   CONTACTO.correo && {
@@ -33,14 +33,14 @@ const canales = [
 ---
 
 <BaseLayout
-  title="Contacto y escucha"
-  description={`Escríbenos, envíanos tu noticia o escucha ${MEDIO} en vivo. ${SLOGAN_PORTAL}.`}
+  title="Contacto"
+  description={`Escríbenos, envíanos tu noticia, denuncia del territorio o propuesta de colaboración. ${SLOGAN_PORTAL}.`}
   currentPath="/contacto"
 >
   <div class="hero">
     <div class="container">
       <p class="kicker">Contacto</p>
-      <h1>Escríbenos y escúchanos</h1>
+      <h1>Escríbenos</h1>
       <p class="sub">
         La radio y el portal se alimentan de lo que pasa en el territorio. Cuéntanos qué está
         pasando en tu vereda o municipio.
@@ -63,31 +63,7 @@ const canales = [
         ))}
       </section>
 
-      <section class="bloque">
-        <h2>Cómo escucharnos</h2>
-        <ul class="escucha">
-          <li>
-            <strong>Barra inferior del portal</strong>
-            <span>El botón de play sigue sonando mientras navegas entre notas y secciones.</span>
-          </li>
-          <li>
-            <strong>Stream directo</strong>
-            <a href={STREAM_URL} target="_blank" rel="noopener">Abrir el audio en una pestaña</a>
-          </li>
-          <li>
-            <strong>Programación</strong>
-            <a href="/programacion">Ver la parrilla de la semana</a>
-          </li>
-          <li>
-            <strong>La emisora</strong>
-            <a href="/quienes-somos">Quiénes somos y qué hacemos</a>
-          </li>
-        </ul>
-        <p class="fino">
-          Si estás en el celular y el audio no arranca, revisa que el navegador tenga permiso de
-          reproducción con datos móviles.
-        </p>
-      </section>
+
 
       <section class="bloque">
         <h2>Redes</h2>

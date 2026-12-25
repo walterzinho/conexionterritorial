@@ -16,11 +16,6 @@ import {
   SITE_URL,
   SITE_DESCRIPTION,
 } from '../consts';
-import prog from '../data/programacion.json';
-
-const emisora = prog.emisora;
-const totalProgramas = prog.programas.length;
-
 const OBJETIVOS = [
   'Informar sobre el agro, el territorio y la vida rural con rigor y cercanía a las comunidades.',
   'Promover la cultura campesina y las músicas de los territorios.',
@@ -151,23 +146,12 @@ const jsonLd = {
         </div>
       </section>
 
-      <section class="bloque">
-        <h2>Cómo escucharnos</h2>
-        <p>
-          El botón de reproducción vive en la barra de abajo y no se detiene cuando cambias de
-          página: puedes leer una nota, revisar la parrilla o mirar el archivo sin cortar el audio.
-        </p>
-        <ul class="datos">
-          <li><strong>Stream directo</strong> <code>{emisora.streamUrl}</code></li>
-          <li><strong>Programas en parrilla</strong> {totalProgramas}</li>
-          <li><strong>Sin programa al aire</strong> {emisora.sinPrograma.titulo}</li>
-        </ul>
-        <a class="mas" href="/programacion">Ver la parrilla de la semana →</a>
-      </section>
+
 
       <section class="bloque">
         <h2>Más de la emisora</h2>
         <ul class="enlaces">
+          <li><a href="/donde-escucharnos">Dónde escucharnos</a></li>
           <li><a href="/programacion">Programación de la semana</a></li>
           <li><a href="/equipo">Nuestro equipo</a></li>
           <li><a href="/contacto">Contacto</a></li>

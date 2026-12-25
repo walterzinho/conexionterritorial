@@ -1,15 +1,14 @@
 ---
 /**
- * Biblioteca audiovisual de Voces Campesinas.
- * Una sola página: podcast (destacados + lista con reproductor), videos propios
- * (YouTube/TikTok, iframe solo al hacer clic) y canales de la emisora.
+ * Biblioteca audiovisual de Voces Campesinas: el archivo de podcast (destacados + lista
+ * con reproductor) y los videos propios (YouTube/TikTok, iframe solo al hacer clic).
+ * Los canales, la señal en vivo y los directorios viven en /donde-escucharnos/.
  *
  * Datos: src/data/podcast.json (lo escribe scripts/sync-podcast.mjs desde AzuraCast)
  * y src/data/videos.json (lo escribe scripts/publicar-videos.mjs desde la hoja «Videos»).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CANALES, SITE_TITLE, SITE_URL } from '../consts';
-import directorios from '../data/directorios.json';
+import { SITE_TITLE, SITE_URL } from '../consts';
 import {
   getPodcast,
   getVideos,
@@ -25,13 +24,12 @@ import {
 
 const { episodios, programas } = getPodcast();
 const { videos } = getVideos();
-/** Podcast con episodios y feed: van en <head> (autodescubrimiento) y en «Dónde escucharnos». */
+/** Podcast con episodios y feed: van en <head> (autodescubrimiento del RSS). */
 const feeds = programas.filter((p) => p.feedUrl && episodios.some((e) => e.programa === p.slug));
 const destacados = episodios.slice(0, 4);
 const filtros = programasConEpisodios(episodios);
-const canales = CANALES.filter((c) => c.url);
 const descripcion =
-  'La biblioteca audiovisual de Voces Campesinas: los podcast de Magazín Campesinos en Acción y Magazín Región Activa, los videos de la emisora y todos sus canales para escucharla.';
+  'La biblioteca audiovisual de Voces Campesinas: los podcast de Magazín Campesinos en Acción y Magazín Región Activa y los videos de la emisora.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -73,66 +71,19 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       <p class="bib-kicker">Voces Campesinas</p>
       <h1 class="bib-h1">Biblioteca audiovisual</h1>
       <p class="bib-intro">
-        Los podcast de los magazines, los videos de la emisora y todos los canales para escucharla, en un solo lugar.
+        Los podcast de los magazines y los videos de la emisora, en un solo lugar.
       </p>
       <nav class="bib-anclas" aria-label="Secciones de la biblioteca">
-        <a href="#canales">Dónde escucharnos</a>
         <a href="#podcast">Podcast</a>
         <a href="#videos">Videos</a>
       </nav>
+      <p class="bib-intro-mas">
+        ¿Buscas la señal en vivo, las redes o los directorios? Están en <a href="/donde-escucharnos/">Dónde escucharnos →</a>
+      </p>
     </div>
   </header>
 
   <main class="container bib-cuerpo">
-    <section class="bib-seccion" id="canales" aria-labelledby="t-canales">
-      <div class="bib-cab">
-        <h2 id="t-canales" class="bib-h2">Dónde escucharnos</h2>
-        <p class="bib-nota">
-          {feeds.length
-            ? 'Señal en vivo, canales de la emisora, el RSS de los podcast y otros directorios'
-            : 'Señal en vivo, canales de la emisora y otros directorios'}
-        </p>
-      </div>
-      <div class="can-grid">
-        {canales.map((c) => (
-          <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
-            <span class="can-nombre">{c.nombre}</span>
-            <span class="can-texto">{c.texto}</span>
-            <span class="can-flecha" aria-hidden="true">→</span>
-          </a>
-        ))}
-        {feeds.map((p) => (
-          <a class="can can-rss" href={p.feedUrl} target="_blank" rel="noopener">
-            <span class="can-nombre">RSS del podcast</span>
-            <span class="can-texto">{p.nombre}: el enlace para suscribirte desde tu app de podcast o un directorio.</span>
-            <span class="can-flecha" aria-hidden="true">→</span>
-          </a>
-        ))}
-      </div>
-
-      {directorios.length > 0 && (
-        <div class="dirs">
-          <h3 class="dirs-t">En otros directorios</h3>
-          <p class="dirs-nota">La emisora también está listada en estos buscadores de radio en línea:</p>
-          <ul class="dirs-lista">
-            {directorios.map((d) => (
-              <li>
-                <a href={d.url} target="_blank" rel="noopener">
-                  {d.logo ? (
-                    <img class="dirs-logo" src={d.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
-                  ) : (
-                    <span class="dirs-logo dirs-logo-vacio" aria-hidden="true"></span>
-                  )}
-                  <span class="dirs-nombre">{d.nombre}</span>
-                  <span class="dirs-flecha" aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-
     <section class="bib-seccion" id="podcast" aria-labelledby="t-podcast">
       <div class="bib-cab">
         <h2 id="t-podcast" class="bib-h2">Podcast</h2>
@@ -381,6 +332,22 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     background: var(--ocre);
     border-color: var(--ocre);
     color: var(--ink);
+  }
+
+  .bib-intro-mas {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: rgba(247, 243, 236, 0.85);
+  }
+  .bib-intro-mas a {
+    color: var(--ocre-claro);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(217, 169, 78, 0.55);
+  }
+  .bib-intro-mas a:hover {
+    border-bottom-color: var(--ocre-claro);
   }
 
   .bib-cuerpo {
@@ -769,111 +736,6 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
   }
 
   /* Canales */
-  .dirs {
-    margin-top: 1.4rem;
-    padding-top: 1.1rem;
-    border-top: 1px dashed var(--gray-200);
-  }
-  .dirs-t {
-    font-family: var(--font-serif);
-    font-size: 1.05rem;
-    margin: 0 0 0.2rem;
-  }
-  .dirs-nota {
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    color: var(--gray-600);
-    margin: 0 0 0.7rem;
-  }
-  .dirs-lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 0.4rem 0.8rem;
-  }
-  .dirs-lista a {
-    display: grid;
-    grid-template-columns: 22px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.42rem 0.65rem;
-    background: var(--white);
-    border: 1px solid var(--gray-200);
-    border-radius: 8px;
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .dirs-lista a:hover,
-  .dirs-lista a:focus-visible {
-    border-color: var(--ocre);
-    color: var(--terracota-osc);
-  }
-  .dirs-logo {
-    width: 22px;
-    height: 22px;
-    border-radius: 5px;
-    object-fit: contain;
-    display: block;
-    flex-shrink: 0;
-  }
-  .dirs-logo-vacio {
-    background: var(--gray-200);
-  }
-  .dirs-nombre {
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-  .dirs-flecha {
-    font-size: 0.75rem;
-    color: var(--gray-500);
-    flex-shrink: 0;
-  }
-  .can-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0.8rem;
-  }
-  .can {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    text-decoration: none;
-    background: var(--white);
-    border: 1px solid var(--gray-200);
-    border-left: 4px solid var(--ocre);
-    border-radius: 10px;
-    padding: 0.8rem 2rem 0.8rem 0.9rem;
-    color: inherit;
-  }
-  .can:hover {
-    border-left-color: var(--terracota);
-    box-shadow: 0 3px 12px rgba(15, 26, 20, 0.1);
-  }
-  .can-nombre {
-    font-family: var(--font-serif);
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--ink);
-  }
-  .can-texto {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--gray-600);
-  }
-  .can-flecha {
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--terracota);
-    font-weight: 700;
-  }
 
   @media (max-width: 760px) {
     .ep {

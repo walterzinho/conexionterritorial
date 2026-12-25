@@ -822,3 +822,24 @@ debe volver al terminar.
 - **Comprobado**: 22 de 22 logos cargan (`naturalWidth > 0`), 4 columnas a 1280 y 1 a 390 sin
   desbordes (375/390). Los archivos quedan versionados en el repo; si una plataforma cambia su icono,
   `npm run logos -- --forzar` y `npm run build`. Build `12:15:25`.
+
+### Nueva página `/donde-escucharnos/` (25/12/2026)
+
+- **Decisión**: «Dónde escucharnos» salió de `/biblioteca/` y es página propia (`src/pages/donde-escucharnos.astro`):
+  puerta de entrada del oyente. `/biblioteca/` queda como archivo (podcast + videos) y conserva nombre y ruta;
+  en su cabecera un aviso enlaza a la nueva página.
+- **Contenido de la página**: hero propio; sección «Señal en vivo» con tarjeta oscura y botón «Escuchar en
+  vivo» (`#dePlay`, hace clic en `#vcPlay` de la barra persistente); «Cómo escucharla» (barra del portal,
+  enlace directo al stream para apps, parrilla, biblioteca); «Canales» (redes de `CANALES` sin la señal en
+  vivo + RSS de los podcast); «En otros directorios» con los 22 directorios y sus logos en rejilla de
+  250 px (26 px de logo). Anclas: Señal en vivo · Cómo escucharla · Canales · Directorios.
+- **JSON-LD `RadioStation`** con `sameAs` = 4 redes + los 22 directorios, dirección La Palma/Cundinamarca y logo.
+- **Menú**: «Dónde escucharnos» es el primer hijo de Emisora ▾, antes de Biblioteca audiovisual (la barra sigue
+  con 7 ítems; el grupo Emisora se marca activo en la ruta nueva).
+- **Bloques «Cómo escucharnos» eliminados** de `/quienes-somos` y `/contacto` (quedaba duplicado): la lista
+  «Más de la emisora» de Quiénes somos ganó un enlace a la página nueva; `/contacto` pasó a título «Contacto»,
+  h1 «Escríbenos» y descripción sin mención de escucha; se limpiaron imports y variables sin uso
+  (`prog`/`emisora`/`totalProgramas` en quiénes somos; `MEDIO`/`STREAM_URL` en contacto).
+- **Comprobado en navegador**: orden de secciones, 22 logos cargados, botón de vivo llama a `vcPlay` (con
+  `vcPlay.click` intervenido: 1 clic), Emisora y el hijo marcados `active`, 4 columnas a 1280 y 1 a 390 sin
+  desbordes (375/390, el `code` del stream envuelve a 288 px). Build `12:32:33`, 122 páginas.

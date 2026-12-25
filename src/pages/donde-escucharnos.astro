@@ -1,0 +1,469 @@
+---
+/**
+ * Dónde escucharnos: la puerta de entrada del oyente.
+ * Señal en vivo (el botón enciende la barra de abajo, que es persistente), cómo escucharla,
+ * canales oficiales y RSS de los podcast, y los directorios de radio en línea donde está
+ * listada la emisora, con sus logos.
+ *
+ * Datos: CANALES, SOCIAL y STREAM_URL (src/consts.ts), src/data/directorios.json y
+ * src/data/podcast.json (feeds, vía src/lib/biblioteca.ts).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CANALES, SITE_TITLE, SITE_URL, SLOGAN_PRIMARY, SOCIAL, STREAM_URL } from '../consts';
+import directorios from '../data/directorios.json';
+import { getPodcast } from '../lib/biblioteca';
+
+const { episodios, programas } = getPodcast();
+/** Podcast con episodios y feed: cada uno da su tarjeta de RSS. */
+const feeds = programas.filter((p) => p.feedUrl && episodios.some((e) => e.programa === p.slug));
+/** La señal en vivo va en su propia sección; aquí quedan las redes de la emisora. */
+const canales = CANALES.filter((c) => c.url && c.url !== STREAM_URL);
+const descripcion =
+  'Voces Campesinas suena 24 horas desde La Palma, Cundinamarca: escúchala en vivo en el portal, en sus redes y podcast, y en los directorios de radio en línea donde está listada.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RadioStation',
+  name: 'Voces Campesinas',
+  alternateName: SITE_TITLE,
+  url: `${SITE_URL}/donde-escucharnos/`,
+  description: descripcion,
+  slogan: SLOGAN_PRIMARY,
+  logo: `${SITE_URL}/logos/Logo Voces Campesinas Final.png`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'La Palma',
+    addressRegion: 'Cundinamarca',
+    addressCountry: 'CO',
+  },
+  sameAs: [...Object.values(SOCIAL), ...directorios.map((d) => d.url)],
+};
+---
+
+<BaseLayout title="Dónde escucharnos" description={descripcion} currentPath="/donde-escucharnos/" jsonLd={jsonLd}>
+  <header class="de-hero">
+    <div class="container">
+      <p class="de-kicker">Voces Campesinas</p>
+      <h1 class="de-h1">Dónde escucharnos</h1>
+      <p class="de-intro">
+        La emisora suena 24 horas desde La Palma, Cundinamarca. Escúchala aquí mismo, en sus canales o en cualquiera de los directorios de radio en línea donde está listada.
+      </p>
+      <nav class="de-anclas" aria-label="Secciones de esta página">
+        <a href="#en-vivo">Señal en vivo</a>
+        <a href="#como">Cómo escucharla</a>
+        <a href="#canales">Canales</a>
+        <a href="#directorios">Directorios</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container de-cuerpo">
+    <section class="de-seccion" id="en-vivo" aria-labelledby="t-vivo">
+      <div class="de-cab">
+        <h2 id="t-vivo" class="de-h2">Señal en vivo</h2>
+        <p class="de-nota">Emisora digital · 24 horas</p>
+      </div>
+      <div class="vivo">
+        <p class="vivo-titulo">Voces Campesinas — {SLOGAN_PRIMARY}</p>
+        <p class="vivo-desc">
+          Pulsa «Escuchar en vivo» y sigue leyendo: el audio no se corta al cambiar de página, queda sonando en la barra de abajo.
+        </p>
+        <div class="vivo-acciones">
+          <button type="button" id="dePlay" class="vivo-play">
+            <span class="vivo-play-ic" aria-hidden="true">▶</span>
+            <span>Escuchar en vivo</span>
+          </button>
+          <a class="vivo-link" href={STREAM_URL} target="_blank" rel="noopener">Abrir el audio en una pestaña ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="de-seccion" id="como" aria-labelledby="t-como">
+      <div class="de-cab">
+        <h2 id="t-como" class="de-h2">Cómo escucharla</h2>
+      </div>
+      <ul class="como">
+        <li>
+          <strong>En este portal</strong>
+          <span>El botón de la barra de abajo suena sin cortarse mientras navegas entre notas, secciones y esta página.</span>
+        </li>
+        <li>
+          <strong>Con el enlace directo</strong>
+          <span>Pégalo en tu app de radio o reproductor (VLC, mpv y otros): <code>{STREAM_URL}</code></span>
+        </li>
+        <li>
+          <strong>Programación</strong>
+          <span>Mira qué está al aire y qué viene en la <a href="/programacion">parrilla de la semana →</a></span>
+        </li>
+        <li>
+          <strong>Podcast y videos</strong>
+          <span>Los magazines y los videos de la emisora están en la <a href="/biblioteca/">biblioteca audiovisual</a>.</span>
+        </li>
+      </ul>
+      <p class="de-fino">
+        Si estás en el celular y el audio no arranca, revisa que el navegador tenga permiso de reproducción con datos móviles.
+      </p>
+    </section>
+
+    <section class="de-seccion" id="canales" aria-labelledby="t-canales">
+      <div class="de-cab">
+        <h2 id="t-canales" class="de-h2">Canales</h2>
+        <p class="de-nota">Redes de la emisora y RSS de los podcast</p>
+      </div>
+      <div class="can-grid">
+        {canales.map((c) => (
+          <a class="can" href={c.url} {...(c.externo ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class="can-nombre">{c.nombre}</span>
+            <span class="can-texto">{c.texto}</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+        {feeds.map((p) => (
+          <a class="can can-rss" href={p.feedUrl} target="_blank" rel="noopener">
+            <span class="can-nombre">RSS del podcast</span>
+            <span class="can-texto">{p.nombre}: el enlace para suscribirte desde tu app de podcast o un directorio.</span>
+            <span class="can-flecha" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {directorios.length > 0 && (
+      <section class="de-seccion" id="directorios" aria-labelledby="t-dir">
+        <div class="de-cab">
+          <h2 id="t-dir" class="de-h2">En otros directorios</h2>
+          <p class="de-nota">{directorios.length} plataformas de radio en línea</p>
+        </div>
+        <p class="dirs-intro">Si usas otra app o buscador de radio, la emisora también está listada en:</p>
+        <ul class="dirs-lista">
+          {directorios.map((d) => (
+            <li>
+              <a href={d.url} target="_blank" rel="noopener">
+                {d.logo ? (
+                  <img class="dirs-logo" src={d.logo} alt="" width="26" height="26" loading="lazy" decoding="async" />
+                ) : (
+                  <span class="dirs-logo dirs-logo-vacio" aria-hidden="true"></span>
+                )}
+                <span class="dirs-nombre">{d.nombre}</span>
+                <span class="dirs-flecha" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  /* Portada de la página */
+  .de-hero {
+    background:
+      radial-gradient(900px 340px at 88% -10%, rgba(192, 138, 46, 0.34), transparent 60%),
+      linear-gradient(135deg, var(--ink) 0%, #33251d 55%, var(--terracota-osc) 100%);
+    color: var(--paper);
+    padding: 2.6rem 0 2.3rem;
+  }
+  .de-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ocre-claro);
+    margin: 0 0 0.5rem;
+  }
+  .de-h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+    color: #fdfaf4;
+  }
+  .de-intro {
+    margin: 0.7rem 0 1.1rem;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(247, 243, 236, 0.88);
+  }
+  .de-anclas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .de-anclas a {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--paper);
+    border: 1px solid rgba(247, 243, 236, 0.38);
+    border-radius: 999px;
+    padding: 0.34rem 0.85rem;
+    background: rgba(28, 25, 23, 0.25);
+  }
+  .de-anclas a:hover {
+    background: var(--ocre);
+    border-color: var(--ocre);
+    color: var(--ink);
+  }
+
+  .de-cuerpo {
+    padding-top: 0.6rem;
+    padding-bottom: 2.5rem;
+  }
+  .de-seccion {
+    padding-top: 2rem;
+    scroll-margin-top: 96px;
+  }
+  .de-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    border-bottom: 2px solid var(--green-700);
+    padding-bottom: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .de-h2 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+  }
+  .de-nota {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--gray-500);
+    font-weight: 600;
+  }
+
+  /* Señal en vivo */
+  .vivo {
+    background:
+      radial-gradient(520px 220px at 92% 0%, rgba(192, 138, 46, 0.22), transparent 70%),
+      linear-gradient(120deg, var(--ink) 0%, var(--ink-2) 70%, #3a2a1e 100%);
+    color: var(--paper);
+    border-radius: 14px;
+    padding: 1.5rem 1.6rem;
+  }
+  .vivo-titulo {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fdfaf4;
+    margin: 0 0 0.35rem;
+  }
+  .vivo-desc {
+    margin: 0 0 1.05rem;
+    max-width: 60ch;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: rgba(247, 243, 236, 0.85);
+  }
+  .vivo-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.2rem;
+  }
+  .vivo-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--terracota);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+  }
+  .vivo-play:hover {
+    background: #b8502c;
+  }
+  .vivo-play-ic {
+    font-size: 0.72rem;
+  }
+  .vivo-link {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ocre-claro);
+    text-decoration: none;
+  }
+  .vivo-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Cómo escucharla */
+  .como {
+    list-style: none;
+    margin: 0 0 0.8rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.7rem;
+  }
+  .como li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--ocre);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--gray-700);
+  }
+  .como strong {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+  .como a {
+    color: var(--terracota-osc);
+    font-weight: 700;
+  }
+  .como code {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .de-fino {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+  }
+
+  /* Canales y RSS */
+  .can-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+  }
+  .can {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-decoration: none;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--ocre);
+    border-radius: 10px;
+    padding: 0.8rem 2rem 0.8rem 0.9rem;
+    color: inherit;
+  }
+  .can:hover {
+    border-left-color: var(--terracota);
+    box-shadow: 0 3px 12px rgba(15, 26, 20, 0.1);
+  }
+  .can-nombre {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .can-texto {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--gray-600);
+  }
+  .can-flecha {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--terracota);
+    font-weight: 700;
+  }
+
+  /* Directorios con logo */
+  .dirs-intro {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: var(--gray-600);
+  }
+  .dirs-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.5rem 0.9rem;
+  }
+  .dirs-lista a {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 9px;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .dirs-lista a:hover,
+  .dirs-lista a:focus-visible {
+    border-color: var(--ocre);
+    color: var(--terracota-osc);
+  }
+  .dirs-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    object-fit: contain;
+    display: block;
+  }
+  .dirs-logo-vacio {
+    background: var(--gray-200);
+  }
+  .dirs-nombre {
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .dirs-flecha {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+  }
+
+  @media (max-width: 640px) {
+    .de-hero {
+      padding: 2rem 0 1.7rem;
+    }
+    .vivo {
+      padding: 1.2rem 1.1rem;
+    }
+    .como,
+    .can-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // «Escuchar en vivo» enciende la barra inferior (reproductor persistente de la emisora).
+  function enlazarVivo() {
+    const boton = document.getElementById('dePlay');
+    if (!boton || boton.dataset.listo) return;
+    boton.dataset.listo = '1';
+    boton.addEventListener('click', () => {
+      const play = document.getElementById('vcPlay') as HTMLButtonElement | null;
+      if (play) play.click();
+    });
+  }
+  enlazarVivo();
+  document.addEventListener('astro:page-load', enlazarVivo);
+</script>

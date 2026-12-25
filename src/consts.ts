@@ -51,7 +51,7 @@ export const SOCIAL = {
 };
 
 /**
- * Canales de la Biblioteca audiovisual («Dónde escucharnos»). Vacío (`url: ''`)
+ * Canales de la emisora (página «Dónde escucharnos»). Vacío (`url: ''`)
  * = el canal se omite hasta que exista. Cuando los podcasts se reclamen en
  * Spotify y Apple Podcasts, se agregan aquí sus URLs.
  */
@@ -148,6 +148,7 @@ export const NAV_ITEMS = [
     href: '/quienes-somos',
     label: 'Emisora',
     children: [
+      { href: '/donde-escucharnos', label: 'Dónde escucharnos' },
       { href: '/biblioteca', label: 'Biblioteca audiovisual' },
       { href: '/quienes-somos', label: 'Quiénes somos' },
       { href: '/programacion', label: 'Programación' },

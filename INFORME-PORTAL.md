@@ -259,6 +259,15 @@ caminos que se puedan desincronizar.
   con permisos solo para el usuario que corre el cron.
 - El contenido no se edita a mano: sale del Sheet. Las secciones se cambian en
   `src/data/categorias-sheet.json` y `scripts/normalizar-categorias.mjs`.
+- **Sin panel de CMS (22/12/2026).** Se retiró el andamiaje de Decap que venía del proyecto inicial
+  (`public/admin/`, la dependencia `decap-cms`, `public/uploads/` y el `Disallow: /admin/` de
+  `robots.txt`): apuntaba a `src/content/blog` (inexistente) y a Netlify Identity, y nunca se usó.
+  La redacción sigue en el Sheet; los CMS git-based (Keystatic, Pages CMS, Sveltia) se evaluaron y
+  no reemplazan `publicar.mjs` (imágenes, variantes, taxonomías, `Destacado`, marcas en el Sheet) ni
+  las demás fuentes (AzuraCast, scrapers, JSON del Sheet), y dos caminos de edición se pisan entre
+  sí porque `publicar.mjs --forzar` reescribe el `.md` completo. Si en el futuro se quiere panel, la
+  prueba barata es Sveltia en `/admin` con un worker OAuth y una sola colección, sin tocar el flujo
+  del Sheet (ver decisión en el historial de la sesión).
 
 ---
 

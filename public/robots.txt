@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-# El panel de Decap no aporta nada al buscador
-Disallow: /admin/
-
 Sitemap: https://portal.vocescampesinas.co/sitemap-index.xml

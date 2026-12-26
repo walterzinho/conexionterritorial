@@ -1,7 +1,9 @@
 ---
 /**
  * Bloque «Momentos» de la portada: la última foto de la galería en grande
- * y al lado dos notas al azar de Programación y Musicografías.
+ * y al lado los momentos siguientes. Si la galería aún no tiene 3 momentos,
+ * los puestos que falten se rellenan con notas de Programación o Musicografías
+ * (el relleno se arma en src/pages/index.astro).
  */
 import { colorDeCategoria } from '../consts';
 import { srcsetDe } from '../lib/posts';
@@ -15,7 +17,18 @@ export interface MomentoPortada {
   lugar?: string;
 }
 
+export interface LateralMomento {
+  tipo: 'momento';
+  href: string;
+  title: string;
+  image?: string;
+  imageAlt?: string;
+  fecha: Date;
+  lugar?: string;
+}
+
 export interface NotaAlAzar {
+  tipo?: 'nota';
   href: string;
   title: string;
   image?: string;
@@ -25,7 +38,9 @@ export interface NotaAlAzar {
   fecha: Date;
 }
 
-const { momento, laterales = [] } = Astro.props as { momento: MomentoPortada; laterales?: NotaAlAzar[] };
+type Lateral = LateralMomento | NotaAlAzar;
+
+const { momento, laterales = [] } = Astro.props as { momento: MomentoPortada; laterales?: Lateral[] };
 const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 
@@ -56,9 +71,22 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
             </div>
           )}
           <div class="mh-nota-cuerpo">
-            <span class="mh-cat" style={`--accent:${colorDeCategoria(n.categoriaSlug)}`}>{n.categoriaLabel}</span>
-            <h4>{n.title}</h4>
-            <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
+            {n.tipo === 'momento' ? (
+              <>
+                <span class="mh-cat" style="--accent:#a63d1f">Momento</span>
+                <h4>{n.title}</h4>
+                <p class="mh-nota-pie">
+                  <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
+                  {n.lugar && <span> · {n.lugar}</span>}
+                </p>
+              </>
+            ) : (
+              <>
+                <span class="mh-cat" style={`--accent:${colorDeCategoria(n.categoriaSlug)}`}>{n.categoriaLabel}</span>
+                <h4>{n.title}</h4>
+                <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
+              </>
+            )}
           </div>
         </a>
       ))}
@@ -193,6 +221,11 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
   }
   .mh-nota-cuerpo time {
     margin-top: auto;
+    font-size: 0.66rem;
+    color: var(--gray-500);
+  }
+  .mh-nota-pie {
+    margin: auto 0 0;
     font-size: 0.66rem;
     color: var(--gray-500);
   }

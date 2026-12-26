@@ -865,3 +865,20 @@ debe volver al terminar.
 - **Comprobado**: galería `/momentos/` con 2 momentos (el nuevo primero), detalle con h1, og:title,
   canonical, foto 720×405, alt y pie de crédito; la URL vieja `/momentos/anuc-la-palma-y-corpoactua/`
   sigue respondiendo; la portada muestra la foto nueva en el bloque Momentos. Build `22:19:34`.
+
+### Portada · bloque Momentos: solo momentos (los rellenos son provisionales) (25/12/2026)
+
+- **Regla pedida por el usuario**: el bloque «Momentos» de la portada debe mostrar solo momentos.
+  La tarjeta grande sigue siendo el momento más reciente y a su lado van los **dos momentos
+  siguientes** (por fecha, con sello «Momento» y pie fecha · lugar). Solo cuando la galería tiene
+  menos de 3 momentos publicados, los puestos que faltan se rellenan con notas al azar de
+  **Programación** o **Musicografías** (una de cada una si faltan dos, mezcladas; si falta un puesto,
+  al azar entre las dos). Apenas se publique el tercer momento, las tres tarjetas salen de la galería.
+- **Cambios**: `src/pages/index.astro` arma `lateralesMomentos = momentos.slice(1, 3)` y `relleno`
+  (solo si `puestosLibres = 2 − lateralesMomentos.length > 0`); `src/components/MomentosHome.astro`
+  acepta laterales de tipo `momento` (sello «Momento», fecha + lugar) o `nota` (sello de categoría).
+- **Comprobado**: con 2 momentos → grande «ANUC La Palma», lateral «Momento · ANUC La Palma y
+  CorpoActúa» y relleno de Programación (o Musicografías, según build); con un tercer momento de
+  prueba → los dos laterales con sello «Momento»; retirada la prueba y borrado
+  `node_modules/.astro` (entrada vieja del content layer), la portada vuelve a 2 momentos + relleno y
+  `dist/momentos/` quedó otra vez con las dos páginas reales. Build final `22:24:53`.

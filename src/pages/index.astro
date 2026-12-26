@@ -20,8 +20,10 @@ import prog from '../data/programacion.json';
 const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 const notas = await getNotas();
-// Bloque Momentos: la última foto de la galería en grande y dos notas al azar de
-// Programación y Musicografías al lado (la elección cambia en cada build).
+// Bloque Momentos: la última foto de la galería en grande y, al lado, los momentos que
+// le siguen. Mientras haya menos de 3 momentos publicados, los puestos que falten se
+// rellenan con notas al azar de Programación o Musicografías; con 3 o más momentos,
+// las tres tarjetas salen solo de la galería.
 const momentos = (await getCollection('momentos')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
@@ -37,12 +39,40 @@ const momentoPortada = ultimo
     }
   : null;
 const alAzar = <T,>(lista: T[]): T | null => (lista.length ? lista[Math.floor(Math.random() * lista.length)] : null);
-const laterales = [
-  alAzar(notas.filter((n) => n.data.categoria === 'programacion')),
-  alAzar(notas.filter((n) => n.data.categoria === 'musicografias')),
-]
-  .filter((n): n is NonNullable<typeof n> => Boolean(n))
-  .map((n) => aTarjeta(n));
+const lateralesMomentos = momentos.slice(1, 3).map((m) => ({
+  tipo: 'momento' as const,
+  href: `/momentos/${m.id}/`,
+  title: m.data.title,
+  image: m.data.heroImage,
+  imageAlt: m.data.heroAlt,
+  fecha: m.data.pubDate,
+  lugar: m.data.lugar,
+}));
+// Puestos del lateral que la galería todavía no cubre (hacen falta para llegar a 3).
+const puestosLibres = Math.max(0, 2 - lateralesMomentos.length);
+const relleno = puestosLibres
+  ? [
+      alAzar(notas.filter((n) => n.data.categoria === 'programacion')),
+      alAzar(notas.filter((n) => n.data.categoria === 'musicografias')),
+    ]
+      .filter((n): n is NonNullable<typeof n> => Boolean(n))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, puestosLibres)
+      .map((n) => {
+        const t = aTarjeta(n);
+        return {
+          tipo: 'nota' as const,
+          href: t.href,
+          title: t.title,
+          image: t.image,
+          imageAlt: t.imageAlt,
+          categoriaLabel: t.categoriaLabel,
+          categoriaSlug: t.categoriaSlug,
+          fecha: t.fecha,
+        };
+      })
+  : [];
+const laterales = [...lateralesMomentos, ...relleno];
 const personajesPortada = (await getCollection('personajes'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3)

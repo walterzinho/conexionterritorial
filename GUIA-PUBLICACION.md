@@ -14,7 +14,7 @@ Pestaña **`Portal Noticias`**. Una fila = una nota. Para que una fila se pueda 
 | `Slug` | Dirección de la nota en minúsculas y con guiones (`pinos-navidad-pichinde`) |
 | `Extracto o Resumen` | Uno o dos párrafos; se usan en la tarjeta y en la vista previa de redes |
 | `Contenido Artículo` | El texto completo (párrafos separados por línea en blanco; acepta HTML) |
-| `Categoría` | **Una sola** de las nueve secciones (si vienen dos separadas por coma se toma la primera) |
+| `Categoría` | **Una sola** de las doce secciones (si vienen dos separadas por coma se toma la primera): #SoyCampesino, Producción, Ganadería, Medio ambiente, Personajes, Musicografías, Eventos, Programación, Tecnología, **Especiales**, Opinión, Editorial |
 | `Etiquetas` | Separadas por coma; los nombres de programas van aquí, no en Categoría |
 | `Imagen archivo` | Nombre exacto de la foto que dejaste en `imagenes-entrada/` (ej. `pinos-pichinde.jpg`) |
 | `Autor y cargo` | Opcional: la firma. En editoriales y opiniones es la que sale en el byline (`Consejo Editorial`, `Ana Pérez, docente`). Vacía = «Conexión Territorial» |
@@ -165,6 +165,24 @@ más. Al publicar, el portal:
 
 Para el editorial semanal conviene elegir un día fijo (por ejemplo lunes) y una etiqueta
 `Editorial` en `Etiquetas`; así el archivo de la sección se ve ordenado.
+
+### Especiales: artículos propios que no son de una sección fija
+
+La sección **`Especiales`** es para piezas escritas por la emisora o sus invitados que no salen del
+radar ni encajan en las otras once secciones (guías, explicativos, reportajes, temas variados). Se
+cargan en `Portal Noticias` igual que todo:
+
+| Campo | Qué poner |
+|---|---|
+| `Categoría` | `Especiales` (también acepta `Especial`) |
+| `Código` | `VOCES-ESP-001`, 002… |
+| `URL Fuente` / `Territorio` / `Generado` | vacíos o sin marcar: no vienen de un enlace |
+| `Tipo de imagen` | `Promoción` si es una gráfica de la emisora; `Propia` para fotos propias; `Referencia` si es ilustrativa |
+| `Autor y cargo` | opcional; vacío = «Conexión Territorial» |
+
+En el cuerpo se aceptan `##` para subtítulos, `- ` para listas y enlaces markdown
+`[texto](https://…)`; los enlaces internos van con ruta relativa (`/donde-escucharnos/`).
+Si el tema sí encaja en otra sección (producción, un personaje, música, tecnología…), va a esa.
 
 ## 9. Equipo (personas e instituciones de la emisora)
 

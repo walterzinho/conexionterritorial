@@ -914,3 +914,18 @@ debe volver al terminar.
   lateral se apila y toma `aspect-ratio: 16/9` (≤520 px: 16/10); `min-height: 120px` en escritorio.
 - **Comprobado** a 1280 (bloque con la grande 498×280 y laterales 321×140, sin desbordes) y a 390
   (laterales 327×204, 375/390). Build `22:49:14`.
+
+### Nueva sección «Especiales» para artículos propios (25/12/2026)
+
+- **Para qué**: piezas escritas por la emisora o sus invitados que no salen del radar (sin URL de
+  fuente), con temas variados que no encajan en las once secciones anteriores (el usuario lo pidió al
+  preguntar cómo publicar «sueltos» como el artículo de los directorios o de los programas).
+- **Cambios**: `['especiales', 'Especiales']` en `SECCIONES` de `scripts/normalizar-categorias.mjs`
+  (entre Tecnología y Opinión); `especiales: 'Especiales'` en el mapa fijo `etiquetaDe` de
+  `scripts/publicar.mjs`; en `src/data/categorias-sheet.json` va en `_secciones` y el mapeo acepta
+  `especiales` y `especial`. Se documentó en `GUIA-PUBLICACION.md` (§8, subsección «Especiales»).
+  La sección aparece en `/categoria/especiales/`, chips de secciones y buscador cuando se publique la
+  primera nota (el taxonomías se regenera solo con `npm run publicar:aplicar`).
+- **Portada del primer artículo**: `imagenes-entrada/especiales-22-directorios.jpg` (1600×900, 170 KB,
+  collage con los 22 logos de `directorios.json` y el texto «Estamos en 22 directorios de radio en
+  línea»), generada con `.borrador/banner-directorios.mjs`; `Tipo de imagen: Promoción`.

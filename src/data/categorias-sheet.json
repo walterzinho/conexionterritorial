@@ -10,6 +10,7 @@
     "Eventos",
     "Programación",
     "Tecnología",
+    "Especiales",
     "Opinión",
     "Editorial"
   ],
@@ -73,6 +74,9 @@
   "ferias": "eventos",
   "turismo rural": "eventos",
   "agenda cultural": "eventos",
+
+  "especiales": "especiales",
+  "especial": "especiales",
 
   "programación": "programacion",
   "programación emisora": "programacion",

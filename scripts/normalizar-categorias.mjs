@@ -28,6 +28,7 @@ const SECCIONES = [
   ['eventos', 'Eventos'],
   ['programacion', 'Programación'],
   ['tecnologia', 'Tecnología'],
+  ['especiales', 'Especiales'],
   ['opinion', 'Opinión'],
   ['editorial', 'Editorial'],
 ];

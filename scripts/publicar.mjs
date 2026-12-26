@@ -132,6 +132,7 @@ const etiquetaDe = {
   eventos: 'Eventos',
   programacion: 'Programación',
   tecnologia: 'Tecnología',
+  especiales: 'Especiales',
   opinion: 'Opinión',
   editorial: 'Editorial',
   ...Object.fromEntries(taxonomias.categorias.map((c) => [c.slug, c.label])),

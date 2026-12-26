@@ -436,7 +436,7 @@ Pestañas del Sheet: `Portal Noticias` (54 filas con código; 17 publicadas), `M
   grupo «Emisora» apunta a `/quienes-somos`. El pie de página estrena la línea «Aviso legal y privacidad
   · Quiénes somos», la columna de contacto cambia «La emisora» por «Quiénes somos» y la lista de
   secciones muestra Quiénes somos en lugar de Emisora. Nueva página `/aviso-legal`: identificación del
-  titular (Walter Jairzinho Sosa · NIT 79.647.239-1 · La Palma, Cundinamarca, Colombia ·
+  titular (Walter Jairzinho Sosa · La Palma, Cundinamarca, Colombia ·
   emisora@vocescampesinas.co · www.vocescampesinas.co), condiciones de uso, contenidos y propiedad
   intelectual, política de tratamiento de datos (Ley 1581 de 2012 y Decreto 1074 de 2015), cookies y
   almacenamiento local (hoy solo `sessionStorage` para el clima y la rotación de anuncios; GA4 y Umami

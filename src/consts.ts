@@ -90,7 +90,6 @@ export const CONTACTO = {
  */
 export const LEGAL = {
   titular: 'Walter Jairzinho Sosa',
-  nit: '79.647.239-1',
   domicilio: 'La Palma, Cundinamarca, Colombia',
   correo: CONTACTO.correo,
   sitio: 'https://www.vocescampesinas.co',

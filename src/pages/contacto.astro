@@ -76,53 +76,20 @@ const canales = [
       </section>
 
       <section class="bloque">
-        <h2>Enviar un mensaje</h2>
+        <h2>Mensajes al aire</h2>
         <p class="fino">
-          El formulario abre tu correo con los datos ya escritos; así el mensaje sale desde tu
-          propia cuenta y queda copia para ti.
+          Para saludos, peticiones y dedicatorias que suenan en el programa, usa el formulario
+          «Escríbenos» de la aplicación de la emisora.
         </p>
-        <form class="form" id="formContacto" action={`mailto:${CONTACTO.correo}`} method="post">
-          <label>
-            Nombre u organización
-            <input type="text" name="nombre" id="fNombre" required />
-          </label>
-          <label>
-            Tu correo
-            <input type="email" name="correo" id="fCorreo" required />
-          </label>
-          <label>
-            Asunto
-            <select name="asunto" id="fAsunto">
-              <option>Noticia del territorio</option>
-              <option>Colaboración o alianza</option>
-              <option>Pauta y publicidad</option>
-              <option>Saludo a la emisora</option>
-            </select>
-          </label>
-          <label>
-            Mensaje
-            <textarea name="mensaje" id="fMensaje" rows="5" required></textarea>
-          </label>
-          <button type="submit">Abrir correo para enviar</button>
-        </form>
+        <a class="boton-app" href="https://app.vocescampesinas.co" target="_blank" rel="noopener">
+          Escribir a la emisora ↗
+        </a>
       </section>
     </div>
 
     <Sidebar />
   </div>
 </BaseLayout>
-
-<script>
-  const form = document.getElementById('formContacto') as HTMLFormElement | null;
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value ?? '';
-    const asunto = `${v('fAsunto')} — ${v('fNombre')}`;
-    const cuerpo = `${v('fMensaje')}\n\n---\n${v('fNombre')}\n${v('fCorreo')}`;
-    const destino = form.getAttribute('action') ?? '';
-    window.location.href = `${destino}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-  });
-</script>
 
 <style>
   .hero {
@@ -252,49 +219,18 @@ const canales = [
     border-color: var(--terracota);
     color: var(--terracota);
   }
-  .form {
-    display: grid;
-    gap: 0.6rem;
-    max-width: 520px;
-  }
-  .form label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--gray-600);
-  }
-  .form input,
-  .form select,
-  .form textarea {
-    font-family: var(--font-sans);
-    font-size: 0.86rem;
-    padding: 0.45rem 0.55rem;
-    border: 1px solid var(--linea);
-    border-radius: 5px;
-    background: var(--paper);
-    color: var(--ink);
-  }
-  .form input:focus,
-  .form select:focus,
-  .form textarea:focus {
-    outline: 2px solid var(--ocre);
-    outline-offset: 1px;
-  }
-  .form button {
-    justify-self: start;
+  .boton-app {
+    display: inline-block;
     font-family: var(--font-sans);
     font-size: 0.82rem;
     font-weight: 700;
-    padding: 0.5rem 1rem;
+    padding: 0.55rem 1.05rem;
     background: var(--terracota);
     color: #fff;
-    border: none;
+    text-decoration: none;
     border-radius: 5px;
-    cursor: pointer;
   }
-  .form button:hover {
+  .boton-app:hover {
     background: #c9491f;
   }
 </style>

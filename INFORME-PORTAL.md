@@ -38,7 +38,7 @@ Estado: **construido y funcionando en local**. Falta publicar en el servidor.
 | `/indicadores` | Clima, resultados de loterías y precios del campo |
 | `/editorial` | Editorial: la voz de la emisora (categoría `editorial`); estado vacío hasta el primer editorial |
 | `/opinion` | Opinión: columnas firmadas (categoría `opinion`); estado vacío hasta la primera columna |
-| `/contacto` | Canales y formulario (abre el correo; hoy `emisora@vocescampesinas.co`) |
+| `/contacto` | Canales directos (correo `emisora@vocescampesinas.co`) y botón a «Escríbenos» de app.vocescampesinas.co |
 | `/aviso-legal` | Aviso legal y privacidad: condiciones de uso y política de tratamiento de datos del portal y de la señal en vivo |
 | `/rss.xml`, `/sitemap-index.xml` | Feed y mapa del sitio |
 
@@ -1001,3 +1001,8 @@ debe volver al terminar.
   (≤600 px una columna), tarjetas de 193×206 con miniatura 16:9 de 191×107 (antes 398×339 apiladas, dos = 737 px),
   ▶ de 42 px, título y descripción a 2 líneas y `sizes` ajustado a 200 px. El bloque duo de la portada mide
   ahora 323 px (lo que mide Podcast con 3 filas); con 4 episodios Podcast llegará a ~420 y Videos quedará en 249 px.
+- **Recta de producción** (26/12/2026): se quitó el NIT del aviso legal, de `LEGAL` en `src/consts.ts` y del
+  informe (`9e9754e`; sigue en el historial de git). En `/contacto/` se eliminó el formulario mailto
+  (`#formContacto`, su script y los estilos `.form`) y quedó un bloque «Mensajes al aire» con botón al
+  «Escríbenos» de `https://app.vocescampesinas.co`; el aviso legal ya no describe formulario propio y remite
+  al de la app para los mensajes al aire.

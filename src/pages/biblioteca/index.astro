@@ -27,7 +27,6 @@ const { episodios, programas } = getPodcast();
 const { videos } = getVideos();
 /** Podcast con episodios y feed: van en <head> (autodescubrimiento del RSS). */
 const feeds = programas.filter((p) => p.feedUrl && episodios.some((e) => e.programa === p.slug));
-const recientes = episodios.slice(0, 3);
 /**
  * Destacados: primero los slugs de src/data/destacados-podcast.json (curaduría);
  * si faltan o sobran, se completan con los episodios más recientes. Siempre 2.
@@ -35,6 +34,8 @@ const recientes = episodios.slice(0, 3);
 const slugsDestacados: string[] = destacadosCfg.episodios ?? [];
 const curados = episodios.filter((e) => slugsDestacados.includes(e.slug));
 const destacados = [...curados, ...episodios.filter((e) => !curados.includes(e))].slice(0, 2);
+/** «Recientes»: los siguientes más nuevos, sin repetir los destacados. */
+const recientes = episodios.filter((e) => !destacados.includes(e)).slice(0, 3);
 const filtros = programasConEpisodios(episodios);
 const descripcion =
   'La biblioteca audiovisual de Voces Campesinas: los podcast de Magazín Campesinos en Acción y Magazín Región Activa y los videos de la emisora.';
@@ -101,6 +102,7 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       {episodios.length > 0 ? (
         <>
           <div class="pod-dos">
+            {recientes.length > 0 && (
             <div class="pod-recientes">
               <h3 class="bib-sub">Recientes</h3>
               <ol class="pdr-lista">
@@ -133,6 +135,7 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
                 ))}
               </ol>
             </div>
+            )}
 
             <div class="pod-destacados">
               <h3 class="bib-sub">Destacados</h3>

@@ -184,6 +184,24 @@ En el cuerpo se aceptan `##` para subtítulos, `- ` para listas y enlaces markdo
 `[texto](https://…)`; los enlaces internos van con ruta relativa (`/donde-escucharnos/`).
 Si el tema sí encaja en otra sección (producción, un personaje, música, tecnología…), va a esa.
 
+### Pódcast: fichas y resúmenes (26/12/2026)
+
+Cada episodio de AzuraCast tiene su ficha en `/biblioteca/<slug-del-episodio>/` (se genera sola con
+`podcast.json`). El **resumen** vive en `src/data/resumenes-podcast.json` (clave = slug del episodio:
+`entradilla`, `puntos[]`, `actualizado`) y se escribe **a partir de la transcripción automática** (la
+transcripción no se publica; queda en `~/whisper-local/salida/`). Regla de redacción:
+
+- Entradilla: **una frase** (20–35 palabras).
+- **4 a 6 puntos** como máximo, de 1–2 frases (≤ 30 palabras).
+- No van: clima, saludos, horarios, invitaciones ni cómo escuchar (son recurrentes en casi todos los
+  programas). Va: el tema del día, lo de fondo, decisiones, hechos y datos útiles para hoy o para redes.
+- Sin inventar: lo que no esté en la transcripción no se escribe; nombres dudosos se dejan genéricos.
+
+Procedimiento interno: `~/whisper-local` → `venv/Scripts/python.exe transcribir.py <slug> <url-mp3> "Título"`
+(≈ 2,5× tiempo real con el modelo `small`; el de 23 min tarda ≈ 9 min) → redactar el resumen corto con
+anclas textuales → revisar contra la transcripción → `npm run build`. Las portadas de episodio se
+regeneran con `npm run portadas` cuando hay episodios nuevos.
+
 ## 9. Equipo (personas e instituciones de la emisora)
 
 Vive en la pestaña **`Equipo`** del Sheet y se ve en `/equipo/`. No lleva `Aprobado`: la columna

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-21T05:37:06.913Z",
+  "actualizado": "2026-12-26T18:16:28.181Z",
   "programas": [
     {
       "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
@@ -27,15 +27,31 @@
       "programa": "magazin-region-activa",
       "programaNombre": "Magazín Región Activa",
       "produce": "CorpoActúa",
-      "titulo": "Que Valores Fortalecen las Comunidades",
+      "titulo": "¿Que Valores Fortalecen las Comunidades?",
       "descripcion": "Magazín Región Activa \"El Podcast\" - Tema del Día - Que Valores Fortalecen a las comunidades",
-      "fecha": "2026-12-21",
+      "fecha": "2026-11-04",
       "duracion": 8733,
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fcff8-0574-6278-b713-3bcfff3662ff/episode/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f/download.mp3",
-      "arte": "/biblioteca/podcast/programa-magazin-region-activa-640.webp",
-      "arteMini": "/biblioteca/podcast/programa-magazin-region-activa-160.webp",
+      "arte": "/biblioteca/podcast/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f-640.webp",
+      "arteMini": "/biblioteca/podcast/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f-160.webp",
       "numero": 1,
       "temporada": 3
+    },
+    {
+      "id": "1f2012c9-695b-6200-a732-e320b783908a",
+      "slug": "la-inteligencia-artificial-en-el-campo",
+      "programa": "magazin-campesinos-en-accion",
+      "programaNombre": "Magazín Campesinos en Acción",
+      "produce": "ANUC La Palma",
+      "titulo": "La Inteligencia Artificial en el Campo",
+      "descripcion": "Desde el magazín Campesinos en Acción, se aborda el tema de La Inteligencia Artificial en el Campo.",
+      "fecha": "2026-09-26",
+      "duracion": 1377,
+      "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f2012c9-695b-6200-a732-e320b783908a/download.mp3",
+      "arte": "/biblioteca/podcast/programa-magazin-campesinos-en-accion-640.webp",
+      "arteMini": "/biblioteca/podcast/programa-magazin-campesinos-en-accion-160.webp",
+      "numero": 2,
+      "temporada": 2
     },
     {
       "id": "1f1fce71-2d86-6b5e-bae9-61175c0bb5ad",
@@ -45,7 +61,7 @@
       "produce": "ANUC La Palma",
       "titulo": "Nuevo Presidente en Colombia - 2026",
       "descripcion": "Magazín Campesinos en Acción \"El Podcast\" - Tema del Día - Colombia eligió Nuevo Presidente para el 2026 - 2030",
-      "fecha": "2026-11-07",
+      "fecha": "2026-08-08",
       "duracion": 1389,
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad/download.mp3",
       "arte": "/biblioteca/podcast/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad-640.webp",

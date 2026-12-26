@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-21T06:20:35.877Z",
+  "actualizado": "2026-12-26T18:21:56.534Z",
   "videos": [
     {
       "id": "VID-001",
@@ -11,6 +11,17 @@
       "programa": "Magazín Campesinos en Acción",
       "fecha": "2026-12-19",
       "miniatura": "/biblioteca/videos/kXI3bA0xkqo-640.webp"
+    },
+    {
+      "id": "VID-002",
+      "plataforma": "youtube",
+      "videoId": "_CCGLGf8ja0",
+      "url": "https://www.youtube.com/watch?v=_CCGLGf8ja0",
+      "titulo": "Región Activa 31 de Mayo - www.VocesCampesinas.co - Parte 1 de 3",
+      "descripcion": "",
+      "programa": "Magazín Región Activa",
+      "fecha": "2026-05-31",
+      "miniatura": "/biblioteca/videos/_CCGLGf8ja0-640.webp"
     }
   ]
 }

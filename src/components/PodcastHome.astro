@@ -1,9 +1,9 @@
 ---
 /**
  * Bloque «Podcast» de la portada: los últimos episodios de la Biblioteca audiovisual
- * en una lista compacta. Cada fila es un botón `.js-play` que inicia el episodio en el
- * reproductor global (ReproductorPodcast) sin salir de la portada; el audio sigue sonando
- * al navegar. El enlace «Ver biblioteca →» de la cabecera lleva a la página completa.
+ * en una lista compacta. El botón ▶ (`.js-play`) inicia el episodio en el reproductor
+ * global (ReproductorPodcast) sin salir de la portada; el audio sigue sonando al navegar.
+ * El título (y la portada) llevan a la ficha del episodio para leer el resumen.
  */
 import { miniaturaDe, portadaDe, colorDePrograma, formatoDuracion, fechaCorta, type EpisodioPodcast } from '../lib/biblioteca';
 
@@ -15,35 +15,31 @@ const { items = [] } = Astro.props as { items: EpisodioPodcast[] };
     <ul class="php">
       {items.map((e) => (
         <li>
-          <button
-            type="button"
-            class="php-row js-play"
-            data-audio={e.audio}
-            data-titulo={e.titulo}
-            data-prog={e.programaNombre}
-            data-arte={portadaDe(e)}
-            data-slug={e.slug}
-            aria-pressed="false"
-            aria-label={`Escuchar ${e.titulo}`}
-          >
-            <img
-              class="php-art"
-              src={miniaturaDe(e)}
-              width="56"
-              height="56"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="php-row">
+            <a class="php-art" href={`/biblioteca/${e.slug}/`} tabindex="-1" aria-hidden="true">
+              <img src={miniaturaDe(e)} width="56" height="56" alt="" loading="lazy" decoding="async" />
+            </a>
             <span class="php-txt">
               <span class="php-prog" style={`--pc:${colorDePrograma(e.programa)}`}>{e.programaNombre}</span>
-              <span class="php-tit">{e.titulo}</span>
+              <a class="php-tit" href={`/biblioteca/${e.slug}/`}>{e.titulo}</a>
               <span class="php-meta">
                 {e.produce ? `${e.produce} · ` : ''}{fechaCorta(e.fecha)}{formatoDuracion(e.duracion) ? ` · ${formatoDuracion(e.duracion)}` : ''}
               </span>
             </span>
-            <span class="php-play" aria-hidden="true"><span class="js-play-ic">▶</span></span>
-          </button>
+            <button
+              type="button"
+              class="php-play js-play"
+              data-audio={e.audio}
+              data-titulo={e.titulo}
+              data-prog={e.programaNombre}
+              data-arte={portadaDe(e)}
+              data-slug={e.slug}
+              aria-pressed="false"
+              aria-label={`Escuchar ${e.titulo}`}
+            >
+              <span class="js-play-ic" aria-hidden="true">▶</span>
+            </button>
+          </div>
         </li>
       ))}
     </ul>
@@ -68,37 +64,32 @@ const { items = [] } = Astro.props as { items: EpisodioPodcast[] };
   }
   .php-row {
     width: 100%;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    appearance: none;
     display: grid;
     grid-template-columns: 56px minmax(0, 1fr) auto;
     gap: 0.7rem;
     align-items: center;
     padding: 0.55rem 0.7rem;
-    text-decoration: none;
     color: inherit;
   }
   .php-row:hover {
     background: var(--paper);
   }
-  .php-row:focus-visible {
-    outline: 2px solid var(--terracota);
-    outline-offset: -2px;
-  }
-  .php-row.sonando {
+  .php-row:has(.php-play.sonando) {
     background: var(--paper);
   }
   .php-art {
+    display: block;
     width: 56px;
     height: 56px;
     border-radius: 8px;
+    overflow: hidden;
+    background: var(--gray-100);
+  }
+  .php-art img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
-    background: var(--gray-100);
   }
   .php-txt {
     min-width: 0;
@@ -119,10 +110,19 @@ const { items = [] } = Astro.props as { items: EpisodioPodcast[] };
     font-weight: 700;
     line-height: 1.3;
     color: var(--ink);
+    text-decoration: none;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .php-tit:hover {
+    color: var(--terracota);
+    text-decoration: underline;
+  }
+  .php-tit:focus-visible {
+    outline: 2px solid var(--terracota);
+    outline-offset: 2px;
   }
   .php-meta {
     font-size: 0.7rem;
@@ -135,6 +135,8 @@ const { items = [] } = Astro.props as { items: EpisodioPodcast[] };
     width: 34px;
     height: 34px;
     border-radius: 50%;
+    border: 0;
+    cursor: pointer;
     background: var(--terracota);
     color: #fff;
     font-size: 0.72rem;
@@ -147,7 +149,7 @@ const { items = [] } = Astro.props as { items: EpisodioPodcast[] };
   .php-row:hover .php-play {
     background: var(--terracota-osc);
   }
-  .php-row.sonando .php-play {
+  .php-play.sonando {
     background: var(--green-700);
     padding-left: 0;
   }

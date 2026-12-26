@@ -8,7 +8,8 @@
  * (ReproductorPodcast.astro, montado en BaseLayout).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE_URL } from '../../consts';
+import Sidebar from '../../components/Sidebar.astro';
+import { SITE_URL, SOCIAL } from '../../consts';
 import {
   getPodcast,
   portadaDe,
@@ -43,11 +44,6 @@ const otros = episodios.filter((e) => e.slug !== episodio.slug).slice(0, 3);
 const duracion = formatoDuracion(episodio.duracion);
 const portada = portadaDe(episodio);
 const imagenAbs = new URL(portada, SITE_URL).href;
-
-/** AzuraCast: ficha pública del episodio (necesita el id del podcast y del episodio). */
-const urlAzuraCast = programa?.id
-  ? `https://emisora.vocescampesinas.co/public/vocescampesinas/podcast/${programa.id}/episode/${episodio.id}`
-  : null;
 
 const descripcionSeo =
   resumen?.entradilla ||
@@ -110,7 +106,11 @@ const jsonLd = {
   image={imagenAbs}
   jsonLd={jsonLd}
 >
-  <main class="container ficha">
+  {programa?.feedUrl && (
+    <link slot="head" rel="alternate" type="application/rss+xml" title={`${episodio.programaNombre} (podcast)`} href={programa.feedUrl} />
+  )}
+  <div class="container layout-2col ficha-cols">
+    <main class="ficha">
     <nav class="migas" aria-label="Ruta de navegación">
       <a href="/biblioteca/">Biblioteca audiovisual</a>
       <span aria-hidden="true">·</span>
@@ -148,12 +148,7 @@ const jsonLd = {
             <span class="js-play-ic" aria-hidden="true">▶</span>
             <span class="js-play-tx">Escuchar episodio</span>
           </button>
-          {urlAzuraCast && (
-            <a class="ep-enlace" href={urlAzuraCast} target="_blank" rel="noopener">Abrir en AzuraCast ↗</a>
-          )}
-          {programa?.feedUrl && (
-            <a class="ep-enlace" href={programa.feedUrl} target="_blank" rel="noopener">RSS del podcast ↗</a>
-          )}
+          <a class="ep-enlace" href={SOCIAL.youtube} target="_blank" rel="noopener">Síguenos en YouTube ↗</a>
         </div>
       </div>
     </article>
@@ -200,13 +195,18 @@ const jsonLd = {
         <p class="ep-mas"><a href="/biblioteca/">← Toda la biblioteca audiovisual</a></p>
       </section>
     )}
-  </main>
+    </main>
+    <Sidebar />
+  </div>
 </BaseLayout>
 
 <style>
-  .ficha {
+  .ficha-cols {
     padding-top: 0.4rem;
     padding-bottom: 2.6rem;
+  }
+  .ficha {
+    min-width: 0;
   }
   .migas {
     display: flex;

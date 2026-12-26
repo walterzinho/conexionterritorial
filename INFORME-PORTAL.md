@@ -957,3 +957,33 @@ debe volver al terminar.
   transcripción de 18 943 palabras en 2 460 s, 3,56×; el borrador salió de un subagente y cada ancla se verificó
   con `search_files` contra el transcript — se corrigieron dos cosas: no dijo «sin respuesta» sobre los derechos
   de petición y las repeticiones son miércoles 7:30 a. m. y jueves 10 p. m.). Build `09:11:43`, 126 páginas.
+
+### Mejoras de pódcast y biblioteca (26/12/2026, plan aprobado)
+
+- **Resúmenes cortos**: los tres episodios tienen entradilla de una frase y 4–6 puntos; la regla quedó en
+  `GUIA-PUBLICACION.md` («Pódcast: fichas y resúmenes»). Se quitó lo recurrente (clima, saludos, horarios,
+  invitaciones). Se corrigió la fecha del episodio de ANUC en la entradilla: el feed la da en agosto de 2026.
+- **Sidebar** en `[slug].astro`: `container layout-2col` + `<Sidebar />` (820 + 300 px en escritorio; en
+  móvil cae tras el contenido; comprobado a 390).
+- **Botones de la ficha**: fuera «Abrir en AzuraCast» y el botón de RSS; quedan el play y «Síguenos en
+  YouTube ↗» (`SOCIAL.youtube`). El RSS sigue solo como `<link rel="alternate">` en el `<head>`.
+- **/biblioteca/ (opción A)**: «Recientes» (3 filas compactas con arte de 72 px, título enlazado y play) y
+  «Destacado» (tarjeta de 290 px con portada de 288 px y «Ver resumen →») en dos columnas; debajo «Todos los
+  episodios» con filtros. El bloque de podcast pasó de ~1000 a 474 px de alto en escritorio. Sin curaduría
+  todavía: recientes y destacado repiten el más nuevo.
+- **Portada**: `PodcastHome.astro` es un `<div>` con imagen y título enlazados a la ficha y el botón ▶
+  aparte: el título lleva a `/biblioteca/<slug>/` y el play sigue reproduciendo sin salir de la portada.
+- **Episodio nuevo**: `npm run podcast` trajo «La Inteligencia Artificial en el Campo» (26/09/2026, 22,9 min);
+  `npm run portadas` generó las portadas de episodio (hay 3 en `portadas-episodios.json`); transcripción
+  local de 2 906 palabras en 566 s (2,44×); resumen de 6 puntos en `resumenes-podcast.json`. Fechas del
+  feed: Región Activa 04/11/2026; Campesinos 26/09/2026 y 08/08/2026.
+- **Video**: pestaña `Videos` fila 3 → VID-002 «Región Activa 31 de Mayo - www.VocesCampesinas.co - Parte 1
+  de 3» (`_CCGLGf8ja0`, Magazín Región Activa, 2026-05-31); `npm run videos:aplicar` lo publicó con miniatura
+  local. (La API `anexar` lo dejó en la fila 301; se movió a la 3 y se limpió la 301.)
+- **YouTube por RSS (decisión del usuario: solo YouTube)**: trámite manual en YouTube Studio → Crear →
+  Nuevo pódcast → Enviar un feed RSS con los dos feeds de AzuraCast; el código de verificación llega a
+  `vocescampesinasco@gmail.com` (`itunes:email` del feed). Requiere funciones avanzadas del canal.
+  `npm run podcast` avisa además: falta «Sitio web» y categoría en AzuraCast (hoy «Diarios personales» y
+  «Relaciones») y la descripción de Región Activa es corta.
+- **Pendiente de verificación**: cargar las portadas de episodio como arte del episodio en AzuraCast
+  (manual o con llave de API, que no hay) para que YouTube y las apps las muestren.

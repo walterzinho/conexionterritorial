@@ -882,3 +882,18 @@ debe volver al terminar.
   prueba → los dos laterales con sello «Momento»; retirada la prueba y borrado
   `node_modules/.astro` (entrada vieja del content layer), la portada vuelve a 2 momentos + relleno y
   `dist/momentos/` quedó otra vez con las dos páginas reales. Build final `22:24:53`.
+
+### Momentos: tercer momento publicado (VOCES-MOM-003) (25/12/2026)
+
+- **Publicado** `Magazín Región Activa` → `/momentos/en-vivo-region-activa/` (fecha 25/10/2026,
+  Estudios Voces Campesinas; `Momentos 3.jpg` 3144×1769 → WebP 1400×788 de 120 KB + `-900` y `-480`).
+  `Publicado = TRUE` y `URL Portal` anotados por el script.
+- **Celdas corregidas en el Sheet antes de publicar** (se reportan porque las tocó el asistente):
+  Slug `En-vivo-región-activa` → `en-vivo-region-activa` (sin mayúscula ni tilde, como queda la URL);
+  Item `2` → `3`; Texto alternativo «Jairo Ricón» → «Jairo Rincón».
+- **Efecto en la portada**: con el tercer momento la regla nueva se cumple sola — el bloque Momentos
+  muestra los tres de la galería (grande `ANUC La Palma`; laterales `Magazín Región Activa` y
+  `ANUC La Palma y CorpoActúa`, ambos con sello «Momento») y ya no aparece relleno de Programación
+  ni Musicografías.
+- **Comprobado**: galería con 3 momentos, sin imágenes rotas ni desbordes a 1280; detalle con h1,
+  og:title, canonical, alt, crédito y 1400×788. Build `22:43:40`.

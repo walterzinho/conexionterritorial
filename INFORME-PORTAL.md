@@ -995,4 +995,9 @@ debe volver al terminar.
   (`repeat(2, 290px)`) — «Recientes» (3 filas) + 2 «Destacados» de 290 px en la misma fila; el bloque mide
   igual que antes (474 px de alto). Curaduría opcional en `src/data/destacados-podcast.json` (`episodios[]`,
   máx. 2; vacío = los 2 más recientes; un slug inexistente se ignora). En ≤1040 px se apila y los destacados
-  quedan en 2 columnas de 290; en ≤760 px, una columna.
+  quedan en 2 columnas de 290; en ≤760 px, una columna. «Recientes» ya no repite los destacados
+  (`1b2cd81`) y se oculta si no queda ninguno (con 3 episodios muestra 1).
+- **Portada · Videos en dos columnas** (26/12/2026, opción A aprobada): `.vhome` pasó a `repeat(2, minmax(0,1fr))`
+  (≤600 px una columna), tarjetas de 193×206 con miniatura 16:9 de 191×107 (antes 398×339 apiladas, dos = 737 px),
+  ▶ de 42 px, título y descripción a 2 líneas y `sizes` ajustado a 200 px. El bloque duo de la portada mide
+  ahora 323 px (lo que mide Podcast con 3 filas); con 4 episodios Podcast llegará a ~420 y Videos quedará en 249 px.

@@ -65,28 +65,22 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
     <div class="mh-lado">
       {laterales.map((n) => (
         <a class="mh-nota" href={n.href}>
-          {n.image && (
-            <div class="mh-nota-media">
-              <img src={n.image} srcset={srcsetDe(n.image)} sizes="(max-width: 620px) 45vw, 150px" alt={n.imageAlt ?? n.title} loading="lazy" decoding="async" />
-            </div>
+          {n.image ? (
+            <img src={n.image} srcset={srcsetDe(n.image)} sizes="(max-width: 860px) 100vw, 470px" alt={n.imageAlt ?? n.title} loading="lazy" decoding="async" />
+          ) : (
+            <div class="mh-sinfoto"></div>
           )}
           <div class="mh-nota-cuerpo">
             {n.tipo === 'momento' ? (
-              <>
-                <span class="mh-cat" style="--accent:#a63d1f">Momento</span>
-                <h4>{n.title}</h4>
-                <p class="mh-nota-pie">
-                  <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
-                  {n.lugar && <span> · {n.lugar}</span>}
-                </p>
-              </>
+              <span class="mh-cat" style="--accent:#a63d1f">Momento</span>
             ) : (
-              <>
-                <span class="mh-cat" style={`--accent:${colorDeCategoria(n.categoriaSlug)}`}>{n.categoriaLabel}</span>
-                <h4>{n.title}</h4>
-                <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
-              </>
+              <span class="mh-cat" style={`--accent:${colorDeCategoria(n.categoriaSlug)}`}>{n.categoriaLabel}</span>
             )}
+            <h4>{n.title}</h4>
+            <p class="mh-pie">
+              <time datetime={n.fecha.toISOString()}>{corta(n.fecha)}</time>
+              {n.tipo === 'momento' && n.lugar && <span> · {n.lugar}</span>}
+            </p>
           </div>
         </a>
       ))}
@@ -169,32 +163,36 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
     gap: 1px;
     background: var(--gray-200);
   }
+  /* Lateral: la foto ocupa toda la tarjeta y el texto va sobre un degradado,
+     igual que la tarjeta grande; así la foto horizontal se ve casi entera. */
   .mh-nota {
-    display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
-    background: var(--white);
+    position: relative;
+    display: block;
+    overflow: hidden;
+    min-height: 120px;
     text-decoration: none;
-    overflow: hidden;
+    background: var(--green-900);
   }
-  .mh-nota-media {
-    overflow: hidden;
-    background: var(--gray-200);
-  }
-  .mh-nota-media img {
+  .mh-nota img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
     transition: transform 0.35s ease;
   }
-  .mh-nota:hover .mh-nota-media img {
+  .mh-nota:hover img {
     transform: scale(1.05);
   }
   .mh-nota-cuerpo {
-    padding: 0.55rem 0.7rem 0.6rem;
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.5rem 0.8rem 0.6rem;
+    background: linear-gradient(to top, rgba(4, 15, 10, 0.94) 30%, rgba(4, 15, 10, 0));
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.25rem;
     min-width: 0;
   }
   .mh-cat {
@@ -202,7 +200,6 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
     font-size: 0.58rem;
     font-weight: 800;
     letter-spacing: 0.05em;
-
     color: var(--white);
     background: color-mix(in srgb, var(--accent) 68%, #1c1917);
     padding: 0.1rem 0.35rem;
@@ -210,24 +207,18 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
   }
   .mh-nota-cuerpo h4 {
     font-family: var(--font-serif);
-    font-size: 0.88rem;
-    line-height: 1.28;
-    color: var(--dark);
+    font-size: 0.92rem;
+    line-height: 1.25;
+    color: var(--white);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
     margin: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .mh-nota-cuerpo time {
-    margin-top: auto;
+  .mh-nota-cuerpo .mh-pie {
     font-size: 0.66rem;
-    color: var(--gray-500);
-  }
-  .mh-nota-pie {
-    margin: auto 0 0;
-    font-size: 0.66rem;
-    color: var(--gray-500);
   }
 
   @media (max-width: 860px) {
@@ -237,13 +228,17 @@ const corta = (d: Date) => d.toLocaleDateString('es-CO', { day: 'numeric', month
     .mh-principal {
       aspect-ratio: 4 / 3;
     }
-  }
-  @media (max-width: 520px) {
     .mh-lado {
-      grid-template-rows: auto;
+      grid-template-rows: none;
     }
     .mh-nota {
-      min-height: 92px;
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .mh-nota {
+      aspect-ratio: 16 / 10;
     }
   }
 </style>

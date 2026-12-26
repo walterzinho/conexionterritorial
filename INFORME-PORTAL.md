@@ -897,3 +897,20 @@ debe volver al terminar.
   ni Musicografías.
 - **Comprobado**: galería con 3 momentos, sin imágenes rotas ni desbordes a 1280; detalle con h1,
   og:title, canonical, alt, crédito y 1400×788. Build `22:43:40`.
+
+### Portada · Momentos: laterales con la foto a todo lo ancho (opción B, 25/12/2026)
+
+- **Problema**: en el bloque Momentos de la portada la tarjeta lateral tenía la caja de foto casi
+  cuadrada (~135×140 en el ancho real de la columna principal, que con la barra lateral es de ~820 px,
+  no 1200); una foto 16:9 con `object-fit: cover` solo dejaba ver ~54 % del ancho. El bloque no ocupa
+  todo el contenedor: vive en `.col-principal` al lado del sidebar.
+- **Solución elegida por el usuario (opción B, entre tres maquetas en `.borrador/momentos-opciones.html`)**:
+  las dos tarjetas laterales usan ahora la **foto a todo lo ancho** (321×140, relación 2,30) con el
+  texto sobre un degradado oscuro, igual que la tarjeta grande: sello «Momento» (o de categoría si es
+  relleno), título blanco con sombra (máx. 2 líneas) y pie dorado con fecha · lugar. La foto 16:9 pasa
+  de mostrar el 54 % al 77 % del alto recortado; nada de recortes en anchos.
+- **`MomentosHome.astro`**: markup de lateral simplificado (imagen absoluta + cuerpo superpuesto);
+  `.mh-nota-media` eliminado; `srcset` con `sizes="(max-width: 860px) 100vw, 470px"`; en ≤860 px cada
+  lateral se apila y toma `aspect-ratio: 16/9` (≤520 px: 16/10); `min-height: 120px` en escritorio.
+- **Comprobado** a 1280 (bloque con la grande 498×280 y laterales 321×140, sin desbordes) y a 390
+  (laterales 327×204, 375/390). Build `22:49:14`.

@@ -1,0 +1,4 @@
+{
+  "_nota": "Slugs de los episodios que van como «Destacados» en /biblioteca/ (máximo 2, en el orden en que se quiera... se respeta el orden de los episodios). Vacío = se completan solos con los episodios más recientes. Un slug que no exista se ignora y se rellena con el más reciente. Ejemplo: \"episodios\": [\"nuevo-presidente-en-colombia-2026\", \"que-valores-fortalecen-las-comunidades\"]",
+  "episodios": []
+}

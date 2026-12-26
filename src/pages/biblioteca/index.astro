@@ -9,6 +9,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_TITLE, SITE_URL } from '../../consts';
+import destacadosCfg from '../../data/destacados-podcast.json';
 import {
   getPodcast,
   getVideos,
@@ -27,7 +28,13 @@ const { videos } = getVideos();
 /** Podcast con episodios y feed: van en <head> (autodescubrimiento del RSS). */
 const feeds = programas.filter((p) => p.feedUrl && episodios.some((e) => e.programa === p.slug));
 const recientes = episodios.slice(0, 3);
-const destacado = episodios[0];
+/**
+ * Destacados: primero los slugs de src/data/destacados-podcast.json (curaduría);
+ * si faltan o sobran, se completan con los episodios más recientes. Siempre 2.
+ */
+const slugsDestacados: string[] = destacadosCfg.episodios ?? [];
+const curados = episodios.filter((e) => slugsDestacados.includes(e.slug));
+const destacados = [...curados, ...episodios.filter((e) => !curados.includes(e))].slice(0, 2);
 const filtros = programasConEpisodios(episodios);
 const descripcion =
   'La biblioteca audiovisual de Voces Campesinas: los podcast de Magazín Campesinos en Acción y Magazín Región Activa y los videos de la emisora.';
@@ -127,46 +134,50 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
               </ol>
             </div>
 
-            <aside class="pod-destacado" aria-label="Episodio destacado">
-              <h3 class="bib-sub">Destacado</h3>
-              <article class="pod-card pod-card-dest">
-                <a class="pod-card-art" href={`/biblioteca/${destacado.slug}/`} tabindex="-1" aria-hidden="true">
-                  <img
-                    src={portadaDe(destacado)}
-                    alt={`Portada de ${destacado.programaNombre}`}
-                    width="640"
-                    height="640"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-                <div class="pod-card-cuerpo">
-                  <p class="pod-prog" style={`--pc:${colorDePrograma(destacado.programa)}`}>{destacado.programaNombre}</p>
-                  <h4 class="pod-card-tit"><a href={`/biblioteca/${destacado.slug}/`}>{destacado.titulo}</a></h4>
-                  <p class="pod-card-meta">
-                    {fechaCorta(destacado.fecha)}{formatoDuracion(destacado.duracion) ? ` · ${formatoDuracion(destacado.duracion)}` : ''}
-                  </p>
-                  <div class="pod-dest-acciones">
-                    <button
-                      type="button"
-                      class="js-play pod-btn"
-                      data-audio={destacado.audio}
-                      data-titulo={destacado.titulo}
-                      data-prog={destacado.programaNombre}
-                      data-arte={portadaDe(destacado)}
-                      data-slug={destacado.slug}
-                      data-etiqueta="Escuchar"
-                      aria-pressed="false"
-                      aria-label={`Escuchar ${destacado.titulo}`}
-                    >
-                      <span class="js-play-ic" aria-hidden="true">▶</span>
-                      <span class="js-play-tx">Escuchar</span>
-                    </button>
-                    <a class="pod-dest-ficha" href={`/biblioteca/${destacado.slug}/`}>Ver resumen →</a>
-                  </div>
-                </div>
-              </article>
-            </aside>
+            <div class="pod-destacados">
+              <h3 class="bib-sub">Destacados</h3>
+              <div class="pod-destacados-fila">
+                {destacados.map((d) => (
+                  <article class="pod-card pod-card-dest">
+                    <a class="pod-card-art" href={`/biblioteca/${d.slug}/`} tabindex="-1" aria-hidden="true">
+                      <img
+                        src={portadaDe(d)}
+                        alt={`Portada de ${d.programaNombre}`}
+                        width="640"
+                        height="640"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                    <div class="pod-card-cuerpo">
+                      <p class="pod-prog" style={`--pc:${colorDePrograma(d.programa)}`}>{d.programaNombre}</p>
+                      <h4 class="pod-card-tit"><a href={`/biblioteca/${d.slug}/`}>{d.titulo}</a></h4>
+                      <p class="pod-card-meta">
+                        {fechaCorta(d.fecha)}{formatoDuracion(d.duracion) ? ` · ${formatoDuracion(d.duracion)}` : ''}
+                      </p>
+                      <div class="pod-dest-acciones">
+                        <button
+                          type="button"
+                          class="js-play pod-btn"
+                          data-audio={d.audio}
+                          data-titulo={d.titulo}
+                          data-prog={d.programaNombre}
+                          data-arte={portadaDe(d)}
+                          data-slug={d.slug}
+                          data-etiqueta="Escuchar"
+                          aria-pressed="false"
+                          aria-label={`Escuchar ${d.titulo}`}
+                        >
+                          <span class="js-play-ic" aria-hidden="true">▶</span>
+                          <span class="js-play-tx">Escuchar</span>
+                        </button>
+                        <a class="pod-dest-ficha" href={`/biblioteca/${d.slug}/`}>Ver resumen →</a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div class="pod-cabecera">
@@ -476,10 +487,15 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
   /* Podcast: recientes (izq.) + destacado (der.) */
   .pod-dos {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 1.2rem;
     align-items: start;
     margin-bottom: 1.2rem;
+  }
+  .pod-destacados-fila {
+    display: grid;
+    grid-template-columns: repeat(2, 290px);
+    gap: 1.2rem;
   }
   .pod-dos .bib-sub {
     margin-top: 0;
@@ -551,11 +567,6 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
   .pdr-play.sonando {
     background: var(--ink);
     padding-left: 0;
-  }
-  .pod-destacado {
-    width: 290px;
-    max-width: 100%;
-    justify-self: end;
   }
   .pod-card-dest .pod-card-art {
     display: block;
@@ -911,13 +922,17 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       max-height: 78vh;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 1040px) {
     .pod-dos {
       grid-template-columns: 1fr;
     }
-    .pod-destacado {
-      width: 100%;
-      justify-self: stretch;
+    .pod-destacados-fila {
+      grid-template-columns: repeat(2, minmax(0, 290px));
+    }
+  }
+  @media (max-width: 760px) {
+    .pod-destacados-fila {
+      grid-template-columns: 1fr;
     }
     .pdr {
       grid-template-columns: 60px minmax(0, 1fr) auto;

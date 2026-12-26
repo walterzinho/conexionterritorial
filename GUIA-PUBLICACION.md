@@ -202,6 +202,12 @@ Procedimiento interno: `~/whisper-local` → `venv/Scripts/python.exe transcribi
 anclas textuales → revisar contra la transcripción → `npm run build`. Las portadas de episodio se
 regeneran con `npm run portadas` cuando hay episodios nuevos.
 
+**Destacados de `/biblioteca/`** (26/12/2026): el bloque superior tiene «Recientes» (los 3 últimos, filas
+pequeñas) y «Destacados» (2 tarjetas grandes en la misma fila). Los destacados salen de
+`src/data/destacados-podcast.json` → `{"episodios": ["slug-1", "slug-2"]}` (máx. 2; un slug inexistente se
+ignora). Si la lista está vacía, se completan solos con los 2 episodios más recientes. Para cambiar los
+destacados basta escribir los slugs en ese archivo y `npm run build`, o pedírselo al asistente.
+
 ## 9. Equipo (personas e instituciones de la emisora)
 
 Vive en la pestaña **`Equipo`** del Sheet y se ve en `/equipo/`. No lleva `Aprobado`: la columna

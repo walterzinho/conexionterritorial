@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26T22:23:52.460Z",
+  "actualizado": "2026-12-26T22:43:17.703Z",
   "programas": [
     {
       "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
@@ -14,7 +14,7 @@
       "id": "1f1fcff8-0574-6278-b713-3bcfff3662ff",
       "slug": "magazin-region-activa",
       "nombre": "Magazín Región Activa",
-      "descripcion": "Podcast Magazín Región Activa, un espacio de la Corporación Actúa de Artes y Audiovisuales - CorpoActúa",
+      "descripcion": "Magazín Región Activa es el programa de la Corporación Cultural CorpoActúa en Voces Campesinas, la emisora digital del campo colombiano. Cada emisión conversa con líderes, artistas y organizaciones de La Palma (Cundinamarca) sobre cultura, educación, valores y vida comunitaria. Un espacio para escuchar las voces del territorio, difundir el trabajo cultural y reflexionar sobre lo que nos une",
       "produce": "CorpoActúa",
       "arte": "/biblioteca/podcast/programa-magazin-region-activa-640.webp",
       "feedUrl": "https://emisora.vocescampesinas.co/public/vocescampesinas/podcast/1f1fcff8-0574-6278-b713-3bcfff3662ff/feed"

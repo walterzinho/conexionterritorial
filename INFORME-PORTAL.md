@@ -987,3 +987,12 @@ debe volver al terminar.
   «Relaciones») y la descripción de Región Activa es corta.
 - **Pendiente de verificación**: cargar las portadas de episodio como arte del episodio en AzuraCast
   (manual o con llave de API, que no hay) para que YouTube y las apps las muestren.
+- **Feed limpio** (26/12/2026): se completaron el sitio web (`www.vocescampesinas.co`, sitio en Google
+  Sites; el ápice no responde), las categorías (Campesinos → News › News Commentary; Región Activa →
+  Society & Culture › Documentary), la descripción larga de Región Activa y las portadas de episodio.
+  `npm run podcast` ya solo avisa del tipo «serial» (fijo en AzuraCast).
+- **Destacados dobles** (26/12/2026): `.pod-dos` pasó a `minmax(0,1fr) auto` con `.pod-destacados-fila`
+  (`repeat(2, 290px)`) — «Recientes» (3 filas) + 2 «Destacados» de 290 px en la misma fila; el bloque mide
+  igual que antes (474 px de alto). Curaduría opcional en `src/data/destacados-podcast.json` (`episodios[]`,
+  máx. 2; vacío = los 2 más recientes; un slug inexistente se ignora). En ≤1040 px se apila y los destacados
+  quedan en 2 columnas de 290; en ≤760 px, una columna.

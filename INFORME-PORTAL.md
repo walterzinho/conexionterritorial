@@ -929,3 +929,26 @@ debe volver al terminar.
 - **Portada del primer artículo**: `imagenes-entrada/especiales-22-directorios.jpg` (1600×900, 170 KB,
   collage con los 22 logos de `directorios.json` y el texto «Estamos en 22 directorios de radio en
   línea»), generada con `.borrador/banner-directorios.mjs`; `Tipo de imagen: Promoción`.
+
+### Ficha por episodio de podcast y resúmenes (26/12/2026)
+
+- **Rutas**: `src/pages/biblioteca.astro` pasó a `src/pages/biblioteca/index.astro` (la URL `/biblioteca/` no
+  cambia) y se creó `src/pages/biblioteca/[slug].astro`: una ficha por episodio de `src/data/podcast.json`
+  (hoy 2: `/biblioteca/nuevo-presidente-en-colombia-2026/` y `/biblioteca/que-valores-fortalecen-las-comunidades/`).
+- **Qué muestra**: portada, programa y productor, título, fecha, duración (2:25:33 el de Región Activa),
+  temporada/episodio, descripción, botón «Escuchar episodio» (`.js-play` del reproductor global; probado con
+  clic real: reproduce, cambia a «Pausar» y pausa), enlaces «Abrir en AzuraCast» (ficha pública del episodio:
+  `/public/vocescampesinas/podcast/<podcastId>/episode/<episodeId>`) y «RSS del podcast», sección **Resumen**,
+  «Sigue escuchando» (los otros episodios) y JSON-LD BreadcrumbList + PodcastEpisode.
+- **Resúmenes**: `src/data/resumenes-podcast.json` por slug de episodio: `entradilla`, `puntos[]`,
+  `actualizado`. Sin entrada → «El resumen de este episodio está en preparación.». La ficha lleva el aviso
+  «Resumen hecho por la emisora a partir de la transcripción automática del episodio; puede tener errores en
+  nombres o cifras. Para citar, consulta el audio.». **La transcripción no se publica** (decisión del usuario
+  del 26/12: ficha + resumen, no transcripción).
+- **En `/biblioteca/`** los títulos de las tarjetas y de la lista ahora enlazan a la ficha (`/biblioteca/<slug>/`);
+  el botón de escuchar sigue reproduciendo en la misma página.
+- **Transcripción (interna)**: local con `faster-whisper` en `~/whisper-local` (venv con `uv`, Python 3.12,
+  modelo `small` int8, sin GPU; 2,5× tiempo real: 23 min de audio ≈ 9 min de proceso y el episodio de 2 h 25
+  ≈ 1 h; costo $0). El plan y los costos comparados con Gemini están en
+  `.hermes/plans/2026-12-26_transcripciones-podcast.md`. Los resúmenes los redacta el asistente a partir de la
+  transcripción y el usuario los revisa antes de darlos por buenos.

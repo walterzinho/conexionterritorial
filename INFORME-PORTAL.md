@@ -952,3 +952,8 @@ debe volver al terminar.
   ≈ 1 h; costo $0). El plan y los costos comparados con Gemini están en
   `.hermes/plans/2026-12-26_transcripciones-podcast.md`. Los resúmenes los redacta el asistente a partir de la
   transcripción y el usuario los revisa antes de darlos por buenos.
+- **Resúmenes montados (26/12/2026)**: `nuevo-presidente-en-colombia-2026` (entradilla + 7 puntos; transcripción
+  de 2 756 palabras en 530 s, 2,62×) y `que-valores-fortalecen-las-comunidades` (entradilla + 9 puntos;
+  transcripción de 18 943 palabras en 2 460 s, 3,56×; el borrador salió de un subagente y cada ancla se verificó
+  con `search_files` contra el transcript — se corrigieron dos cosas: no dijo «sin respuesta» sobre los derechos
+  de petición y las repeticiones son miércoles 7:30 a. m. y jueves 10 p. m.). Build `09:11:43`, 126 páginas.

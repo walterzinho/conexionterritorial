@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26T18:16:28.181Z",
+  "actualizado": "2026-12-26T22:23:52.460Z",
   "programas": [
     {
       "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
@@ -28,7 +28,7 @@
       "programaNombre": "Magazín Región Activa",
       "produce": "CorpoActúa",
       "titulo": "¿Que Valores Fortalecen las Comunidades?",
-      "descripcion": "Magazín Región Activa \"El Podcast\" - Tema del Día - Que Valores Fortalecen a las comunidades",
+      "descripcion": "Magazín Región Activa \"El Podcast\" - Magazín Región Activa del sábado primero de agosto, en La Palma: el programa gira alrededor de la pregunta ¿qué valores fortalecen las comunidades?, con la unión como respuesta central.\n\nEl tema del día ofreció seis valores (respeto, solidaridad, honestidad, responsabilidad, compromiso y unión); Walter Sosa sumó la empatía: no juzgar sin ponerse en el lugar del otro.",
       "fecha": "2026-11-04",
       "duracion": 8733,
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fcff8-0574-6278-b713-3bcfff3662ff/episode/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f/download.mp3",
@@ -44,12 +44,12 @@
       "programaNombre": "Magazín Campesinos en Acción",
       "produce": "ANUC La Palma",
       "titulo": "La Inteligencia Artificial en el Campo",
-      "descripcion": "Desde el magazín Campesinos en Acción, se aborda el tema de La Inteligencia Artificial en el Campo.",
+      "descripcion": "La inteligencia artificial, en palabras sencillas: es una tecnología con la que programas y máquinas hacen tareas que antes hacían las personas, como responder preguntas, leer información, reconocer imágenes, traducir o redactar un derecho de petición.",
       "fecha": "2026-09-26",
       "duracion": 1377,
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f2012c9-695b-6200-a732-e320b783908a/download.mp3",
-      "arte": "/biblioteca/podcast/programa-magazin-campesinos-en-accion-640.webp",
-      "arteMini": "/biblioteca/podcast/programa-magazin-campesinos-en-accion-160.webp",
+      "arte": "/biblioteca/podcast/1f2012c9-695b-6200-a732-e320b783908a-640.webp",
+      "arteMini": "/biblioteca/podcast/1f2012c9-695b-6200-a732-e320b783908a-160.webp",
       "numero": 2,
       "temporada": 2
     },
@@ -60,7 +60,7 @@
       "programaNombre": "Magazín Campesinos en Acción",
       "produce": "ANUC La Palma",
       "titulo": "Nuevo Presidente en Colombia - 2026",
-      "descripcion": "Magazín Campesinos en Acción \"El Podcast\" - Tema del Día - Colombia eligió Nuevo Presidente para el 2026 - 2030",
+      "descripcion": "Magazín Campesinos en Acción \"El Podcast\" - Tema del Día - Colombia eligió Nuevo Presidente para el 2026 - 2030, El programa saluda al nuevo presidente de la República, Abelardo de la Espriella; recuerda que quienes conducen votaron por Iván Cepeda y llama a respetar la institucionalidad y la Constitución de 1991.",
       "fecha": "2026-08-08",
       "duracion": 1389,
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad/download.mp3",

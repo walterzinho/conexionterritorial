@@ -846,3 +846,22 @@ debe volver al terminar.
 - **Comprobado en navegador**: orden de secciones, 22 logos cargados, botón de vivo llama a `vcPlay` (con
   `vcPlay.click` intervenido: 1 clic), Emisora y el hijo marcados `active`, 4 columnas a 1280 y 1 a 390 sin
   desbordes (375/390, el `code` del stream envuelve a 288 px). Build `12:32:33`, 122 páginas.
+
+### Momentos: segundo momento publicado y slug de la hoja corregido (25/12/2026)
+
+- **VOCES-MOM-002 publicado**: `ANUC La Palma` → `/momentos/desde-el-estudio-de-voces-campesinas/`
+  (fecha 24/12/2026, Estudios Voces Campesinas, foto `Momentos 2.jpg` 720×405 → WebP 720×405 de 64 KB
+  más variante `-480`, sin `-900` por tamaño; `Publicado = TRUE` y `URL Portal` escritos por el script).
+  La foto se copió a `imagenes-entrada/Momentos 2.jpg` desde `E:\Contenido Imagenes Portal`.
+- **Celda Slug de VOCES-MOM-001 corregida** en el Sheet: tenía el texto «Iniciando actividades de
+  transmición en Voces Campesinas»; ahora dice `anuc-la-palma-y-corpoactua`, que es la URL publicada
+  (el usuario decidió no cambiar la URL). La de la fila 002 se escribió como
+  `desde-el-estudio-de-voces-campesinas` (el texto que traía, «Desde el estudio de Voces Campesinas,
+  Magazín Campesinos en Acción.», habría hecho un slug larguísimo) y la Fecha pasó de 45576 (11/10/2024,
+  copiada de la fila anterior) a 24/12/2026.
+- **Lección para el equipo**: la columna Slug admite texto libre, pero el script hace `slugify` de lo
+  que haya; si se quiere un slug corto distinto, se escribe ya como slug en la celda antes de publicar.
+  Revisar siempre la Fecha de las filas llenadas en bloque (seriales consecutivos = copia).
+- **Comprobado**: galería `/momentos/` con 2 momentos (el nuevo primero), detalle con h1, og:title,
+  canonical, foto 720×405, alt y pie de crédito; la URL vieja `/momentos/anuc-la-palma-y-corpoactua/`
+  sigue respondiendo; la portada muestra la foto nueva en el bloque Momentos. Build `22:19:34`.

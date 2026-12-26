@@ -1006,3 +1006,12 @@ debe volver al terminar.
   (`#formContacto`, su script y los estilos `.form`) y quedó un bloque «Mensajes al aire» con botón al
   «Escríbenos» de `https://app.vocescampesinas.co`; el aviso legal ya no describe formulario propio y remite
   al de la app para los mensajes al aire.
+- **Analítica: GA4 con consentimiento** (26/12/2026, `GA_ID` aún vacío): `AvisoAnalitica.astro` es una barra
+  fija («Aceptar» / «Ahora no», guarda `vc-analitica` en `localStorage`; solo se pinta si hay `GA_ID`) y
+  `BaseLayout.astro` ya no carga gtag al vuelo: lo inyecta solo tras aceptar (`window.__gaCargar`, con
+  `send_page_view: false` y `page_view` manual por ruta de Astro), y define los eventos `escuchar` (botones
+  `.js-play`, con episodio/programa/título), `ver_video` (`.js-video`) y `enlace_saliente` (dominio y URL).
+  `/aviso-legal/` cambia los textos de datos y cookies según `GA_ID` y ofrece «Restablecer mi decisión sobre la
+  analítica» (borra la clave y recarga). Probado con un ID falso: sin aceptar no hay script ni `dataLayer`; al
+  aceptar entran gtag, `page_view` y `escuchar`; al recargar no vuelve el aviso; al rechazar no se carga nada.
+  Para encenderlo: pegar el `G-…` en `src/consts.ts` y `npm run build`.

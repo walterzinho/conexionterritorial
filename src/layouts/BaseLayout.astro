@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import TickerAliados from '../components/TickerAliados.astro';
 import StreamPlayer from '../components/BarraEmisora.astro';
 import ReproductorPodcast from '../components/ReproductorPodcast.astro';
+import AvisoAnalitica from '../components/AvisoAnalitica.astro';
 import Ticker from '../components/Ticker.astro';
 import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID, UMAMI } from '../consts';
@@ -112,30 +113,71 @@ const titulares = (await getNotas())
     )}
 
     {GA_ID && (
-      <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
-        <script is:inline define:vars={{ GA_ID }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          gtag('js', new Date());
-          // El router de Astro cambia el contenido sin recargar la página, así que gtag
-          // no ve las navegaciones internas: se envían a mano, una sola vez por ruta.
-          gtag('config', GA_ID, { send_page_view: false });
-          var __ultimaVista = '';
-          function __vista() {
+      <script is:inline define:vars={{ GA_ID }}>
+        (function () {
+          // Google Analytics 4 con consentimiento: el script de gtag solo se inyecta
+          // cuando la persona acepta (botón del aviso, ver AvisoAnalitica.astro).
+          var CLAVE = 'vc-analitica';
+          var ultima = '';
+          function __gaVista(forzar) {
+            if (!window.__gaListo) return;
             var ruta = location.pathname + location.search;
-            if (ruta === __ultimaVista) return;
-            __ultimaVista = ruta;
-            gtag('event', 'page_view', {
+            if (!forzar && ruta === ultima) return;
+            ultima = ruta;
+            window.gtag('event', 'page_view', {
               page_title: document.title,
               page_location: location.href,
               page_path: location.pathname,
             });
           }
-          __vista();
-          document.addEventListener('astro:page-load', __vista);
-        </script>
-      </>
+          window.__gaVista = __gaVista;
+          window.__gaCargar = function () {
+            if (window.__gaListo) return;
+            window.__gaListo = true;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+            document.head.appendChild(s);
+            window.gtag('js', new Date());
+            // El router de Astro cambia el contenido sin recargar: las vistas van a mano.
+            window.gtag('config', GA_ID, { send_page_view: false });
+            __gaVista(true);
+          };
+          document.addEventListener('astro:page-load', function () { __gaVista(); });
+          // Eventos propios: escuchar (podcast), ver video y enlaces salientes.
+          document.addEventListener('click', function (ev) {
+            if (!window.__gaListo) return;
+            var t = ev.target;
+            if (!t || !t.closest) return;
+            var b = t.closest('.js-play');
+            if (b) {
+              window.gtag('event', 'escuchar', {
+                episodio: b.getAttribute('data-slug') || '',
+                programa: b.getAttribute('data-prog') || '',
+                titulo: b.getAttribute('data-titulo') || '',
+              });
+              return;
+            }
+            var v = t.closest('.js-video');
+            if (v) {
+              window.gtag('event', 'ver_video', {
+                plataforma: v.getAttribute('data-plataforma') || '',
+                video: v.getAttribute('data-videoid') || '',
+              });
+              return;
+            }
+            var a = t.closest('a[href]');
+            if (a && a.hostname && a.hostname !== location.hostname) {
+              window.gtag('event', 'enlace_saliente', { dominio: a.hostname, url: a.href });
+            }
+          }, true);
+          var decision = null;
+          try { decision = localStorage.getItem(CLAVE); } catch (e) {}
+          if (decision === 'si') window.__gaCargar();
+        })();
+      </script>
     )}
     <slot name="head" />
   </head>
@@ -150,5 +192,6 @@ const titulares = (await getNotas())
     <Footer />
     <StreamPlayer />
     <ReproductorPodcast />
+    {GA_ID && <AvisoAnalitica />}
   </body>
 </html>

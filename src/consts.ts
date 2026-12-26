@@ -13,7 +13,11 @@ export const CREDITOS = {
 };
 export const SITE_URL = 'https://portal.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
-/** Google Analytics 4. Vacío = el portal no carga ningún script de medición. */
+/**
+ * Google Analytics 4 (G-…). Vacío = el portal no carga ningún script de medición.
+ * Con ID, Google Analytics SOLO se carga si la persona acepta el aviso de analítica
+ * (clave `vc-analitica` en localStorage; ver AvisoAnalitica.astro y BaseLayout.astro).
+ */
 export const GA_ID = '';
 
 /**

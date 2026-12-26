@@ -8,7 +8,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { LEGAL, SITE_TITLE, SITE_URL } from '../consts';
+import { LEGAL, SITE_TITLE, SITE_URL, GA_ID } from '../consts';
 
 const { titular, domicilio, correo, sitio, finalidad, actualizado } = LEGAL;
 const sitioVisible = sitio.replace(/^https?:\/\//, '');
@@ -157,11 +157,21 @@ const jsonLd = {
             ubicación en su navegador para mostrar el clima del lugar; si no lo autoriza, el clima se
             muestra para La Palma, Cundinamarca.
           </li>
-          <li>
-            Datos de medición de audiencia (analítica): solo cuando se activen herramientas de
-            medición, que serán anunciadas en esta política. Hoy no hay herramientas de analítica
-            activas.
-          </li>
+          {GA_ID ? (
+            <li>
+              Datos de medición de audiencia: si usted acepta el aviso de analítica, se carga
+              Google Analytics 4, que instala cookies de medición (por ejemplo <code>_ga</code>) y
+              registra la página visitada, el dispositivo, el navegador y una dirección IP
+              aproximada. Si rechaza el aviso o no lo responde, no se carga ningún script de
+              medición y no se recogen esos datos.
+            </li>
+          ) : (
+            <li>
+              Datos de medición de audiencia (analítica): solo cuando se activen herramientas de
+              medición, que serán anunciadas en esta política. Hoy no hay herramientas de analítica
+              activas.
+            </li>
+          )}
         </ul>
         <p>El portal no solicita datos sensibles ni datos de niñas, niños y adolescentes.</p>
 
@@ -233,14 +243,31 @@ const jsonLd = {
           El portal no usa cookies propias de seguimiento. Para recordar preferencias sencillas
           durante la visita (la última consulta del clima y la rotación de las piezas publicitarias)
           usa almacenamiento de sesión del navegador (sessionStorage), que se borra al cerrar la
-          pestaña y no permite identificar a la persona.
+          pestaña y no permite identificar a la persona. La decisión sobre la analítica se guarda
+          en el almacenamiento local (localStorage) solo en su navegador.
         </p>
-        <p>
-          La escucha de la señal en vivo implica la conexión a los servidores de la emisora. Si en
-          el futuro se activan herramientas de analítica o publicidad de terceros que usen cookies,
-          esta política lo informará y, cuando la ley lo exija, se pedirá el consentimiento del
-          usuario.
-        </p>
+        {GA_ID ? (
+          <>
+            <p>
+              Con su consentimiento, el portal carga Google Analytics 4 (Google LLC), que instala
+              cookies de medición y envía a Google datos de uso: páginas vistas, dispositivo,
+              navegador y una dirección IP aproximada. El aviso de analítica aparece al entrar y no
+              se carga nada hasta que usted pulsa «Aceptar». Si pulsa «Ahora no», no se carga.
+            </p>
+            <p>
+              <button type="button" class="btn-reset-analitica" id="btnResetAnalitica">
+                Restablecer mi decisión sobre la analítica
+              </button>
+            </p>
+          </>
+        ) : (
+          <p>
+            La escucha de la señal en vivo implica la conexión a los servidores de la emisora. Si en
+            el futuro se activan herramientas de analítica o publicidad de terceros que usen cookies,
+            esta política lo informará y, cuando la ley lo exija, se pedirá el consentimiento del
+            usuario.
+          </p>
+        )}
       </section>
 
       <section class="bloque">
@@ -289,6 +316,17 @@ const jsonLd = {
     <Sidebar />
   </div>
 </BaseLayout>
+
+<script>
+  // Restablece la decisión de analítica (borra «vc-analitica») y recarga: el aviso vuelve a salir.
+  const btnReset = document.getElementById('btnResetAnalitica');
+  btnReset?.addEventListener('click', () => {
+    try {
+      localStorage.removeItem('vc-analitica');
+    } catch {}
+    location.reload();
+  });
+</script>
 
 <style>
   .page-hero {
@@ -421,5 +459,21 @@ const jsonLd = {
       grid-template-columns: 1fr;
       gap: 0.05rem;
     }
+  }
+
+  .btn-reset-analitica {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--terracota);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--terracota);
+    cursor: pointer;
+  }
+  .btn-reset-analitica:hover {
+    background: var(--terracota);
+    color: #fff;
   }
 </style>

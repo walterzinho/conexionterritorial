@@ -1,0 +1,116 @@
+---
+/**
+ * Aviso de analítica (consentimiento). Solo se muestra si hay GA_ID en src/consts.ts.
+ * La decisión se guarda en localStorage («vc-analitica» = «si» | «no»). Google Analytics
+ * NO se carga hasta que la persona pulsa «Aceptar» (ver BaseLayout: window.__gaCargar).
+ * La decisión se puede restablecer desde /aviso-legal/#cookies.
+ */
+import { GA_ID } from '../consts';
+---
+
+{
+  GA_ID && (
+    <aside class="aviso-ga" id="avisoGa" hidden role="dialog" aria-live="polite" aria-label="Aviso de analítica">
+      <p>
+        Usamos una cookie de medición (Google Analytics) para saber cuánta gente nos visita y qué
+        contenido le interesa. Puedes aceptarla o rechazarla: sin tu aceptación no se carga.{' '}
+        <a href="/aviso-legal/#cookies">Más información</a>
+      </p>
+      <div class="aviso-ga-botones">
+        <button type="button" class="aviso-ga-ok" data-ga="si">Aceptar</button>
+        <button type="button" class="aviso-ga-no" data-ga="no">Ahora no</button>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  const CLAVE = 'vc-analitica';
+  function pintarAviso() {
+    const caja = document.getElementById('avisoGa') as HTMLElement | null;
+    if (!caja || caja.dataset.listo === '1') return;
+    caja.dataset.listo = '1';
+    let decision: string | null = null;
+    try {
+      decision = localStorage.getItem(CLAVE);
+    } catch {}
+    if (decision === 'si' || decision === 'no') return;
+    caja.hidden = false;
+    caja.querySelectorAll<HTMLButtonElement>('button[data-ga]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const valor = b.dataset.ga === 'si' ? 'si' : 'no';
+        try {
+          localStorage.setItem(CLAVE, valor);
+        } catch {}
+        caja.hidden = true;
+        const cargar = (window as unknown as { __gaCargar?: () => void }).__gaCargar;
+        if (valor === 'si' && typeof cargar === 'function') cargar();
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', pintarAviso);
+  pintarAviso();
+</script>
+
+<style>
+  .aviso-ga {
+    position: fixed;
+    left: 50%;
+    bottom: 5.2rem;
+    transform: translateX(-50%);
+    z-index: 70;
+    width: min(720px, calc(100vw - 1.6rem));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1rem;
+    flex-wrap: wrap;
+    background: var(--ink);
+    color: #f7f3ec;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(240, 197, 101, 0.35);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .aviso-ga[hidden] {
+    display: none;
+  }
+  .aviso-ga p {
+    margin: 0;
+    flex: 1 1 320px;
+  }
+  .aviso-ga a {
+    color: #f0c565;
+  }
+  .aviso-ga-botones {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .aviso-ga-botones button {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.85rem;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .aviso-ga-ok {
+    background: var(--terracota);
+    color: #fff;
+    border: 1px solid var(--terracota);
+  }
+  .aviso-ga-ok:hover {
+    background: #c9491f;
+  }
+  .aviso-ga-no {
+    background: transparent;
+    color: #f7f3ec;
+    border: 1px solid rgba(247, 243, 236, 0.45);
+  }
+  .aviso-ga-no:hover {
+    border-color: #f7f3ec;
+  }
+</style>

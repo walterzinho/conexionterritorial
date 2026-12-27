@@ -1,0 +1,183 @@
+---
+/**
+ * Tira de logos de quienes han pautado o apoyado a la emisora.
+ * Va entre el contenido (después del carrusel) y el pie, en todas las páginas.
+ * Activos: a color y con enlace. Inactivos: en gris y sin enlace.
+ * Datos: src/data/aliados.json (scripts/aliados.mjs).
+ */
+import aliadosJson from '../data/aliados.json';
+
+interface Aliado {
+  nombre: string;
+  logo: string;
+  activo: boolean;
+  enlace?: string;
+  tipo?: string;
+}
+
+const aliados = ((aliadosJson.aliados ?? []) as Aliado[]).filter((a) => a.logo && a.nombre);
+const duracion = Math.max(24, aliados.length * 5);
+---
+
+{aliados.length > 0 && (
+  <section class="aliados" aria-label="Empresas e instituciones que pautan y apoyan a Voces Campesinas">
+    <div class="aliados-int">
+      <h2 class="aliados-rotulo">Pautan y apoyan</h2>
+      <div class="aliados-marquesina">
+        <ul class="aliados-lista" style={`--dur:${duracion}s`}>
+          {aliados.map((a) => (
+            <li class:list={['aliado', a.activo ? 'vigente' : 'retirado']}>
+              {a.activo && a.enlace ? (
+                <a href={a.enlace} target="_blank" rel="noopener sponsored" title={`${a.nombre}${a.tipo ? ` · ${a.tipo}` : ''}`}>
+                  <img src={a.logo} alt={`Logo de ${a.nombre}`} loading="lazy" decoding="async" />
+                </a>
+              ) : (
+                <span title={`${a.nombre}${a.tipo ? ` · ${a.tipo}` : ''}${a.activo ? '' : ' · ya no está'}`}>
+                  <img src={a.logo} alt={`Logo de ${a.nombre}`} loading="lazy" decoding="async" />
+                </span>
+              )}
+            </li>
+          ))}
+          {/* Copia para que el bucle no tenga huecos; oculta a los lectores de pantalla */}
+          {aliados.map((a) => (
+            <li class:list={['aliado', a.activo ? 'vigente' : 'retirado']} aria-hidden="true">
+              {a.activo && a.enlace ? (
+                <a href={a.enlace} target="_blank" rel="noopener sponsored" tabindex="-1">
+                  <img src={a.logo} alt="" loading="lazy" decoding="async" />
+                </a>
+              ) : (
+                <span>
+                  <img src={a.logo} alt="" loading="lazy" decoding="async" />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .aliados {
+    border-top: 1px solid var(--linea);
+    background: #fff;
+    padding: 0.75rem 0;
+  }
+  .aliados-int {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  .aliados-rotulo {
+    flex-shrink: 0;
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--gray-500);
+    margin: 0;
+    padding-right: 1rem;
+    border-right: 1px solid var(--gray-200);
+  }
+  .aliados-marquesina {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .aliados-marquesina::before,
+  .aliados-marquesina::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2.5rem;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .aliados-marquesina::before {
+    left: 0;
+    background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+  }
+  .aliados-marquesina::after {
+    right: 0;
+    background: linear-gradient(to left, #fff, rgba(255, 255, 255, 0));
+  }
+  .aliados-lista {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: correr var(--dur, 30s) linear infinite;
+  }
+  .aliados-marquesina:hover .aliados-lista,
+  .aliados-marquesina:focus-within .aliados-lista {
+    animation-play-state: paused;
+  }
+  .aliado {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    height: 44px;
+  }
+  .aliado img {
+    height: 40px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    display: block;
+  }
+  .aliado.vigente img {
+    opacity: 1;
+  }
+  .aliado.retirado img {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+  .aliado.retirado {
+    cursor: default;
+  }
+  .aliado a {
+    display: block;
+  }
+
+  @keyframes correr {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .aliados-int {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .aliados-rotulo {
+      border-right: 0;
+      padding-right: 0;
+    }
+    .aliados-marquesina {
+      align-self: stretch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aliados-lista {
+      animation: none;
+    }
+    .aliados-marquesina {
+      overflow-x: auto;
+    }
+  }
+</style>

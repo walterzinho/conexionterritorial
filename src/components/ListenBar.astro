@@ -1,0 +1,593 @@
+---
+/**
+ * ListenBar — barra de escucha en vivo v1.
+ * Implementa `spec_barra-escucha-en-vivo_v1.md` (Camila Restrepo) sobre el MPA de Astro.
+ *
+ * Alcance de esta fase:
+ *  - CTA de entrada «Escuchar en vivo» + barra fija (aparece al primer clic).
+ *  - Cuatro estados: conectado/reproduciendo · pausado · cargando · sin señal (reintento).
+ *    Se añade «sin conexión» porque la spec lo pide como estado propio (B2) y reutiliza
+ *    el mismo control de reintento; no se inventa ninguna variante fuera de la spec.
+ *  - Contraída a píldora con pausa todavía a un toque (WCAG 1.4.2, spec §3.4).
+ *
+ * Fuera de alcance (fase 2): persistencia del audio entre páginas (ClientRouter +
+ * transition:persist), analítica (destino sin definir), MediaSession.
+ *
+ * Paleta PROVISIONAL [PENDIENTE APROBACIÓN: Walter] — spec §4.1.
+ */
+import { PROGRAMACION_ACTUAL, STREAM_URL } from '../consts';
+import type { ProgramacionActual } from '../consts';
+
+interface Props {
+  program?: ProgramacionActual;
+  streamUrl?: string;
+}
+
+const { program = PROGRAMACION_ACTUAL, streamUrl = STREAM_URL } = Astro.props;
+
+// B1: sin programa en emisión se muestra el texto provisional, no un hueco vacío.
+const nombrePrograma = program.name?.trim() || 'Emisión en directo';
+
+// B10: la hora se calcula en America/Bogota desde ends_at (ISO con offset).
+// Sin ends_at no se muestra hora ni separador (nada de «—» ni espacio fantasma).
+const horaFin = program.ends_at
+  ? new Intl.DateTimeFormat('es-CO', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'America/Bogota',
+    }).format(new Date(program.ends_at))
+  : null;
+---
+
+<div class="vc-root" data-vc-root data-state="idle" data-stream-url={streamUrl}>
+  <button class="vc-cta" type="button" data-vc-cta>Escuchar en vivo</button>
+
+  <aside class="vc-bar" role="region" aria-label="Reproductor en directo" data-vc-bar hidden>
+    <div class="vc-bar__inner">
+      <div class="vc-bar__text">
+        <p class="vc-bar__program" title={nombrePrograma} data-vc-program>{nombrePrograma}</p>
+        <p class="vc-bar__meta">
+          <span class="vc-bar__dot" aria-hidden="true"></span>
+          <span class="vc-bar__state" data-vc-state>Conectando…</span>
+          {horaFin && (
+            <>
+              <span class="vc-bar__sep" aria-hidden="true">·</span>
+              <span class="vc-bar__time">hasta las {horaFin}</span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <button class="vc-toggle" type="button" data-vc-toggle aria-pressed="false" aria-label="Reanudar">
+        <svg class="vc-icon vc-icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        <svg class="vc-icon vc-icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
+        <svg class="vc-icon vc-icon--retry" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6V3L7 7l5 4V8a4 4 0 1 1-4 4H5a7 7 0 1 0 7-6z" fill="currentColor" /></svg>
+        <span class="vc-spinner" aria-hidden="true"></span>
+      </button>
+
+      <button class="vc-collapse" type="button" data-vc-collapse aria-label="Contraer la barra de escucha">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+    <audio data-vc-audio preload="none"></audio>
+  </aside>
+
+  <div class="vc-pill" data-vc-pill hidden>
+    <button class="vc-pill__btn" type="button" data-vc-toggle-pill aria-pressed="false" aria-label="Pausar la radio en directo">
+      <svg class="vc-icon vc-icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+      <svg class="vc-icon vc-icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
+      <svg class="vc-icon vc-icon--retry" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6V3L7 7l5 4V8a4 4 0 1 1-4 4H5a7 7 0 1 0 7-6z" fill="currentColor" /></svg>
+      <span class="vc-spinner" aria-hidden="true"></span>
+    </button>
+    <button class="vc-pill__btn" type="button" data-vc-expand aria-label="Mostrar la barra de escucha">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+    <span class="vc-pill__dot" aria-hidden="true"></span>
+  </div>
+
+  <p class="vc-sr" id="vc-live-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-vc-root]');
+    if (!root) return;
+
+    const cta = root.querySelector('[data-vc-cta]');
+    const bar = root.querySelector('[data-vc-bar]');
+    const pill = root.querySelector('[data-vc-pill]');
+    const audio = root.querySelector('[data-vc-audio]');
+    const stateEl = root.querySelector('[data-vc-state]');
+    const collapseBtn = root.querySelector('[data-vc-collapse]');
+    const expandBtn = root.querySelector('[data-vc-expand]');
+    const live = root.querySelector('#vc-live-status');
+    const toggles = [root.querySelector('[data-vc-toggle]'), root.querySelector('[data-vc-toggle-pill]')].filter(Boolean);
+    const streamUrl = root.dataset.streamUrl || '';
+
+    const TEXT = {
+      loading: 'Conectando…',
+      playing: 'EN VIVO',
+      paused: 'EN PAUSA',
+      error: 'SIN SEÑAL',
+      offline: 'SIN CONEXIÓN',
+    };
+    const ANNOUNCE = {
+      playing: 'Reproduciendo en directo',
+      paused: 'En pausa',
+      error: 'Se perdió la señal',
+      offline: 'Sin conexión',
+    };
+
+    let state = 'idle';
+    let lastAnnounce = 0;
+    let lastTime = 0;
+    let slowTimer = 0;
+    let giveUpTimer = 0;
+
+    // El reset global del portal reserva 72 px para el reproductor antiguo; esta
+    // página no lo tiene, así que la reserva la gobierna la barra (spec §3.5).
+    document.body.classList.add('vc-page-listenable');
+
+    const setHeight = () => {
+      const h = bar.hidden ? 0 : bar.offsetHeight;
+      document.documentElement.style.setProperty('--vc-bar-h', h + 'px');
+      document.documentElement.style.setProperty('scroll-padding-bottom', h ? h + 16 + 'px' : '');
+    };
+    const clearTimers = () => {
+      clearTimeout(slowTimer);
+      clearTimeout(giveUpTimer);
+    };
+
+    function setState(next, text) {
+      if (state === next) {
+        if (text && stateEl.textContent !== text) stateEl.textContent = text;
+        return;
+      }
+      state = next;
+      root.dataset.state = next;
+      stateEl.textContent = text || TEXT[next] || '';
+
+      const playing = next === 'playing';
+      const label = playing ? 'Pausar' : next === 'error' ? 'Reintentar la conexión' : 'Reanudar';
+      const pressLabel = playing ? 'Pausar la radio en directo' : 'Reanudar la radio en directo';
+      toggles.forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(playing));
+        b.setAttribute('aria-label', i === 0 ? label : pressLabel);
+        if (next === 'offline') b.setAttribute('aria-disabled', 'true');
+        else b.removeAttribute('aria-disabled');
+        if (next === 'loading') b.setAttribute('aria-busy', 'true');
+        else b.removeAttribute('aria-busy');
+      });
+
+      const msg = ANNOUNCE[next];
+      const now = Date.now();
+      // §4.3 pide máximo un anuncio cada 10 s, pero también que «Se perdió la señal»
+      // y «Sin conexión» se anuncien: los estados de fallo no se silencian.
+      const urgent = next === 'error' || next === 'offline';
+      if (msg && (urgent || now - lastAnnounce > 10000)) {
+        lastAnnounce = now;
+        live.textContent = msg;
+      }
+    }
+
+    function play() {
+      if (navigator.onLine === false) {
+        setState('offline');
+        return;
+      }
+      if (!audio.getAttribute('src')) audio.src = streamUrl;
+      setState('loading');
+      clearTimers();
+      // B6: 8 s sin audio → «Recuperando la señal…»; 25 s → error con reintento manual.
+      slowTimer = setTimeout(() => {
+        if (state === 'loading') setState('loading', 'Recuperando la señal…');
+      }, 8000);
+      giveUpTimer = setTimeout(() => {
+        if (state === 'loading') {
+          audio.pause();
+          setState('error');
+        }
+      }, 25000);
+
+      const p = audio.play();
+      if (p && p.catch) {
+        p.catch((err) => {
+          clearTimers();
+          // B16: política del navegador, no fallo de la emisora.
+          if (err && err.name === 'NotAllowedError') setState('paused', 'Toca para escuchar');
+          else setState(navigator.onLine === false ? 'offline' : 'error');
+        });
+      }
+    }
+
+    function pause() {
+      audio.pause();
+      clearTimers();
+      setState('paused');
+    }
+
+    function activate() {
+      if (!bar.hidden) return;
+      pill.hidden = true;
+      bar.hidden = false;
+      document.body.classList.add('vc-bar-active');
+      setHeight();
+      play();
+    }
+
+    function collapse() {
+      if (bar.hidden) return;
+      bar.hidden = true;
+      pill.hidden = false;
+      document.body.classList.remove('vc-bar-active');
+      setHeight();
+      expandBtn.focus();
+    }
+
+    function expand() {
+      pill.hidden = true;
+      bar.hidden = false;
+      document.body.classList.add('vc-bar-active');
+      setHeight();
+      collapseBtn.focus();
+    }
+
+    toggleListeners();
+    function toggleListeners() {
+      toggles.forEach((b) => {
+        b.addEventListener('click', () => {
+          if (state === 'offline') return;
+          if (state === 'playing') pause();
+          else if (state === 'error') {
+            audio.src = streamUrl; // fuerza reconexión limpia
+            play();
+          } else play();
+        });
+      });
+    }
+
+    let lastCta = 0;
+    cta.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastCta < 600) return; // E: evita el doble toque
+      lastCta = now;
+      if (bar.hidden) activate();
+      else if (state !== 'playing' && state !== 'loading') play();
+    });
+
+    collapseBtn.addEventListener('click', collapse);
+    expandBtn.addEventListener('click', expand);
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !bar.hidden) {
+        e.stopPropagation();
+        collapse();
+      }
+    });
+
+    // B8: el elemento <audio> manda; si deja de avanzar, no se dice EN VIVO.
+    audio.addEventListener('playing', () => {
+      clearTimers();
+      lastTime = Date.now();
+      setState('playing');
+    });
+    audio.addEventListener('timeupdate', () => {
+      lastTime = Date.now();
+      if (state === 'loading') setState('playing');
+    });
+    audio.addEventListener('pause', () => {
+      if (state === 'playing') {
+        clearTimers();
+        setState('paused');
+      }
+    });
+    audio.addEventListener('waiting', () => {
+      if (state !== 'playing') return;
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => {
+        if (state === 'playing') setState('loading', 'Recuperando la señal…');
+      }, 8000);
+    });
+    audio.addEventListener('error', () => {
+      if (state === 'idle') return;
+      setState('error');
+    });
+
+    // B8/B12: watchdog de avance real del audio.
+    setInterval(() => {
+      if (state === 'playing' && !audio.paused && Date.now() - lastTime > 20000) setState('error');
+    }, 5000);
+
+    // B2: se pierde la red → estado visible; el audio conserva su buffer.
+    window.addEventListener('offline', () => {
+      if (!bar.hidden && state !== 'offline') setState('offline');
+    });
+    window.addEventListener('online', () => {
+      if (state === 'offline') play();
+    });
+
+    if (window.ResizeObserver) new ResizeObserver(setHeight).observe(bar);
+    window.addEventListener('resize', setHeight);
+  })();
+</script>
+
+<style>
+  .vc-root {
+    /* Paleta PROVISIONAL [PENDIENTE APROBACIÓN: Walter] — spec §4.1. Un único
+       bloque de literales de color; el resto del componente usa variables. */
+    --vc-surface: #16241c;
+    --vc-surface-border: #22342a;
+    --vc-surface-raised: #1e3126;
+    --vc-text-primary: #ffffff;
+    --vc-text-secondary: #c9d8ce;
+    --vc-accent: #f2b93f;
+    --vc-accent-hover: #ffc94f;
+    --vc-accent-ink: #14180f;
+    --vc-primary: #1f5c3a;
+    --vc-primary-hover: #174a2e;
+    --vc-live: #ff5a3c;
+    --vc-error-text: #ffcdbf;
+    --vc-error-surface: #3a1512;
+    --vc-focus-dark: #ffd166;
+    --vc-focus-light: #16241c;
+    --vc-disabled-ink: #8b9c91;
+    --vc-radius-md: 10px;
+    --vc-radius-pill: 999px;
+    --vc-motion-fast: 120ms;
+    --vc-motion-base: 200ms;
+  }
+
+  .vc-root :where(button) { font-family: inherit; }
+
+  /* ── CTA de entrada ───────────────────────────────────────────── */
+  .vc-cta {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: var(--vc-radius-md);
+    background: var(--vc-primary);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background var(--vc-motion-fast) linear;
+  }
+
+  /* ── Barra ────────────────────────────────────────────────────── */
+  .vc-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 900;
+    background: var(--vc-surface);
+    border-top: 1px solid var(--vc-surface-border);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.28);
+    color: var(--vc-text-primary);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: vc-rise var(--vc-motion-base) cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .vc-bar[hidden],
+  .vc-pill[hidden] { display: none !important; }
+
+  .vc-bar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px 44px;
+    align-items: center;
+    gap: 8px;
+    min-height: 64px;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+
+  .vc-bar__text { min-width: 0; }
+
+  /* `.blog-post p` del global (0,1,1) aplica aquí porque la barra vive dentro de
+     <main>; se sube la especificidad para que la tipografía de la spec mande. */
+  .vc-bar .vc-bar__program {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--vc-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vc-bar .vc-bar__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+
+    color: var(--vc-text-secondary);
+  }
+  .vc-bar__dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vc-text-secondary);
+  }
+
+  [data-state='playing'] .vc-bar__dot,
+  [data-state='playing'] .vc-pill__dot { background: var(--vc-live); }
+  [data-state='loading'] .vc-bar__dot,
+  [data-state='loading'] .vc-pill__dot { background: var(--vc-accent); }
+  [data-state='error'] .vc-bar__dot,
+  [data-state='offline'] .vc-bar__dot,
+  [data-state='error'] .vc-pill__dot,
+  [data-state='offline'] .vc-pill__dot { background: var(--vc-error-text); }
+  [data-state='error'] .vc-bar__state,
+  [data-state='offline'] .vc-bar__state { color: var(--vc-error-text); }
+
+  /* ── Controles ────────────────────────────────────────────────── */
+  .vc-toggle,
+  .vc-pill__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: var(--vc-radius-pill);
+    background: var(--vc-accent);
+    color: var(--vc-accent-ink);
+    cursor: pointer;
+    transition: background var(--vc-motion-fast) linear;
+  }
+  [data-state='error'] .vc-toggle,
+  [data-state='error'] .vc-pill__btn {
+    background: var(--vc-error-surface);
+    color: var(--vc-error-text);
+  }
+  [data-state='offline'] .vc-toggle,
+  [data-state='offline'] .vc-pill__btn {
+    background: var(--vc-surface-border);
+    color: var(--vc-disabled-ink);
+    cursor: not-allowed;
+  }
+
+  .vc-collapse,
+  .vc-pill__btn[data-vc-expand] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--vc-radius-pill);
+    background: transparent;
+    color: var(--vc-text-secondary);
+    cursor: pointer;
+    transition: background var(--vc-motion-fast) linear;
+  }
+  .vc-collapse svg,
+  .vc-pill__btn[data-vc-expand] svg { width: 20px; height: 20px; }
+
+  .vc-icon { display: none; width: 20px; height: 20px; }
+  .vc-spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: vc-spin 900ms linear infinite;
+  }
+  [data-state='idle'] .vc-icon--play,
+  [data-state='paused'] .vc-icon--play { display: block; }
+  [data-state='playing'] .vc-icon--pause { display: block; }
+  [data-state='loading'] .vc-spinner { display: block; }
+  [data-state='error'] .vc-icon--retry,
+  [data-state='offline'] .vc-icon--retry { display: block; }
+
+  /* ── Píldora contraída (104×56, dos objetivos de 44) ──────────── */
+  .vc-pill {
+    position: fixed;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+    width: 104px;
+    height: 56px;
+    box-sizing: border-box;
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-surface-border);
+    border-radius: var(--vc-radius-pill);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  }
+  .vc-pill__btn { flex: 0 0 44px; width: 44px; height: 44px; }
+  .vc-pill__dot {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: var(--vc-text-secondary);
+    pointer-events: none;
+  }
+
+  /* ── Foco y hover ─────────────────────────────────────────────── */
+  .vc-root :focus-visible {
+    outline: 3px solid var(--vc-focus-dark);
+    outline-offset: 2px;
+  }
+  .vc-cta:focus-visible { outline-color: var(--vc-focus-light); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .vc-cta:hover { background: var(--vc-primary-hover); }
+    .vc-toggle:hover { background: var(--vc-accent-hover); }
+    .vc-collapse:hover,
+    .vc-pill__btn[data-vc-expand]:hover { background: rgba(255, 255, 255, 0.08); color: var(--vc-text-primary); }
+  }
+
+  /* ── Breakpoints (spec §3.3) ──────────────────────────────────── */
+  @media (min-width: 768px) {
+    .vc-bar__inner { padding: 0 20px; }
+    .vc-bar .vc-bar__program { font-size: 16px; max-width: 34ch; }
+    .vc-toggle { width: 44px; height: 44px; }
+    .vc-cta { max-width: 320px; }
+  }
+
+  /* Zoom 200 % en móvil o pantallas muy estrechas: nombre a 2 líneas, 96 px. */
+  @media (max-width: 340px) {
+    .vc-bar__inner {
+      min-height: 96px;
+      padding: 8px 12px;
+      align-items: center;
+    }
+    .vc-bar .vc-bar__program {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  .vc-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :global(body.vc-page-listenable) { padding-bottom: 0; }
+  :global(body.vc-bar-active) {
+    padding-bottom: calc(var(--vc-bar-h, 64px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  @keyframes vc-rise {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes vc-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* B15: sin deslizamiento, sin spinner animado; los estados siguen en texto. */
+  @media (prefers-reduced-motion: reduce) {
+    .vc-bar { animation: none; }
+    .vc-spinner { animation: none; }
+    .vc-root :where(button) { transition: none; }
+  }
+</style>

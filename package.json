@@ -9,14 +9,45 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "publicar": "node scripts/publicar.mjs",
+    "publicar:aplicar": "node scripts/publicar.mjs --aplicar",
+    "loteria": "node scripts/loteria.mjs",
+    "imagenes": "node scripts/localizar-imagenes.mjs",
+    "imagenes:aplicar": "node scripts/localizar-imagenes.mjs --aplicar",
+    "conciliar": "node scripts/conciliar-sheet.mjs",
+    "tipo-imagen": "node scripts/sincronizar-tipo-imagen.mjs",
+    "tipo-imagen:aplicar": "node scripts/sincronizar-tipo-imagen.mjs --aplicar",
+    "destacados": "node scripts/destacados.mjs",
+    "destacados:aplicar": "node scripts/destacados.mjs --aplicar",
+    "videos": "node scripts/publicar-videos.mjs",
+    "videos:aplicar": "node scripts/publicar-videos.mjs --aplicar",
+    "podcast": "node scripts/sync-podcast.mjs",
+    "portadas": "node scripts/portadas-biblioteca.mjs",
+    "audio": "node scripts/preparar-audio.mjs",
+    "baloto": "node scripts/baloto.mjs",
+    "mercados": "node scripts/mercados.mjs",
+    "publicidad": "node scripts/importar-publicidad.mjs",
+    "precios": "node scripts/precios.mjs",
+    "momentos": "node scripts/publicar-momentos.mjs",
+    "momentos:aplicar": "node scripts/publicar-momentos.mjs --aplicar",
+    "equipo": "node scripts/equipo.mjs",
+    "equipo:aplicar": "node scripts/equipo.mjs --aplicar",
+    "aliados": "node scripts/aliados.mjs",
+    "aliados:aplicar": "node scripts/aliados.mjs --aplicar",
+    "personajes": "node scripts/publicar-personajes.mjs",
+    "personajes:aplicar": "node scripts/publicar-personajes.mjs --aplicar",
+    "variantes": "node scripts/variantes.mjs",
+    "logos": "node scripts/logos-directorios.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.2.2",
-    "decap-cms": "^3.15.1",
     "sharp": "^0.35.0"
+  },
+  "devDependencies": {
+    "xlsx": "^0.18.5"
   }
 }

@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "actualizado": "2026-11-11T13:57:10.682Z",
+  "emisora": {
+    "nombre": "Voces Campesinas",
+    "streamUrl": "https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3",
+    "imagenPorDefecto": "/programacion/musica.jpg",
+    "sinPrograma": {
+      "titulo": "Música de la Tierrita",
+      "conductor": "Voces Campesinas",
+      "imagen": "/programacion/img/sin-programa-relleno.jpg"
+    }
+  },
+  "programas": [
+    {
+      "id": "prog-01",
+      "titulo": "La Cosecha de Fin de Año",
+      "conductor": "Joaquin Escobar",
+      "inicio": "18:30",
+      "fin": "20:30",
+      "dias": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "imagen": "/programacion/img/cosecha-de-fin-de-ano.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-02",
+      "titulo": "Alborada Colombiana",
+      "conductor": "Beatriz Sánchez",
+      "inicio": "05:00",
+      "fin": "05:59",
+      "dias": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "imagen": "/programacion/img/alborada-colombiana.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-03",
+      "titulo": "Magazín Campesinos en Acción",
+      "conductor": "ANUC La Palma",
+      "inicio": "06:30",
+      "fin": "06:59",
+      "dias": [
+        6
+      ],
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-05",
+      "titulo": "Magazín Región Activa",
+      "conductor": "CorpoActúa",
+      "inicio": "07:30",
+      "fin": "10:59",
+      "dias": [
+        6
+      ],
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-06",
+      "titulo": "Magazín Región Activa",
+      "conductor": "CorpoActúa",
+      "inicio": "22:00",
+      "fin": "23:59",
+      "dias": [
+        4
+      ],
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
+      "esReemision": true
+    },
+    {
+      "id": "prog-10",
+      "titulo": "Renacer Andino",
+      "conductor": "Ramón Olivares",
+      "inicio": "19:30",
+      "fin": "20:30",
+      "dias": [
+        0
+      ],
+      "imagen": "/programacion/img/renacer-andino.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-11",
+      "titulo": "Renacer Andino",
+      "conductor": "Ramón Olivares",
+      "inicio": "20:30",
+      "fin": "21:30",
+      "dias": [
+        3
+      ],
+      "imagen": "/programacion/img/renacer-andino.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "flash-informativo-impares",
+      "titulo": "Flash Informativo - LMV",
+      "conductor": "Conexión Territorial",
+      "inicio": "05:00",
+      "fin": "05:05",
+      "dias": [
+        1,
+        3,
+        5
+      ],
+      "imagen": "/programacion/img/flash-informativo-dmj.jpg",
+      "esReemision": false,
+      "repetirCada": 2
+    },
+    {
+      "id": "flash-informativo-pares",
+      "titulo": "Flash Informativo - DMJ",
+      "conductor": "Conexión Territorial",
+      "inicio": "04:00",
+      "fin": "04:05",
+      "dias": [
+        0,
+        2,
+        4
+      ],
+      "imagen": "/programacion/img/flash-informativo-dmj.jpg",
+      "esReemision": false,
+      "repetirCada": 2
+    },
+    {
+      "id": "prog-mw8ec5x7",
+      "titulo": "Magazín Campesinos en Acción",
+      "conductor": "ANUC La Palma",
+      "inicio": "06:30",
+      "fin": "06:59",
+      "dias": [
+        2
+      ],
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
+      "esReemision": true
+    },
+    {
+      "id": "prog-mw8ectpv",
+      "titulo": "Magazín Campesinos en Acción",
+      "conductor": "ANUC La Palma",
+      "inicio": "21:30",
+      "fin": "21:59",
+      "dias": [
+        4
+      ],
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
+      "esReemision": true
+    },
+    {
+      "id": "prog-mw99e0b7",
+      "titulo": "3 AM InfraMundo",
+      "conductor": "Chalo y Silvana",
+      "inicio": "21:30",
+      "fin": "22:00",
+      "dias": [
+        2
+      ],
+      "imagen": "/programacion/img/3-am-inframundo.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-mw99i8u2",
+      "titulo": "3 AM InfraMundo",
+      "conductor": "Chalo y Silvana",
+      "inicio": "21:30",
+      "fin": "22:00",
+      "dias": [
+        6
+      ],
+      "imagen": "/programacion/img/3-am-inframundo.jpg",
+      "esReemision": false
+    },
+    {
+      "id": "prog-mwc6jlwn",
+      "titulo": "Magazín Región Activa",
+      "conductor": "CorpoActúa",
+      "inicio": "07:30",
+      "fin": "10:59",
+      "dias": [
+        3
+      ],
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
+      "esReemision": true
+    }
+  ]
+}

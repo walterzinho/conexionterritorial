@@ -1,0 +1,215 @@
+---
+/**
+ * Bloques compactos de indicadores para el sidebar: loterías y chances.
+ * Los datos vienen de src/data/loteria.json (scripts/loteria.mjs) y
+ * src/data/baloto.json (scripts/baloto.mjs).
+ * El clima vive en la barra del reproductor (ClimaBarra.astro), que es fija.
+ */
+import loteria from '../data/loteria.json';
+import baloto from '../data/baloto.json';
+
+const sorteos = (
+  (loteria.items ?? []) as { sorteo: string; numero?: string; serie?: string; fecha?: string }[]
+).slice(0, 3);
+
+type Juego = {
+  juego: string;
+  sorteo?: string;
+  fecha?: string;
+  numeros?: string[];
+  extra?: string;
+  extraEtiqueta?: string;
+  colores?: { color: string; valor: string }[];
+};
+const juegos = (baloto.juegos ?? []) as Juego[];
+
+const corto = (nombre: string) => nombre.replace('Lotería de ', '').replace('Lotería del ', '');
+const diaMes = (iso?: string) => (iso ? `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}` : '');
+---
+
+{sorteos.length > 0 && (
+  <section class="im">
+    <h2 class="im-titulo">Hoy</h2>
+    <div class="im-lot">
+      <span class="im-et">Loterías</span>
+      <ul>
+        {sorteos.map((s) => (
+          <li>
+            <span class="im-nombre">
+              {corto(s.sorteo)}
+              {s.fecha && <em class="im-fecha">{diaMes(s.fecha)}</em>}
+            </span>
+            <strong>{s.numero}</strong>
+          </li>
+        ))}
+      </ul>
+      <a class="im-mas" href="/indicadores">Ver todas →</a>
+    </div>
+  </section>
+)}
+
+{juegos.length > 0 && (
+  <section class="im">
+    <h2 class="im-titulo">Baloto y chances</h2>
+    <ul class="im-bal">
+      {juegos.map((j) => (
+        <li>
+          <span class="im-bal-top">
+            <span class="im-nombre">{j.juego}</span>
+            <em class="im-fecha">
+              {j.sorteo && `#${j.sorteo}`}
+              {j.fecha && ` · ${diaMes(j.fecha)}`}
+            </em>
+          </span>
+          <span class="im-bal-nums">
+            {j.numeros?.map((n) => <b class="bola">{n}</b>)}
+            {j.extra && (
+              <b class="bola extra" title={j.extraEtiqueta}>
+                {j.extra}
+              </b>
+            )}
+            {j.colores?.map((c) => <b class:list={['bola', `c-${c.color}`]}>{c.valor}</b>)}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <a class="im-mas" href="/indicadores">Ver todas →</a>
+  </section>
+)}
+
+<style>
+  .im {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 0.8rem 0.9rem 0.9rem;
+  }
+  .im-titulo {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .im-et {
+    display: block;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    color: var(--gray-500);
+  }
+  .im-lot ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    margin-top: 0.25rem;
+  }
+  .im-lot li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.15rem;
+  }
+  .im-nombre {
+    color: var(--gray-700);
+  }
+  .im-fecha {
+    font-style: normal;
+    font-size: 0.62rem;
+    color: var(--gray-500);
+    margin-left: 0.3rem;
+  }
+  .im-lot strong {
+    color: var(--terracota-osc);
+    font-variant-numeric: tabular-nums;
+  }
+  .im-bal {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .im-bal li {
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.4rem;
+  }
+  .im-bal li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .im-bal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+  }
+  .im-bal-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.22rem;
+    margin-top: 0.25rem;
+  }
+  .bola {
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    font-size: 0.62rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: #f3ede2;
+    color: var(--ink);
+    border: 1px solid var(--linea);
+  }
+  .bola.extra {
+    background: var(--terracota);
+    color: #fff;
+    border-color: var(--terracota);
+  }
+  .bola.c-yellow {
+    background: #f5c518;
+    border-color: #d9ab00;
+    color: #1c1917;
+  }
+  .bola.c-blue {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .bola.c-red {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .bola.c-white {
+    background: #fff;
+    border-color: #b9b2a6;
+    color: var(--ink);
+  }
+  .bola.c-black {
+    background: #1c1917;
+    border-color: #1c1917;
+    color: #fff;
+  }
+  .bola.c-green {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+  }
+  .im-mas {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--terracota);
+  }
+</style>

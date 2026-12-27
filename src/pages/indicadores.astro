@@ -1,0 +1,417 @@
+---
+/**
+ * Página de indicadores: clima del visitante, resultados de loterías del día
+ * y precios del campo cuando haya boletín cargado.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import loteria from '../data/loteria.json';
+import baloto from '../data/baloto.json';
+import mercados from '../data/mercados.json';
+import precios from '../data/precios.json';
+
+const sorteos = (loteria.items ?? []) as {
+  sorteo: string;
+  numero?: string;
+  serie?: string;
+  fecha?: string;
+  numeroSorteo?: string;
+  premio?: string;
+}[];
+
+const listaPrecios = (precios.items ?? []) as {
+  producto: string;
+  valor: string;
+  unidad?: string;
+  minimo?: string;
+  maximo?: string;
+  plazas?: number;
+  tendencia?: string;
+}[];
+
+const juegos = (baloto.juegos ?? []) as {
+  juego: string;
+  sorteo?: string;
+  fecha?: string;
+  numeros?: string[];
+  extra?: string;
+  extraEtiqueta?: string;
+  colores?: { color: string; valor: string }[];
+}[];
+
+const fecha = (iso?: string | null) => {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${Number(d)}/${Number(m)}/${y}`;
+};
+
+const itemsMercado = (mercados.items ?? []) as {
+  id: string;
+  nombre: string;
+  unidad: string;
+  moneda: string;
+  precio: number;
+  cop: number | null;
+  variacion: number;
+}[];
+
+const entero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+const dosDec = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const precioIntl = (i: (typeof itemsMercado)[number]) =>
+  i.id === 'dolar' ? `US$ 1` : i.id === 'euro' ? `€ 1` : `US$ ${dosDec.format(i.precio)}`;
+const varTxt = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${dosDec.format(Math.abs(v))} %`;
+
+const actualizado = new Date(loteria.actualizado)
+  .toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+  .replace(/\.$/, '');
+---
+
+<BaseLayout
+  title="Indicadores"
+  description="Clima, resultados de loterías y precios del campo: los datos del día para el campo colombiano."
+  currentPath="/indicadores"
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Datos del día</p>
+      <h1>Indicadores</h1>
+      <p class="sub">
+        Clima de tu zona, resultados de las loterías y precios del campo, en un solo lugar.
+      </p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      <section class="bloque">
+        <h2>Resultados de loterías</h2>
+        <p class="fino">
+          Últimos sorteos publicados. Actualizado: {actualizado}.
+        </p>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Lotería</th>
+                <th>Sorteo</th>
+                <th>Número</th>
+                <th>Serie</th>
+                <th>Fecha</th>
+                <th>Premio mayor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorteos.map((s) => (
+                <tr>
+                  <td class="nombre">{s.sorteo}</td>
+                  <td class="num">{s.numeroSorteo ?? '—'}</td>
+                  <td class="num destacado">{s.numero ?? '—'}</td>
+                  <td class="num">{s.serie ?? '—'}</td>
+                  <td class="num">{fecha(s.fecha)}</td>
+                  <td class="premio">{s.premio ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="fino">
+          Datos informativos. Los únicos resultados válidos son los del acta firmada de cada sorteo.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Baloto, Revancha, MiLoto y ColorLOTO</h2>
+        {juegos.length > 0 ? (
+          <div class="tabla-wrap">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Juego</th>
+                  <th>Sorteo</th>
+                  <th>Resultado</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {juegos.map((j) => (
+                  <tr>
+                    <td class="nombre">{j.juego}</td>
+                    <td class="num">{j.sorteo ? `#${j.sorteo}` : '—'}</td>
+                    <td>
+                      <span class="bolas">
+                        {j.numeros?.map((n) => <b class="bola">{n}</b>)}
+                        {j.extra && (
+                          <b class="bola extra" title={`${j.extraEtiqueta ?? ''} ${j.extra}`}>
+                            {j.extra}
+                          </b>
+                        )}
+                        {j.colores?.map((c) => <b class:list={['bola', `c-${c.color}`]}>{c.valor}</b>)}
+                      </span>
+                    </td>
+                    <td class="num">{fecha(j.fecha)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="vacio">Sin resultados cargados de baloto.com.</p>
+        )}
+        <p class="fino">Baloto y Revancha: cinco balotas y una superbalota. MiLoto: cinco balotas.</p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="mercados">Dólar, euro, oro, plata y bitcoin</h2>
+        {itemsMercado.length > 0 ? (
+          <div class="tabla-wrap">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Indicador</th>
+                  <th>Precio internacional</th>
+                  <th>En pesos</th>
+                  <th>Var. del día</th>
+                </tr>
+              </thead>
+              <tbody>
+                {itemsMercado.map((i) => (
+                  <tr>
+                    <td class="nombre">
+                      {i.nombre}
+                      <em class="unidad">{i.unidad}</em>
+                    </td>
+                    <td class="num">{precioIntl(i)}</td>
+                    <td class="num destacado">{i.cop ? `$ ${entero.format(i.cop)}` : '—'}</td>
+                    <td class:list={['num', i.variacion > 0 ? 'sube' : i.variacion < 0 ? 'baja' : '']}>
+                      {varTxt(i.variacion)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="vacio">Sin cotizaciones cargadas.</p>
+        )}
+        <p class="fino">
+          Referencia: {mercados.fuente}. El oro y la plata se cotizan por onza troy; la variación es
+          frente al cierre anterior.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2 id="precios">Precios del campo</h2>
+        {listaPrecios.length > 0 ? (
+          <>
+            <p class="fino">
+              {precios.semana && `Semana del ${precios.semana} · `}
+              Precio medio por plaza mayorista, según el boletín semanal de SIPSA/DANE.
+              {precios.boletin && (
+                <> <a href={precios.boletin} target="_blank" rel="noopener">Ver boletín</a></>
+              )}
+            </p>
+            <div class="tabla-wrap">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Precio medio</th>
+                    <th>Entre plazas</th>
+                    <th>Plazas</th>
+                    <th>Tendencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listaPrecios.map((p) => (
+                    <tr>
+                      <td class="nombre">{p.producto}</td>
+                      <td class="num destacado">
+                        {p.valor}
+                        {p.unidad && <em class="unidad">por {p.unidad}</em>}
+                      </td>
+                      <td class="num">{p.minimo && p.maximo ? `${p.minimo} – ${p.maximo}` : '—'}</td>
+                      <td class="num">{p.plazas ?? '—'}</td>
+                      <td class:list={['num', p.tendencia ?? '']}>
+                        {p.tendencia === 'sube' ? '▲' : p.tendencia === 'baja' ? '▼' : '▬'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <p class="vacio">
+            Todavía no hay boletín cargado. Los precios se publican con corte semanal (SIPSA/DANE).
+          </p>
+        )}
+      </section>
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .bloque h2 { scroll-margin-top: 7.5rem; }
+  .hero {
+    background: linear-gradient(135deg, var(--ink), var(--ink-2));
+    color: #fff;
+    padding: 2.2rem 0 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0.15rem 0 0.3rem;
+  }
+  .sub {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .bloque {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 1rem 1.1rem 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .bloque h2 {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--terracota-osc);
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .fino {
+    font-size: 0.74rem;
+    color: var(--gray-500);
+    margin-bottom: 0.6rem;
+  }
+  .tabla-wrap {
+    overflow-x: auto;
+  }
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .tabla th {
+    text-align: left;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--gray-500);
+    border-bottom: 2px solid var(--linea);
+    padding: 0.35rem 0.5rem;
+    white-space: nowrap;
+  }
+  .tabla td {
+    padding: 0.42rem 0.5rem;
+    border-bottom: 1px dotted var(--linea);
+    color: var(--gray-700);
+  }
+  .tabla tr:hover td {
+    background: var(--gray-100);
+  }
+  .nombre {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .destacado {
+    font-weight: 800;
+    color: var(--terracota-osc);
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+  }
+  .premio {
+    white-space: nowrap;
+    color: var(--oliva);
+    font-weight: 600;
+  }
+  .unidad {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font-style: normal;
+    font-size: 0.68rem;
+    color: var(--gray-500);
+  }
+  .sube {
+    color: #15803d;
+    font-weight: 700;
+  }
+  .baja {
+    color: #b91c1c;
+    font-weight: 700;
+  }
+  .bolas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+  }
+  .bola {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: #f3ede2;
+    color: var(--ink);
+    border: 1px solid var(--linea);
+  }
+  .bola.extra {
+    background: var(--terracota);
+    color: #fff;
+    border-color: var(--terracota);
+  }
+  .bola.c-yellow {
+    background: #f5c518;
+    border-color: #d9ab00;
+    color: #1c1917;
+  }
+  .bola.c-blue {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .bola.c-red {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .bola.c-white {
+    background: #fff;
+    border-color: #b9b2a6;
+    color: var(--ink);
+  }
+  .bola.c-black {
+    background: #1c1917;
+    border-color: #1c1917;
+    color: #fff;
+  }
+  .bola.c-green {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+  }
+  .vacio {
+    font-size: 0.82rem;
+    color: var(--gray-500);
+  }
+</style>

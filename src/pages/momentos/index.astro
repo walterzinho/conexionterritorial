@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import { SITE_URL } from '../../consts';
+import { fechaLarga, srcsetDe, ordenMomentos } from '../../lib/posts';
+
+// La galería va por fecha de publicación (Código correlativo), no por la fecha del momento.
+const momentos = ordenMomentos(await getCollection('momentos'));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Momentos — Voces Campesinas',
+  url: `${SITE_URL}/momentos/`,
+  numberOfItems: momentos.length,
+};
+---
+
+<BaseLayout
+  title="Momentos"
+  description="Fotos propias de Voces Campesinas: visitas al estudio, actividades y eventos donde ha estado la emisora."
+  currentPath="/momentos/"
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Galería</p>
+      <h1>Momentos</h1>
+      <p class="sub">
+        Fotos propias de la emisora: visitas al estudio, actividades y eventos donde hemos estado.
+        {momentos.length > 0 && ` ${momentos.length} ${momentos.length === 1 ? 'momento' : 'momentos'}.`}
+      </p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      {momentos.length > 0 ? (
+        <div class="galeria">
+          {momentos.map((m) => (
+            <a class="momento" href={`/momentos/${m.id}/`}>
+              <div class="foto">
+                {m.data.heroImage && (
+                  <img src={m.data.heroImage} srcset={srcsetDe(m.data.heroImage)} sizes="(max-width: 700px) 100vw, 280px" alt={m.data.heroAlt ?? m.data.title} loading="lazy" decoding="async" width="640" height="360" />
+                )}
+              </div>
+              <div class="texto">
+                <h2>{m.data.title}</h2>
+                <p class="meta">
+                  {fechaLarga(m.data.pubDate)}
+                  {m.data.lugar && ` · ${m.data.lugar}`}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="vacio">
+          <h2>Todavía no hay momentos publicados</h2>
+          <p>Las fotos de las visitas al estudio y de las actividades de la emisora se publican aquí.</p>
+          <a href="/noticias">Ver las noticias →</a>
+        </div>
+      )}
+
+      {momentos.length > 0 && <Publicidad variante="franja" />}
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--green-900), color-mix(in srgb, #4a5d3a 55%, var(--green-900)));
+    color: var(--white);
+    padding: 2.25rem 0 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: #fff;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 60ch;
+  }
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.1rem;
+    padding: 1.5rem 0;
+  }
+  .momento {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+  }
+  .foto {
+    aspect-ratio: 16 / 9;
+    background: var(--gray-100);
+  }
+  .foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .texto {
+    padding: 0.7rem 0.8rem 0.85rem;
+  }
+  .texto h2 {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    margin: 0 0 0.3rem;
+  }
+  .meta {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+    margin: 0;
+  }
+  .vacio {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--gray-500);
+  }
+  .vacio h2 {
+    font-size: 1.15rem;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+  }
+  .vacio a {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

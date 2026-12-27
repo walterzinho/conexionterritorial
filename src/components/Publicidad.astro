@@ -1,0 +1,342 @@
+---
+/**
+ * Espacio publicitario.
+ *  - franja (horizontal): carrusel que avanza solo cada 6 s, con puntos para saltar de pieza.
+ *  - lateral: rota una pieza distinta en cada cambio de página.
+ * Inventario: src/data/publicidad.json · archivos en public/publicidad/.
+ */
+import publicidad from '../data/publicidad.json';
+
+interface Pieza {
+  imagen: string;
+  enlace?: string;
+  titulo?: string;
+  activo?: boolean;
+}
+
+const {
+  variante = 'lateral',
+  etiqueta = 'Publicidad',
+} = Astro.props as { variante?: 'lateral' | 'franja'; etiqueta?: string };
+
+const piezas = ((publicidad as Record<string, Pieza[] | string>)[variante] as Pieza[] | undefined ?? []).filter(
+  (p) => p.activo !== false
+);
+const primera = piezas[0];
+const medidas = variante === 'lateral' ? '300 × 250' : '970 × 160';
+const esFranja = variante === 'franja';
+---
+
+<aside class={`pub pub--${variante}`} aria-label="Espacio publicitario">
+  <span class="pub-tag">{etiqueta}</span>
+
+  {piezas.length > 0 ? (
+    <a
+      class="pub-item"
+      href={primera.enlace ?? '#'}
+      data-pub={JSON.stringify(piezas)}
+      target={primera.enlace ? '_blank' : undefined}
+      rel={primera.enlace ? 'noopener sponsored' : undefined}
+    >
+      {esFranja ? (
+        <>
+          <img class="pub-img activa" src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+          <img class="pub-img" alt="" aria-hidden="true" />
+        </>
+      ) : (
+        <img src={primera.imagen} alt={primera.titulo ?? 'Publicidad'} loading="lazy" decoding="async" />
+      )}
+    </a>
+  ) : (
+    <a class="pub-item" href="#" data-pub={JSON.stringify(piezas)} hidden></a>
+  )}
+
+  {esFranja && piezas.length > 1 && <div class="pub-puntos" data-puntos />}
+
+  {piezas.length === 0 && (
+    <div class="pub-hueco">
+      <strong>Espacio publicitario</strong>
+      <span>{medidas}</span>
+      <small>public/publicidad/</small>
+    </div>
+  )}
+</aside>
+
+<script>
+  const ESPERA = 6000;
+  let reloj: number | undefined;
+
+  type Pieza = { imagen: string; enlace?: string; titulo?: string };
+
+  function piezasDe(el: Element): Pieza[] {
+    try {
+      return JSON.parse(el.getAttribute('data-pub') || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function ponerPieza(el: Element, piece: Pieza, conFundido: boolean) {
+    el.setAttribute('href', piece.enlace || '#');
+    const imgs = Array.from(el.querySelectorAll<HTMLImageElement>('img.pub-img'));
+
+    if (!imgs.length) {
+      const img = el.querySelector('img');
+      if (img) {
+        img.src = piece.imagen;
+        img.alt = piece.titulo || 'Publicidad';
+      }
+      return;
+    }
+
+    if (!conFundido || imgs.length < 2) {
+      imgs[0].src = piece.imagen;
+      imgs[0].alt = piece.titulo || 'Publicidad';
+      return;
+    }
+
+    const viva = imgs.find((i) => i.classList.contains('activa')) ?? imgs[0];
+    const otra = imgs.find((i) => i !== viva)!;
+    const mostrar = () => {
+      otra.classList.add('activa');
+      viva.classList.remove('activa');
+    };
+    otra.onload = mostrar;
+    otra.src = piece.imagen;
+    otra.alt = piece.titulo || 'Publicidad';
+    if (otra.complete && otra.naturalWidth > 0) mostrar();
+  }
+
+  function pintarPuntos(contenedor: Element, n: number, activo: number, ir: (i: number) => void) {
+    if (contenedor.children.length !== n) {
+      contenedor.innerHTML = '';
+      const marca = [...contenedor.attributes].find((a) => a.name.startsWith('data-astro-cid-'));
+      for (let k = 0; k < n; k += 1) {
+        const b = document.createElement('button');
+        // Los botones nacen por JS: hay que copiarles el atributo con que Astro limita los estilos.
+        if (marca) b.setAttribute(marca.name, '');
+        b.type = 'button';
+        b.setAttribute('aria-label', `Ver publicidad ${k + 1} de ${n}`);
+        b.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ir(k);
+        });
+        contenedor.appendChild(b);
+      }
+    }
+    Array.from(contenedor.children).forEach((b, k) => b.classList.toggle('activo', k === activo));
+  }
+
+  function iniciar() {
+    if (reloj) {
+      window.clearInterval(reloj);
+      reloj = undefined;
+    }
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll<HTMLElement>('[data-pub]').forEach((el) => {
+      const piezas = piezasDe(el);
+      if (!piezas.length) return;
+
+      const aside = el.closest('.pub');
+      const esFranja = Boolean(aside?.classList.contains('pub--franja'));
+      const n = piezas.length;
+
+      // La lateral cambia una pieza por carga de página; la franja avanza sola.
+      const clave = 'pubIdx_' + (aside?.className || 'x');
+      let i = Number(sessionStorage.getItem(clave));
+      if (!Number.isFinite(i) || i < 0) i = 0;
+      if (!esFranja) {
+        i = (i + 1) % n;
+        sessionStorage.setItem(clave, String(i));
+      } else {
+        i = i % n;
+      }
+
+      el.hidden = false;
+      ponerPieza(el, piezas[i], false);
+      aside?.querySelector('.pub-hueco')?.remove();
+
+      // Precarga de las demás piezas para que el fundido no parpadee.
+      piezas.forEach((p) => {
+        const pre = new Image();
+        pre.src = p.imagen;
+      });
+
+      if (!esFranja || n < 2) return;
+
+      const puntos = aside?.querySelector('[data-puntos]');
+      let actual = i;
+
+      const ir = (k: number) => {
+        actual = ((k % n) + n) % n;
+        ponerPieza(el, piezas[actual], true);
+        sessionStorage.setItem(clave, String(actual));
+        if (puntos) pintarPuntos(puntos, n, actual, ir);
+      };
+      if (puntos) pintarPuntos(puntos, n, actual, ir);
+
+      if (reduce) return;
+
+      const arrancar = () => {
+        if (reloj) window.clearInterval(reloj);
+        reloj = window.setInterval(() => ir(actual + 1), ESPERA);
+      };
+      arrancar();
+      aside?.addEventListener('mouseenter', () => {
+        if (reloj) window.clearInterval(reloj);
+      });
+      aside?.addEventListener('mouseleave', arrancar);
+    });
+  }
+
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .pub {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pub-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+
+    color: var(--gray-500);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.1rem 0.3rem;
+    border-bottom-right-radius: 4px;
+  }
+  .pub-item {
+    display: block;
+  }
+  .pub-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .pub-hueco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    text-align: center;
+    color: var(--gray-400);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--gray-100),
+      var(--gray-100) 10px,
+      #fff 10px,
+      #fff 20px
+    );
+    border: 1px dashed var(--gray-300);
+    border-radius: 8px;
+  }
+  .pub-hueco strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+
+    color: var(--gray-500);
+  }
+  .pub-hueco span {
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pub-hueco small {
+    font-size: 0.58rem;
+    opacity: 0.7;
+  }
+
+  .pub--lateral {
+    margin-bottom: 1.1rem;
+  }
+  .pub--lateral .pub-hueco {
+    min-height: 250px;
+  }
+
+  .pub--franja {
+    margin: 1.5rem 0 0.5rem;
+  }
+  .pub--franja .pub-hueco {
+    min-height: 110px;
+  }
+
+  /* Carrusel: las dos capas se apilan y se cruzan con un fundido */
+  .pub--franja .pub-item {
+    position: relative;
+    aspect-ratio: 1280 / 253;
+    background: #fff;
+  }
+  .pub--franja .pub-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .pub--franja .pub-img.activa {
+    opacity: 1;
+  }
+  .pub-puntos {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    z-index: 3;
+    display: flex;
+    width: max-content;
+    gap: 0;
+    padding: 0.1rem;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.45);
+  }
+  .pub-puntos button {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .pub-puntos button::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .pub-puntos button.activo::after {
+    background: var(--gold-400, #c08a2e);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pub--franja .pub-img {
+      transition: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .pub--franja .pub-hueco {
+      min-height: 90px;
+    }
+    .pub-puntos {
+      right: 0.35rem;
+      bottom: 0.35rem;
+    }
+  }
+</style>

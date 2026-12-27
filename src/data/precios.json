@@ -1,0 +1,144 @@
+{
+  "_nota": "Precios mayoristas del campo. Se llena con scripts/precios.mjs desde el boletín semanal SIPSA/DANE.",
+  "semana": "5 al 11 de diciembre de 2026",
+  "fuente": "SIPSA/DANE, boletín semanal de precios mayoristas",
+  "boletin": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSASemanal-05dic11dic-2026.pdf",
+  "actualizado": "2026-12-15T00:15:29.400Z",
+  "items": [
+    {
+      "producto": "Papa parda pastusa",
+      "valor": "$ 2.944",
+      "unidad": "kg",
+      "minimo": "$ 2.200",
+      "maximo": "$ 3.640",
+      "plazas": 16,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Papa criolla limpia",
+      "valor": "$ 4.371",
+      "unidad": "kg",
+      "minimo": "$ 1.900",
+      "maximo": "$ 7.200",
+      "plazas": 45,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Cebolla junca",
+      "valor": "$ 2.172",
+      "unidad": "kg",
+      "minimo": "$ 938",
+      "maximo": "$ 4.600",
+      "plazas": 19,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Cebolla cabezona blanca",
+      "valor": "$ 2.391",
+      "unidad": "kg",
+      "minimo": "$ 1.600",
+      "maximo": "$ 3.400",
+      "plazas": 31,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Tomate chonto",
+      "valor": "$ 3.483",
+      "unidad": "kg",
+      "minimo": "$ 2.273",
+      "maximo": "$ 5.000",
+      "plazas": 30,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Zanahoria",
+      "valor": "$ 1.763",
+      "unidad": "kg",
+      "minimo": "$ 700",
+      "maximo": "$ 3.200",
+      "plazas": 26,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Plátano hartón verde",
+      "valor": "$ 2.845",
+      "unidad": "kg",
+      "minimo": "$ 1.120",
+      "maximo": "$ 4.800",
+      "plazas": 35,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Yuca criolla",
+      "valor": "$ 2.447",
+      "unidad": "kg",
+      "minimo": "$ 1.750",
+      "maximo": "$ 3.571",
+      "plazas": 16,
+      "tendencia": "baja"
+    },
+    {
+      "producto": "Arroz de primera",
+      "valor": "$ 3.712",
+      "unidad": "kg",
+      "minimo": "$ 2.860",
+      "maximo": "$ 5.188",
+      "plazas": 33,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Fríjol cargamanto rojo",
+      "valor": "$ 13.525",
+      "unidad": "kg",
+      "minimo": "$ 11.360",
+      "maximo": "$ 16.616",
+      "plazas": 16,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Maíz amarillo cáscara",
+      "valor": "$ 2.208",
+      "unidad": "kg",
+      "minimo": "$ 1.800",
+      "maximo": "$ 2.960",
+      "plazas": 9,
+      "tendencia": "igual"
+    },
+    {
+      "producto": "Aguacate Hass",
+      "valor": "$ 5.986",
+      "unidad": "kg",
+      "minimo": "$ 3.500",
+      "maximo": "$ 9.000",
+      "plazas": 12,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Queso campesino",
+      "valor": "$ 21.975",
+      "unidad": "kg",
+      "minimo": "$ 15.000",
+      "maximo": "$ 29.600",
+      "plazas": 20,
+      "tendencia": "sube"
+    },
+    {
+      "producto": "Huevo rojo A",
+      "valor": "$ 498",
+      "unidad": "unidad",
+      "minimo": "$ 417",
+      "maximo": "$ 567",
+      "plazas": 25,
+      "tendencia": "baja"
+    },
+    {
+      "producto": "Pechuga de pollo",
+      "valor": "$ 15.974",
+      "unidad": "kg",
+      "minimo": "$ 11.000",
+      "maximo": "$ 25.000",
+      "plazas": 30,
+      "tendencia": "sube"
+    }
+  ]
+}

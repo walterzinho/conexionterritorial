@@ -1,0 +1,270 @@
+---
+/**
+ * Ticker de titulares: cinta horizontal con las últimas notas y, entre ellas,
+ * los indicadores del día (dólar, euro, oro, plata y bitcoin) y cinco precios
+ * del campo (SIPSA/DANE), enlazados a /indicadores.
+ * CSS puro (sin JS); se pausa al pasar el mouse y respeta prefers-reduced-motion.
+ */
+import mercados from '../data/mercados.json';
+import precios from '../data/precios.json';
+
+interface Item {
+  href: string;
+  title: string;
+  categoriaLabel?: string;
+}
+
+type Pieza =
+  | { tipo: 'nota'; href: string; title: string; categoriaLabel?: string }
+  | { tipo: 'dato'; href: string; etiqueta: string; valor: string; variacion: number }
+  | { tipo: 'precio'; href: string; etiqueta: string; valor: string; tendencia: string };
+
+interface Precio {
+  producto: string;
+  valor: string;
+  unidad: string;
+  tendencia?: string;
+}
+
+/**
+ * Los cinco productos del campo que viajan en la cinta. Se cambia aquí la lista:
+ * los nombres deben coincidir con `producto` en src/data/precios.json; si alguno
+ * no viene en el boletín, se completa con los primeros que traiga el archivo.
+ */
+const PRODUCTOS_TICKER = [
+  'Papa parda pastusa',
+  'Plátano hartón verde',
+  'Tomate chonto',
+  'Arroz de primera',
+  'Huevo rojo A',
+];
+
+const { items = [], label = 'Noticias' } = Astro.props as { items: Item[]; label?: string };
+
+const entero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+const dosDec = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const datos = (
+  (mercados.items ?? []) as {
+    id: string;
+    nombre: string;
+    unidad: string;
+    precio: number;
+    cop: number | null;
+    variacion: number;
+  }[]
+)
+  .filter((m) => m.cop)
+  .map((m) => ({
+    etiqueta: m.nombre,
+    valor:
+      m.id === 'dolar' || m.id === 'euro'
+        ? `$ ${entero.format(m.cop as number)}`
+        : `$ ${entero.format(m.cop as number)} · ${m.unidad}`,
+    variacion: m.variacion,
+  }));
+
+const listaPrecios = (precios.items ?? []) as Precio[];
+const productos = [
+  ...PRODUCTOS_TICKER.map((n) => listaPrecios.find((x) => x.producto === n)).filter(Boolean),
+  ...listaPrecios.filter((x) => !PRODUCTOS_TICKER.includes(x.producto)),
+].slice(0, 5) as Precio[];
+const entera = (x: Precio) => `${x.valor}${x.unidad ? ` · ${x.unidad}` : ''}`;
+
+// Reparto parejo: la k-ésima pieza cae tras la nota que le toca, siempre en notas distintas
+// mientras haya menos piezas que notas. Después de cada nota puede ir un indicador de mercado
+// y, enseguida, un precio del campo: nota · oro · papa · nota · euro · plátano…
+const posiciones = (n: number) =>
+  new Set(
+    Array.from({ length: Math.min(n, items.length) }, (_, k) =>
+      Math.min(items.length - 1, Math.max(0, Math.ceil(((k + 1) * items.length) / Math.max(1, n)) - 1))
+    )
+  );
+const posDatos = posiciones(datos.length);
+const posProductos = posiciones(productos.length);
+
+const secuencia: Pieza[] = [];
+let d = 0;
+let pr = 0;
+items.forEach((it, i) => {
+  secuencia.push({ tipo: 'nota', ...it });
+  if (posDatos.has(i) && d < datos.length) {
+    secuencia.push({ tipo: 'dato', href: '/indicadores#mercados', ...datos[d] });
+    d += 1;
+  }
+  if (posProductos.has(i) && pr < productos.length) {
+    const x = productos[pr];
+    secuencia.push({
+      tipo: 'precio',
+      href: '/indicadores#precios',
+      etiqueta: x.producto,
+      valor: entera(x),
+      tendencia: x.tendencia ?? 'igual',
+    });
+    pr += 1;
+  }
+});
+
+const loop = [...secuencia, ...secuencia];
+const flecha = (v: number) => (v > 0 ? '▲' : v < 0 ? '▼' : '·');
+const flechaTendencia = (t: string) => (t === 'sube' ? '▲' : t === 'baja' ? '▼' : '·');
+const duracion = Math.max(90, Math.round(secuencia.length * 10));
+
+---
+
+{items.length > 0 && (
+  <div class="ticker" role="region" aria-label="Titulares e indicadores del día" style={`--dur:${duracion}s`}>
+    <div class="ticker-label">
+      <span class="ticker-dot"></span>
+      {label}
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track">
+        {loop.map((p) =>
+          p.tipo === 'nota' ? (
+            <a class="ticker-item" href={p.href}>
+              <span class="ticker-cat">{p.categoriaLabel}</span>
+              {p.title}
+              <span class="ticker-sep">•</span>
+            </a>
+          ) : p.tipo === 'precio' ? (
+            <a class="ticker-item ticker-dato ticker-precio" href={p.href} title="Ver los precios del campo">
+              <span class="ticker-dato-et">{p.etiqueta}</span>
+              <b>{p.valor}</b>
+              <span
+                class:list={[
+                  'ticker-var',
+                  p.tendencia === 'sube' ? 'sube' : p.tendencia === 'baja' ? 'baja' : '',
+                ]}
+              >
+                {flechaTendencia(p.tendencia)}
+              </span>
+              <span class="ticker-sep">•</span>
+            </a>
+          ) : (
+            <a class="ticker-item ticker-dato" href={p.href} title="Ver todos los indicadores">
+              <span class="ticker-dato-et">{p.etiqueta}</span>
+              <b>{p.valor}</b>
+              <span class:list={['ticker-var', p.variacion > 0 ? 'sube' : p.variacion < 0 ? 'baja' : '']}>
+                {flecha(p.variacion)} {dosDec.format(Math.abs(p.variacion))} %
+              </span>
+              <span class="ticker-sep">•</span>
+            </a>
+          )
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+<style>
+  .ticker {
+    display: flex;
+    align-items: stretch;
+    background: var(--green-900);
+    border-bottom: 3px solid var(--gold-500);
+    color: var(--white);
+    overflow: hidden;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 90;
+  }
+  .ticker-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    padding: 0.45rem 0.9rem;
+    background: var(--gold-500);
+    color: #1a1200;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .ticker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #dc2626;
+    animation: ticker-blink 1.6s ease-in-out infinite;
+  }
+  .ticker-viewport {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: ticker-scroll var(--dur, 130s) linear infinite;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--white);
+    text-decoration: none;
+    line-height: 2.4;
+  }
+  .ticker-item:hover {
+    color: var(--gold-400);
+  }
+  .ticker-cat {
+    color: var(--gold-400);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    font-weight: 800;
+  }
+  .ticker-dato {
+    gap: 0.4rem;
+    font-size: 0.78rem;
+  }
+  .ticker-dato-et {
+    color: var(--gold-400);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .ticker-dato b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ticker-var {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+    font-variant-numeric: tabular-nums;
+  }
+  .ticker-var.sube {
+    color: #86efac;
+  }
+  .ticker-var.baja {
+    color: #fca5a5;
+  }
+  .ticker-sep {
+    color: rgba(255, 255, 255, 0.35);
+  }
+  @keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes ticker-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+    .ticker-viewport { overflow-x: auto; }
+    .ticker-dot { animation: none; }
+  }
+</style>

@@ -1,0 +1,248 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import { getNotas, agruparPorAnioMes, urlNota } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  // Hasta ~35 notas por página, sin partir un mes entre dos páginas.
+  const MAX_POR_PAGINA = 35;
+  const notas = await getNotas();
+  const bloques = agruparPorAnioMes(notas);
+
+  // Lista plana de meses (con su año) manteniendo el orden de más nuevo a más viejo
+  const meses = bloques.flatMap((b) =>
+    b.meses.map((m) => ({ anio: b.anio, mes: String(m.mes + 1).padStart(2, '0'), nombre: m.nombre, total: m.total, notas: m.notas }))
+  );
+
+  const paginas = [];
+  let actual = [];
+  let cuenta = 0;
+  for (const m of meses) {
+    if (actual.length > 0 && cuenta + m.total > MAX_POR_PAGINA) {
+      paginas.push(actual);
+      actual = [];
+      cuenta = 0;
+    }
+    actual.push(m);
+    cuenta += m.total;
+  }
+  if (actual.length) paginas.push(actual);
+  if (paginas.length === 0) paginas.push([]);
+
+  const totalNotas = notas.length;
+  const totalAnios = bloques.length;
+  return paginas.map((lista, i) => ({
+    params: { page: i === 0 ? undefined : String(i + 1) },
+    props: {
+      lista,
+      actual: i + 1,
+      lastPage: paginas.length,
+      totalNotas,
+      totalAnios,
+    },
+  }));
+}
+
+const { lista, actual, lastPage, totalNotas, totalAnios } = Astro.props as {
+  lista: { anio: number; mes: string; nombre: string; total: number; notas: any[] }[];
+  actual: number;
+  lastPage: number;
+  totalNotas: number;
+  totalAnios: number;
+};
+const href = (n: number) => (n === 1 ? '/archivo/' : `/archivo/${n}/`);
+---
+
+<BaseLayout
+  title={actual > 1 ? `Archivo de noticias — página ${actual}` : 'Archivo de noticias'}
+  description="Todas las notas de Voces Campesinas ordenadas por año y mes de publicación."
+  currentPath="/archivo"
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Hemeroteca</p>
+      <h1>Archivo de noticias</h1>
+      <p class="sub">{totalNotas} notas · {totalAnios} {totalAnios === 1 ? 'año' : 'años'} de publicación</p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      {lista.map((m, i) => {
+        const anterior = lista[i - 1];
+        return (
+          <>
+            {(!anterior || anterior.anio !== m.anio) && (
+              <h2 class="anio-titulo">
+                <a href={`/${m.anio}/`}>{m.anio}</a>
+              </h2>
+            )}
+            <div class="mes">
+              <h3 class="mes-titulo">
+                <a href={`/${m.anio}/${m.mes}/`}>
+                  {m.nombre} <span>{m.total}</span>
+                </a>
+              </h3>
+              <ul>
+                {m.notas.map((n) => (
+                  <li>
+                    <span class="dia">{String(n.data.pubDate.getDate()).padStart(2, '0')}</span>
+                    <a href={urlNota(n)}>{n.data.title}</a>
+                    <span class="cat">{n.data.categoriaLabel}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        );
+      })}
+
+      {totalNotas === 0 && <p class="vacio">Aún no hay notas publicadas.</p>}
+
+      {lastPage > 1 && (
+        <nav class="paginacion" aria-label="Páginas del archivo">
+          {actual > 1 ? <a class="pag-btn" href={href(actual - 1)} rel="prev">← Anteriores</a> : <span class="pag-btn pag-off">← Anteriores</span>}
+          <span class="pag-info">Página {actual} de {lastPage}</span>
+          {actual < lastPage ? <a class="pag-btn" href={href(actual + 1)} rel="next">Siguientes →</a> : <span class="pag-btn pag-off">Siguientes →</span>}
+        </nav>
+      )}
+
+      <Publicidad variante="franja" />
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-800));
+    color: #fff;
+    padding: 2.2rem 0 1.7rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin: 0.2rem 0 0.3rem;
+  }
+  .sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .anio-titulo {
+    font-family: var(--font-sans);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--green-800);
+    padding: 1.5rem 0 0.5rem;
+    margin: 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .anio-titulo a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mes {
+    padding: 0.7rem 0 1rem;
+  }
+  .mes-titulo {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--earth-600);
+    border-left: 3px solid var(--gold-500);
+    padding-left: 0.55rem;
+    margin-bottom: 0.4rem;
+  }
+  .mes-titulo a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mes-titulo span {
+    color: var(--gray-400);
+    font-weight: 600;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.3rem 0;
+    border-bottom: 1px dotted var(--gray-200);
+    font-size: 0.88rem;
+  }
+  .dia {
+    color: var(--gray-400);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.78rem;
+    width: 1.4rem;
+    flex-shrink: 0;
+  }
+  li a {
+    color: var(--gray-800);
+    text-decoration: none;
+    flex: 1;
+  }
+  li a:hover {
+    color: var(--green-700);
+    text-decoration: underline;
+  }
+  .cat {
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    color: var(--gray-500);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .vacio {
+    padding: 3rem 0;
+    color: var(--gray-500);
+  }
+  .paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 1.5rem 0 1.25rem;
+  }
+  .pag-btn {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--linea, #e5e0d8);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--green-700);
+    text-decoration: none;
+  }
+  .pag-btn:hover {
+    background: var(--green-50, #f1f5ec);
+  }
+  .pag-off {
+    color: var(--gray-400);
+    background: transparent;
+  }
+  .pag-info {
+    font-size: 0.78rem;
+    color: var(--gray-500);
+  }
+  @media (max-width: 640px) {
+    .cat {
+      display: none;
+    }
+  }
+</style>

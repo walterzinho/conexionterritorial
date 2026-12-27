@@ -1,0 +1,197 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TickerAliados from '../components/TickerAliados.astro';
+import StreamPlayer from '../components/BarraEmisora.astro';
+import ReproductorPodcast from '../components/ReproductorPodcast.astro';
+import AvisoAnalitica from '../components/AvisoAnalitica.astro';
+import Ticker from '../components/Ticker.astro';
+import { ClientRouter } from 'astro:transitions';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GA_ID, UMAMI } from '../consts';
+import { getNotas, urlNota, esOpinion, srcsetDe } from '../lib/posts';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  /** sizes para el preload de la imagen principal (LCP); por omisión 100vw */
+  preloadSizes?: string;
+  type?: 'website' | 'article';
+  currentPath?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image,
+  preloadSizes = '100vw',
+  type = 'website',
+  currentPath = Astro.url.pathname,
+  jsonLd,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const fullTitle = title.includes(SITE_TITLE) ? title : `${title} — ${SITE_TITLE}`;
+
+// Las imágenes locales ("/noticias/…") tienen que salir absolutas en Open Graph.
+const ogImage = image ? new URL(image, SITE_URL).href : undefined;
+
+// Titulares de la cinta: se generan en el build, así que la cinta aparece en todas las páginas
+// sin pedir nada al navegador.
+const etiquetaDe = (slug?: string) => CATEGORIES.find((c) => c.slug === slug)?.label ?? slug ?? '';
+const titulares = (await getNotas())
+  .filter((n) => !esOpinion(n.data.categoria))
+  .slice(0, 8)
+  .map((n) => ({
+  href: urlNota(n),
+  title: n.data.title,
+  categoriaLabel: etiquetaDe(n.data.categoria),
+}));
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter />
+    <link rel="icon" type="image/png" href="/logos/Logo Voces 4 mini.png" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/merriweather-var.woff2" as="font" type="font/woff2" crossorigin />
+    {ogImage && srcsetDe(image) && (
+      <link
+        rel="preload"
+        as="image"
+        href={ogImage}
+        imagesrcset={srcsetDe(image)!
+          .split(', ')
+          .map((par) => {
+            const [ruta, tam] = par.split(' ');
+            return `${new URL(ruta, SITE_URL).href} ${tam}`;
+          })
+          .join(', ')}
+        imagesizes={preloadSizes}
+      />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    {UMAMI.src && UMAMI.id && (
+      <>
+        <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.id} data-auto-track="false" />
+        <script is:inline>
+          var __ultimaUmami = '';
+          function __vistaUmami() {
+            var ruta = location.pathname + location.search;
+            if (ruta === __ultimaUmami) return;
+            __ultimaUmami = ruta;
+            if (window.umami && typeof window.umami.track === 'function') window.umami.track();
+          }
+          __vistaUmami();
+          document.addEventListener('astro:page-load', __vistaUmami);
+        </script>
+      </>
+    )}
+
+    {GA_ID && (
+      <script is:inline define:vars={{ GA_ID }}>
+        (function () {
+          // Google Analytics 4 con consentimiento: el script de gtag solo se inyecta
+          // cuando la persona acepta (botón del aviso, ver AvisoAnalitica.astro).
+          var CLAVE = 'vc-analitica';
+          var ultima = '';
+          function __gaVista(forzar) {
+            if (!window.__gaListo) return;
+            var ruta = location.pathname + location.search;
+            if (!forzar && ruta === ultima) return;
+            ultima = ruta;
+            window.gtag('event', 'page_view', {
+              page_title: document.title,
+              page_location: location.href,
+              page_path: location.pathname,
+            });
+          }
+          window.__gaVista = __gaVista;
+          window.__gaCargar = function () {
+            if (window.__gaListo) return;
+            window.__gaListo = true;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+            document.head.appendChild(s);
+            window.gtag('js', new Date());
+            // El router de Astro cambia el contenido sin recargar: las vistas van a mano.
+            window.gtag('config', GA_ID, { send_page_view: false });
+            __gaVista(true);
+          };
+          document.addEventListener('astro:page-load', function () { __gaVista(); });
+          // Eventos propios: escuchar (podcast), ver video y enlaces salientes.
+          document.addEventListener('click', function (ev) {
+            if (!window.__gaListo) return;
+            var t = ev.target;
+            if (!t || !t.closest) return;
+            var b = t.closest('.js-play');
+            if (b) {
+              window.gtag('event', 'escuchar', {
+                episodio: b.getAttribute('data-slug') || '',
+                programa: b.getAttribute('data-prog') || '',
+                titulo: b.getAttribute('data-titulo') || '',
+              });
+              return;
+            }
+            var v = t.closest('.js-video');
+            if (v) {
+              window.gtag('event', 'ver_video', {
+                plataforma: v.getAttribute('data-plataforma') || '',
+                video: v.getAttribute('data-videoid') || '',
+              });
+              return;
+            }
+            var a = t.closest('a[href]');
+            if (a && a.hostname && a.hostname !== location.hostname) {
+              window.gtag('event', 'enlace_saliente', { dominio: a.hostname, url: a.href });
+            }
+          }, true);
+          var decision = null;
+          try { decision = localStorage.getItem(CLAVE); } catch (e) {}
+          if (decision === 'si') window.__gaCargar();
+        })();
+      </script>
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Header currentPath={currentPath} />
+    <Ticker items={titulares} />
+    <div id="contenido">
+      <slot />
+    </div>
+    <TickerAliados />
+    <Footer />
+    <StreamPlayer />
+    <ReproductorPodcast />
+    {GA_ID && <AvisoAnalitica />}
+  </body>
+</html>

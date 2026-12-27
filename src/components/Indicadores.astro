@@ -1,0 +1,239 @@
+---
+/**
+ * Franja de indicadores: clima del visitante (Open-Meteo, sin clave) y, cuando
+ * existan datos, precios del campo y loterías. Los dos últimos se muestran solo
+ * si src/data/precios.json / loteria.json traen registros.
+ */
+import precios from '../data/precios.json';
+import loteria from '../data/loteria.json';
+
+const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' };
+
+type Precio = { producto: string; valor: string; unidad?: string; tendencia?: 'sube' | 'baja' | 'igual' };
+type Loteria = { sorteo: string; numero?: string; serie?: string; fecha?: string; numeroSorteo?: string };
+
+const listaPrecios = ((precios as { items?: Precio[] }).items ?? []).slice(0, 3);
+const listaLoterias = ((loteria as { items?: Loteria[] }).items ?? []).slice(0, 3);
+const fechaLoterias = (loteria as { fecha?: string }).fecha;
+
+const fechaCorta = (iso?: string | null) => {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-');
+  return `${Number(d)}/${Number(m)}/${y}`;
+};
+---
+
+<section class="ind" aria-label="Indicadores">
+  <div class="container ind-in">
+    <div class="ind-item" id="indClima" data-lat={FALLBACK.lat} data-lon={FALLBACK.lon} data-nombre={FALLBACK.nombre}>
+      <span class="ind-et">Clima</span>
+      <span class="ind-val"><span data-clima-temp>—</span><span class="ind-cond" data-clima-cond></span></span>
+      <span class="ind-sub" data-clima-lugar>{FALLBACK.nombre}</span>
+    </div>
+
+    {listaPrecios.length > 0 && (
+      <div class="ind-item ind-item--lista">
+        <span class="ind-et">Precios del campo</span>
+        <ul>
+          {listaPrecios.map((p) => (
+            <li>
+              <span>{p.producto}</span>
+              <strong>{p.valor}</strong>
+              {p.unidad && <em>{p.unidad}</em>}
+            </li>
+          ))}
+        </ul>
+        {(precios as { semana?: string }).semana && (
+          <span class="ind-sub">Semana del {(precios as { semana?: string }).semana}</span>
+        )}
+      </div>
+    )}
+
+    {listaLoterias.length > 0 && (
+      <div class="ind-item ind-item--lista">
+        <span class="ind-et">Loterías</span>
+        <ul>
+          {listaLoterias.map((l) => (
+            <li>
+              <span>{l.sorteo.replace('Lotería de ', '')}</span>
+              <strong>{l.numero}</strong>
+              {l.serie && <em>serie {l.serie}</em>}
+            </li>
+          ))}
+        </ul>
+        {fechaLoterias && <span class="ind-sub">Sorteo del {fechaCorta(fechaLoterias)}</span>}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  const NOMBRES: Record<number, [string, string]> = {
+    0: ['Despejado', '☀️'],
+    1: ['Mayormente despejado', '🌤️'],
+    2: ['Parcialmente nublado', '⛅'],
+    3: ['Nublado', '☁️'],
+    45: ['Niebla', '🌫️'],
+    48: ['Niebla helada', '🌫️'],
+    51: ['Llovizna leve', '🌦️'],
+    53: ['Llovizna', '🌦️'],
+    55: ['Llovizna fuerte', '🌧️'],
+    61: ['Lluvia leve', '🌦️'],
+    63: ['Lluvia', '🌧️'],
+    65: ['Lluvia fuerte', '🌧️'],
+    71: ['Nieve leve', '🌨️'],
+    80: ['Aguaceros', '🌦️'],
+    81: ['Aguaceros fuertes', '🌧️'],
+    82: ['Aguaceros muy fuertes', '⛈️'],
+    95: ['Tormenta', '⛈️'],
+    96: ['Tormenta con granizo', '⛈️'],
+  };
+
+  const caja = document.getElementById('indClima');
+
+  async function pintarClima(lat: number, lon: number) {
+    const url =
+      'https://api.open-meteo.com/v1/forecast?latitude=' +
+      lat.toFixed(4) +
+      '&longitude=' +
+      lon.toFixed(4) +
+      '&current=temperature_2m,weather_code&timezone=auto';
+
+    const cache = sessionStorage.getItem('clima');
+    let datos = cache ? JSON.parse(cache) : null;
+
+    if (!datos || Date.now() - datos.ts > 15 * 60 * 1000) {
+      const res = await fetch(url);
+      datos = { ts: Date.now(), json: await res.json() };
+      sessionStorage.setItem('clima', JSON.stringify(datos));
+    }
+
+    const cur = datos.json?.current;
+    if (!cur) return;
+
+    const [texto, icono] = NOMBRES[cur.weather_code] ?? ['—', ''];
+    const t = caja?.querySelector('[data-clima-temp]');
+    const c = caja?.querySelector('[data-clima-cond]');
+    if (t) t.textContent = `${Math.round(cur.temperature_2m)}°C ${icono}`;
+    if (c) c.textContent = texto;
+  }
+
+  async function pintarLugar(lat: number, lon: number) {
+    try {
+      const res = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`
+      );
+      const d = await res.json();
+      const lugar = d.city || d.locality || d.principalSubdivision;
+      const el = caja?.querySelector('[data-clima-lugar]');
+      if (lugar && el) {
+        el.textContent = d.principalSubdivision
+          ? `${lugar}, ${d.principalSubdivision}`
+          : lugar;
+      }
+    } catch {
+      /* se queda el nombre por defecto */
+    }
+  }
+
+  function iniciar() {
+    const lat0 = Number(caja?.dataset.lat);
+    const lon0 = Number(caja?.dataset.lon);
+
+    pintarClima(lat0, lon0).catch(() => {});
+
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        pintarClima(latitude, longitude).catch(() => {});
+        pintarLugar(latitude, longitude);
+      },
+      () => {},
+      { timeout: 5000, maximumAge: 10 * 60 * 1000 }
+    );
+  }
+
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .ind {
+    background: #fff;
+    border-bottom: 1px solid var(--linea);
+  }
+  .ind-in {
+    display: flex;
+    gap: 1.5rem;
+    align-items: stretch;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    overflow-x: auto;
+  }
+  .ind-item {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--linea);
+    min-width: 0;
+  }
+  .ind-item:last-child {
+    border-right: none;
+  }
+  .ind-et {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+
+    color: var(--terracota);
+  }
+  .ind-val {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .ind-cond {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--gray-600);
+  }
+  .ind-sub {
+    font-size: 0.64rem;
+    color: var(--gray-500);
+  }
+  .ind-item--lista ul {
+    list-style: none;
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--gray-700);
+  }
+  .ind-item--lista li {
+    display: flex;
+    gap: 0.25rem;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+  .ind-item--lista strong {
+    color: var(--oliva);
+  }
+  .ind-item--lista em {
+    font-style: normal;
+    font-size: 0.62rem;
+    color: var(--gray-500);
+  }
+  @media (max-width: 640px) {
+    .ind-in {
+      gap: 1rem;
+    }
+    .ind-item {
+      padding-right: 1rem;
+    }
+  }
+</style>

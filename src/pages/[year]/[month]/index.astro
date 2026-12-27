@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Sidebar from '../../../components/Sidebar.astro';
+import Publicidad from '../../../components/Publicidad.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import { getNotas, aTarjeta, MESES } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const notas = await getNotas();
+  const claves = new Set(notas.map((n) => `${n.data.pubDate.getFullYear()}-${n.data.pubDate.getMonth()}`));
+  return [...claves].map((clave) => {
+    const [anio, mes] = clave.split('-').map(Number);
+    return {
+      params: { year: String(anio), month: String(mes + 1).padStart(2, '0') },
+      props: { anio, mes, notas },
+    };
+  });
+}
+
+const { anio, mes, notas } = Astro.props;
+const lista = notas.filter(
+  (n) => n.data.pubDate.getFullYear() === anio && n.data.pubDate.getMonth() === mes
+);
+const nombre = MESES[mes];
+---
+
+<BaseLayout
+  title={`${nombre} de ${anio}`}
+  description={`Notas publicadas en ${nombre} de ${anio} por Voces Campesinas.`}
+  currentPath={`/${anio}/${String(mes + 1).padStart(2, '0')}/`}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker"><a href={`/${anio}/`}>{anio}</a></p>
+      <h1 class="cap">{nombre} de {anio}</h1>
+      <p class="sub">{lista.length} notas</p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      <div class="grid">
+        {lista.map((n) => <NewsCard {...aTarjeta(n)} />)}
+      </div>
+      <div class="volver"><a href="/archivo">← Archivo completo</a></div>
+      <Publicidad variante="franja" />
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-800));
+    color: #fff;
+    padding: 2.1rem 0 1.6rem;
+  }
+  .kicker {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+
+  }
+  .kicker a {
+    color: var(--gold-400);
+    text-decoration: none;
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin-top: 0.2rem;
+  }
+  .cap {
+    text-transform: capitalize;
+  }
+  .sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    padding: 1.75rem 0 1rem;
+  }
+  .volver {
+    padding: 1.5rem 0 3rem;
+  }
+  .volver a {
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

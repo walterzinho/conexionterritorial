@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import CategoryChips from '../../components/CategoryChips.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import { getNotas, aTarjeta } from '../../lib/posts';
+
+export async function getStaticPaths({ paginate }) {
+  const notas = await getNotas();
+  return paginate(notas.map(aTarjeta), { pageSize: 9 });
+}
+
+const { page } = Astro.props;
+const todos = page.data;
+const total = page.total ?? todos.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Noticias del campo colombiano',
+  numberOfItems: total,
+};
+---
+
+<BaseLayout
+  title={page.currentPage > 1 ? `Noticias del campo colombiano — página ${page.currentPage}` : 'Noticias del campo colombiano'}
+  description={`${total} notas de actualidad agropecuaria, ruralidad, cultura campesina y territorio publicadas por Voces Campesinas.`}
+  currentPath="/noticias"
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Actualidad</p>
+      <h1>Noticias del campo colombiano</h1>
+      <p class="sub">
+        Información veraz sobre agro, ganadería, medio ambiente, cultura campesina y territorio.
+        {' '}{total} notas publicadas.
+      </p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      <CategoryChips activa={null} todasHref="/noticias" />
+
+      <div class="grid">
+        {todos.map((t) => <NewsCard {...t} />)}
+      </div>
+
+      {page.lastPage > 1 && (
+        <nav class="paginacion" aria-label="Páginas de noticias">
+          {page.url.prev ? <a class="pag-btn" href={page.url.prev} rel="prev">← Anteriores</a> : <span class="pag-btn pag-off">← Anteriores</span>}
+          <span class="pag-info">Página {page.currentPage} de {page.lastPage}</span>
+          {page.url.next ? <a class="pag-btn" href={page.url.next} rel="next">Siguientes →</a> : <span class="pag-btn pag-off">Siguientes →</span>}
+        </nav>
+      )}
+
+      <Publicidad variante="franja" />
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-800));
+    color: var(--white);
+    padding: 2.5rem 0 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .kicker {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--gold-400);
+    margin-bottom: 0.35rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: var(--white);
+  }
+  .sub {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 62ch;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+    padding: 1.5rem 0 1.25rem;
+  }
+  .paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.25rem 0 1.5rem;
+  }
+  .pag-btn {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--linea, #e5e0d8);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--green-700);
+    text-decoration: none;
+  }
+  .pag-btn:hover {
+    background: var(--green-50, #f1f5ec);
+  }
+  .pag-off {
+    color: var(--gray-400);
+    background: transparent;
+  }
+  .pag-info {
+    font-size: 0.78rem;
+    color: var(--gray-500);
+  }
+</style>

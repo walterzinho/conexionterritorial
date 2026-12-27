@@ -1,0 +1,261 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { SITE_URL } from '../../consts';
+import { getNotas, aTarjeta, esOpinion, srcsetDe } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const personajes = await getCollection('personajes');
+  return personajes.map((p) => ({ params: { slug: p.id }, props: { personaje: p } }));
+}
+
+const { personaje } = Astro.props;
+const { Content } = await render(personaje);
+const { title, description, oficio, municipio, pubDate, heroImage, heroAlt, etiquetas, tipoImagen } = personaje.data;
+const url = `${SITE_URL}/personajes/${personaje.id}/`;
+
+// «Sigue leyendo»: primero otros personajes; si no alcanzan tres, completa con
+// notas de Musicografías y Programación.
+const otrosPersonajes = (await getCollection('personajes'))
+  .filter((p) => p.id !== personaje.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const relleno =
+  otrosPersonajes.length < 3
+    ? (await getNotas())
+        .filter(
+          (n) => !esOpinion(n.data.categoria) && ['musicografias', 'programacion'].includes(n.data.categoria)
+        )
+        .slice(0, 3 - otrosPersonajes.length)
+    : [];
+const sugeridas = [
+  ...otrosPersonajes.map((p) => ({
+    href: `/personajes/${p.id}/`,
+    title: p.data.title,
+    description: p.data.description || p.data.oficio,
+    image: p.data.heroImage,
+    imageAlt: p.data.heroAlt,
+    categoriaLabel: 'Personaje',
+    categoriaSlug: 'personajes',
+    fecha: p.data.pubDate,
+  })),
+  ...relleno.map((n) => aTarjeta(n)),
+].slice(0, 3);
+
+const iniciales = (nombre: string) =>
+  nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: title,
+  jobTitle: oficio || undefined,
+  description: description || undefined,
+  image: heroImage ? new URL(heroImage, SITE_URL).href : undefined,
+  address: municipio ? { '@type': 'PostalAddress', addressLocality: municipio, addressCountry: 'CO' } : undefined,
+  url,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description || `${title}${oficio ? ` — ${oficio}` : ''}`}
+  image={heroImage}
+  currentPath={`/personajes/${personaje.id}/`}
+  jsonLd={jsonLd}
+>
+  <div class="container layout-2col">
+    <article>
+      <p class="volver"><a href="/personajes">← Todos los personajes</a></p>
+
+      <header class="encabezado">
+        <div class="retrato">
+          {heroImage ? (
+            <img src={heroImage} srcset={srcsetDe(heroImage)} sizes="200px" alt={heroAlt ?? title} width="600" height="750" loading="lazy" decoding="async" />
+          ) : (
+            <span class="iniciales" aria-hidden="true">{iniciales(title)}</span>
+          )}
+          {heroImage && (tipoImagen ?? 'referencia') === 'referencia' && (
+            <span class="sello">Imagen de referencia</span>
+          )}
+          {heroImage && tipoImagen === 'propia' && <span class="sello propia">Imagen propia</span>}
+        </div>
+        <div class="datos">
+          <h1>{title}</h1>
+          {oficio && <p class="oficio">{oficio}</p>}
+          {municipio && <p class="lugar">{municipio}</p>}
+          {description && <p class="entradilla">{description}</p>}
+        </div>
+      </header>
+
+      <div class="cuerpo"><Content /></div>
+
+      <Compartir url={url} title={title} />
+
+      {etiquetas.length > 0 && (
+        <ul class="etiquetas">
+          {etiquetas.map((e) => (
+            <li>#{e}</li>
+          ))}
+        </ul>
+      )}
+
+      {sugeridas.length > 0 && (
+        <section class="relacionadas">
+          <h2>Sigue leyendo</h2>
+          <div class="grid-3">
+            {sugeridas.map((c) => (
+              <NewsCard {...c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <Publicidad variante="franja" />
+    </article>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  article {
+    padding: 1.2rem 0 3rem;
+  }
+  .volver {
+    font-size: 0.78rem;
+    margin-bottom: 0.9rem;
+  }
+  .volver a {
+    color: var(--oliva, #4a5d3a);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .encabezado {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: start;
+    margin-bottom: 1.2rem;
+  }
+  .retrato {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--green-100, #e8efe1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .retrato img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Mismo tono sepia que las fichas de /personajes. */
+    filter: sepia(1) saturate(2) contrast(1.05);
+  }
+  .sello {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--terracota);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.06rem 0.3rem;
+    white-space: nowrap;
+  }
+  .sello.propia {
+    color: var(--oliva);
+    border-color: var(--oliva);
+  }
+  .iniciales {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  h1 {
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    margin: 0 0 0.25rem;
+  }
+  .oficio {
+    margin: 0 0 0.15rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--earth-600, #a63d1f);
+  }
+  .lugar {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+  }
+  .entradilla {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    margin: 0.5rem 0 0;
+  }
+  .cuerpo {
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+  .cuerpo :global(p) {
+    margin: 0 0 1rem;
+  }
+  .cuerpo :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .relacionadas {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--green-700);
+  }
+  .relacionadas h2 {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--green-800);
+    margin-bottom: 1rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+  }
+  .etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+  .etiquetas li {
+    font-size: 0.74rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    background: var(--gray-100);
+    color: var(--gray-700);
+  }
+  @media (max-width: 620px) {
+    .encabezado {
+      grid-template-columns: 1fr;
+    }
+    .retrato {
+      max-width: 220px;
+    }
+  }
+</style>

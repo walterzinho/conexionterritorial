@@ -1,0 +1,454 @@
+---
+/**
+ * Ficha de un episodio de podcast de la biblioteca audiovisual.
+ *
+ * Ruta: /biblioteca/<slug-del-episodio>/
+ * Datos: src/data/podcast.json (AzuraCast) + src/data/resumenes-podcast.json
+ * El botón «Escuchar episodio» es un `.js-play` que atiende el reproductor global
+ * (ReproductorPodcast.astro, montado en BaseLayout).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { SITE_URL, SOCIAL } from '../../consts';
+import {
+  getPodcast,
+  portadaDe,
+  miniaturaDe,
+  formatoDuracion,
+  fechaCorta,
+  colorDePrograma,
+} from '../../lib/biblioteca';
+import type { EpisodioPodcast } from '../../lib/biblioteca';
+import resumenesData from '../../data/resumenes-podcast.json';
+
+interface Props {
+  episodio: EpisodioPodcast;
+}
+
+interface Resumen {
+  entradilla?: string;
+  puntos?: string[];
+  actualizado?: string;
+}
+
+export function getStaticPaths() {
+  const { episodios } = getPodcast();
+  return episodios.map((episodio) => ({ params: { slug: episodio.slug }, props: { episodio } }));
+}
+
+const { episodio } = Astro.props;
+const { episodios, programas } = getPodcast();
+const programa = programas.find((p) => p.slug === episodio.programa);
+const resumen = ((resumenesData as unknown as { resumenes?: Record<string, Resumen> }).resumenes?.[episodio.slug] ?? null) as Resumen | null;
+const otros = episodios.filter((e) => e.slug !== episodio.slug).slice(0, 3);
+const duracion = formatoDuracion(episodio.duracion);
+const portada = portadaDe(episodio);
+const imagenAbs = new URL(portada, SITE_URL).href;
+
+const descripcionSeo =
+  resumen?.entradilla ||
+  episodio.descripcion ||
+  `${episodio.titulo}, episodio del podcast ${episodio.programaNombre} de Voces Campesinas.`;
+
+/** Duración ISO 8601 (PT23M9S) para el JSON-LD. */
+function duracionIso(seg?: number | null): string | undefined {
+  if (!seg || seg <= 0) return undefined;
+  const h = Math.floor(seg / 3600);
+  const m = Math.floor((seg % 3600) / 60);
+  const s = Math.floor(seg % 60);
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || (!h && !m) ? `${s}S` : ''}`;
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Biblioteca audiovisual', item: `${SITE_URL}/biblioteca/` },
+        { '@type': 'ListItem', position: 3, name: episodio.titulo, item: `${SITE_URL}/biblioteca/${episodio.slug}/` },
+      ],
+    },
+    {
+      '@type': 'PodcastEpisode',
+      name: episodio.titulo,
+      url: `${SITE_URL}/biblioteca/${episodio.slug}/`,
+      description: descripcionSeo,
+      datePublished: episodio.fecha,
+      inLanguage: 'es-CO',
+      image: imagenAbs,
+      ...(duracionIso(episodio.duracion) ? { timeRequired: duracionIso(episodio.duracion) } : {}),
+      ...(episodio.numero ? { episodeNumber: episodio.numero } : {}),
+      ...(episodio.temporada ? { partOfSeason: { '@type': 'PodcastSeason', seasonNumber: episodio.temporada } } : {}),
+      associatedMedia: {
+        '@type': 'MediaObject',
+        contentUrl: episodio.audio,
+        encodingFormat: 'audio/mpeg',
+        ...(duracionIso(episodio.duracion) ? { duration: duracionIso(episodio.duracion) } : {}),
+      },
+      partOfSeries: {
+        '@type': 'PodcastSeries',
+        name: episodio.programaNombre,
+        url: programa?.feedUrl || `${SITE_URL}/biblioteca/`,
+      },
+      ...(programa?.produce ? { author: { '@type': 'Organization', name: programa.produce } } : {}),
+      publisher: { '@type': 'Organization', name: 'Voces Campesinas', url: SITE_URL },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${episodio.titulo} — ${episodio.programaNombre}`}
+  description={descripcionSeo}
+  currentPath="/biblioteca/"
+  image={imagenAbs}
+  jsonLd={jsonLd}
+>
+  {programa?.feedUrl && (
+    <link slot="head" rel="alternate" type="application/rss+xml" title={`${episodio.programaNombre} (podcast)`} href={programa.feedUrl} />
+  )}
+  <div class="container layout-2col ficha-cols">
+    <main class="ficha">
+    <nav class="migas" aria-label="Ruta de navegación">
+      <a href="/biblioteca/">Biblioteca audiovisual</a>
+      <span aria-hidden="true">·</span>
+      <a href="/biblioteca/#podcast">{episodio.programaNombre}</a>
+    </nav>
+
+    <article class="ep-ficha">
+      <div class="ep-art">
+        <img src={portada} alt={`Portada de ${episodio.programaNombre}`} width="640" height="640" />
+      </div>
+      <div class="ep-datos">
+        <p class="ep-prog" style={`--pc:${colorDePrograma(episodio.programa)}`}>
+          {episodio.programaNombre}{programa?.produce ? ` · ${programa.produce}` : ''}
+        </p>
+        <h1>{episodio.titulo}</h1>
+        <p class="ep-meta">
+          <time datetime={episodio.fecha}>{fechaCorta(episodio.fecha)}</time>
+          {duracion && <span> · {duracion}</span>}
+          {episodio.temporada && episodio.numero ? <span> · Temporada {episodio.temporada}, episodio {episodio.numero}</span> : null}
+        </p>
+        {episodio.descripcion && <p class="ep-desc">{episodio.descripcion}</p>}
+        <div class="ep-acciones">
+          <button
+            type="button"
+            class="js-play ep-btn"
+            data-audio={episodio.audio}
+            data-titulo={episodio.titulo}
+            data-prog={episodio.programaNombre}
+            data-arte={portada}
+            data-slug={episodio.slug}
+            data-etiqueta="Escuchar episodio"
+            aria-pressed="false"
+            aria-label={`Escuchar ${episodio.titulo}`}
+          >
+            <span class="js-play-ic" aria-hidden="true">▶</span>
+            <span class="js-play-tx">Escuchar episodio</span>
+          </button>
+          <a class="ep-enlace" href={SOCIAL.youtube} target="_blank" rel="noopener">Síguenos en YouTube ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <section class="ep-resumen" aria-labelledby="t-resumen">
+      <div class="ep-cab">
+        <h2 id="t-resumen">Resumen</h2>
+        {resumen?.actualizado && <p class="ep-nota">Actualizado el {fechaCorta(resumen.actualizado)}</p>}
+      </div>
+      {resumen ? (
+        <>
+          {resumen.entradilla && <p class="ep-entradilla">{resumen.entradilla}</p>}
+          {resumen.puntos && resumen.puntos.length > 0 && (
+            <ul class="ep-puntos">
+              {resumen.puntos.map((punto) => <li>{punto}</li>)}
+            </ul>
+          )}
+          <p class="ep-aviso">
+            Resumen hecho por la emisora a partir de la transcripción automática del episodio; puede tener
+            errores en nombres o cifras. Para citar, consulta el audio.
+          </p>
+        </>
+      ) : (
+        <p class="ep-aviso">El resumen de este episodio está en preparación.</p>
+      )}
+    </section>
+
+    {otros.length > 0 && (
+      <section class="ep-otros" aria-labelledby="t-otros">
+        <h2 id="t-otros">Sigue escuchando</h2>
+        <ul class="ep-otros-lista">
+          {otros.map((o) => (
+            <li>
+              <a href={`/biblioteca/${o.slug}/`}>
+                <img src={miniaturaDe(o)} width="64" height="64" alt="" loading="lazy" decoding="async" />
+                <span class="ep-otros-tx">
+                  <strong>{o.programaNombre}</strong>
+                  <span>{o.titulo}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="ep-mas"><a href="/biblioteca/">← Toda la biblioteca audiovisual</a></p>
+      </section>
+    )}
+    </main>
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .ficha-cols {
+    padding-top: 0.4rem;
+    padding-bottom: 2.6rem;
+  }
+  .ficha {
+    min-width: 0;
+  }
+  .migas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin: 0.6rem 0 0.9rem;
+  }
+  .migas a {
+    color: var(--green-800);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .migas a:hover {
+    text-decoration: underline;
+  }
+
+  .ep-ficha {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    background: var(--white);
+    border: 1px solid var(--gray-300);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+  .ep-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: block;
+    box-shadow: 0 2px 12px rgba(15, 26, 20, 0.14);
+  }
+  .ep-datos {
+    min-width: 0;
+  }
+  .ep-prog {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--pc, var(--terracota));
+  }
+  .ep-datos h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+  }
+  .ep-meta {
+    margin: 0 0 0.7rem;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--gray-500);
+  }
+  .ep-desc {
+    margin: 0 0 1.1rem;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    max-width: 62ch;
+  }
+  .ep-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .ep-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--white);
+    background: var(--terracota);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.55rem 1.15rem;
+    cursor: pointer;
+  }
+  .ep-btn:hover {
+    background: #8a3219;
+  }
+  .ep-btn.sonando {
+    background: var(--ink);
+  }
+  .ep-enlace {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--green-800);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(74, 93, 58, 0.4);
+  }
+  .ep-enlace:hover {
+    border-bottom-color: var(--green-800);
+  }
+
+  .ep-resumen,
+  .ep-otros {
+    margin-top: 1.9rem;
+  }
+  .ep-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--green-700);
+    padding-bottom: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .ep-cab h2,
+  .ep-otros h2 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+  }
+  .ep-nota {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gray-500);
+  }
+  .ep-entradilla {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0 0 1rem;
+    max-width: 70ch;
+  }
+  .ep-puntos {
+    margin: 0 0 1rem;
+    padding-left: 1.15rem;
+    max-width: 72ch;
+  }
+  .ep-puntos li {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+    margin-bottom: 0.55rem;
+  }
+  .ep-puntos li::marker {
+    color: var(--terracota);
+  }
+  .ep-aviso {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--gray-500);
+    max-width: 70ch;
+  }
+
+  .ep-otros-lista {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  .ep-otros-lista a {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 0.55rem;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+  }
+  .ep-otros-lista a:hover {
+    border-color: var(--terracota);
+  }
+  .ep-otros-lista img {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .ep-otros-tx {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .ep-otros-tx strong {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--terracota);
+  }
+  .ep-otros-tx span {
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .ep-mas {
+    margin: 0;
+  }
+  .ep-mas a {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--green-800);
+    text-decoration: none;
+  }
+  .ep-mas a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 720px) {
+    .ep-ficha {
+      grid-template-columns: 1fr;
+      padding: 1.1rem;
+    }
+    .ep-art {
+      max-width: 190px;
+    }
+    .ep-otros-lista {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,51 +1,75 @@
 ---
-import { SITE_TITLE, SLOGAN_PRIMARY, SOCIAL, NAV_ITEMS } from '../consts';
+import { SITE_TITLE, SLOGAN_PORTAL, SLOGAN_PRIMARY, MEDIO, SOCIAL, NAV_ITEMS, CATEGORIES, CREDITOS } from '../consts';
+const anio = new Date().getFullYear();
 ---
 
 <footer class="footer">
   <div class="footer-grid">
     <div class="footer-brand">
       <h3>{SITE_TITLE}</h3>
-      <p>{SLOGAN_PRIMARY} — {SITE_TITLE} es el portal de noticias y programación de Voces Campesinas, la emisora digital del campo colombiano.</p>
+      <p>{SLOGAN_PORTAL}. Portal de noticias de {MEDIO} — {SLOGAN_PRIMARY}.</p>
       <div class="footer-social">
-        <a href={SOCIAL.facebook} target="_blank" rel="noopener" aria-label="Facebook">f</a>
-        <a href={SOCIAL.instagram} target="_blank" rel="noopener" aria-label="Instagram">ig</a>
-        <a href={SOCIAL.youtube} target="_blank" rel="noopener" aria-label="YouTube">yt</a>
-        <a href={SOCIAL.tiktok} target="_blank" rel="noopener" aria-label="TikTok">tk</a>
+        <a href={SOCIAL.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.1A22 22 0 0 0 15 4C12.6 4 11 5.4 11 8.4v2.4H8.3V14H11v8h2.5Z"/></svg>
+        </a>
+        <a href={SOCIAL.instagram} target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href={SOCIAL.youtube} target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href={SOCIAL.tiktok} target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 3.5v10.2a3.4 3.4 0 1 1-2.9-3.36"/><path d="M14 5.6a5 5 0 0 0 4.6 4.6"/></svg>
+        </a>
       </div>
     </div>
     <div>
       <h4>Secciones</h4>
-      <ul class="footer-links">
-        {NAV_ITEMS.map(item => (
-          <li><a href={item.href}>{item.label}</a></li>
-        ))}
+      <ul class="footer-links cols-2">
+        {NAV_ITEMS.flatMap((item) => {
+          const hijos = 'children' in item && item.children ? item.children : [];
+          // Si el grupo apunta a la misma página que su primer hijo, se muestra el nombre del hijo
+          // (Emisora → Quiénes somos). El enlace legal vive aparte, en la línea legal del pie.
+          const mismo = hijos.find((h) => h.href === item.href);
+          return [
+            <li><a href={item.href}>{mismo ? mismo.label : item.label}</a></li>,
+            ...hijos
+              .filter((h) => h.href !== item.href && h.href !== '/aviso-legal')
+              .map((h) => <li><a href={h.href}>{h.label}</a></li>),
+          ];
+        })}
       </ul>
     </div>
     <div>
       <h4>Categorías</h4>
       <ul class="footer-links">
-        <li><a href="/secciones/agricultura">Agricultura</a></li>
-        <li><a href="/secciones/ganaderia">Ganadería</a></li>
-        <li><a href="/secciones/deportes">Deportes</a></li>
-        <li><a href="/secciones/medio-ambiente">Medio Ambiente</a></li>
-        <li><a href="/secciones/rit">RIT</a></li>
+        {CATEGORIES.slice(0, 6).map(cat => (
+          <li><a href={`/category/${cat.slug}/`}>{cat.label}</a></li>
+        ))}
       </ul>
     </div>
     <div>
       <h4>Contacto</h4>
       <ul class="footer-links">
         <li><a href="/contacto">Escríbenos</a></li>
-        <li><a href="/about">Quiénes Somos</a></li>
+        <li><a href="/quienes-somos">Quiénes somos</a></li>
+        <li><a href="/programacion">Programación</a></li>
       </ul>
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© {new Date().getFullYear()} {SITE_TITLE} — Voces Campesinas. Todos los derechos reservados.</p>
+    <p>{CREDITOS.copyright(anio)}</p>
+    <p class="legal">
+      <a href="/aviso-legal">Aviso legal y privacidad</a>
+      <span>·</span>
+      <a href="/quienes-somos">Quiénes somos</a>
+    </p>
+    <p class="credito">Desarrollo y diseño: <strong>{CREDITOS.desarrollo}</strong></p>
   </div>
 </footer>
 
 <style>
+  /* «Secciones» en dos columnas para que el pie no crezca tanto hacia abajo (26/12/2026). */
   .footer-links {
     list-style: none;
     display: flex;
@@ -53,7 +77,45 @@ import { SITE_TITLE, SLOGAN_PRIMARY, SOCIAL, NAV_ITEMS } from '../consts';
     gap: 0.5rem;
     padding: 0;
   }
+  .footer-links.cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.2rem;
+    row-gap: 0.5rem;
+  }
+  .footer-links.cols-2 a {
+    font-size: 0.82rem;
+  }
+  @media (max-width: 480px) {
+    .footer-links.cols-2 {
+      column-gap: 0.8rem;
+    }
+  }
   .footer-links a {
     text-decoration: none;
+  }
+  .legal {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .legal a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .legal a:hover {
+    color: #fff;
+  }
+  .credito {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .credito strong {
+    color: var(--gold-400);
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 </style>

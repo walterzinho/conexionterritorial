@@ -1,0 +1,139 @@
+---
+/**
+ * Página 404 (no encontrada). Astro la emite como dist/404.html y Nginx la sirve con
+ * `error_page 404 /404.html`. Lleva <meta robots noindex> y atajos a lo más buscado.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getNotas, urlNota, fechaCorta } from '../lib/posts';
+import { SITE_TITLE } from '../consts';
+
+const recientes = (await getNotas()).slice(0, 4);
+
+const atajos = [
+  { href: '/', label: 'Portada' },
+  { href: '/noticias', label: 'Todas las noticias' },
+  { href: '/biblioteca', label: 'Biblioteca audiovisual' },
+  { href: '/momentos', label: 'Momentos' },
+  { href: '/programacion', label: 'Programación' },
+  { href: '/contacto', label: 'Contáctenos' },
+];
+---
+
+<BaseLayout
+  title="Página no encontrada"
+  description={`La página que buscas no existe en ${SITE_TITLE}. Mira las noticias recientes o ve a la portada.`}
+  currentPath="/404"
+>
+  <meta slot="head" name="robots" content="noindex, follow" />
+
+  <div class="container error404">
+    <p class="codigo">Error 404</p>
+    <h1>Esta página no existe</h1>
+    <p class="sub">
+      Puede que el enlace esté mal escrito, que la nota haya cambiado de dirección o que se haya
+      retirado. Prueba desde la portada o mira lo último que publicamos.
+    </p>
+
+    <nav class="atajos" aria-label="Ir a una sección">
+      {atajos.map((a) => <a href={a.href}>{a.label}</a>)}
+    </nav>
+
+    {recientes.length > 0 && (
+      <section class="ultimas">
+        <h2>Últimas noticias</h2>
+        <ul>
+          {recientes.map((n) => (
+            <li>
+              <a href={urlNota(n)}>{n.data.title}</a>
+              <time datetime={n.data.pubDate.toISOString()}>{fechaCorta(n.data.pubDate)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .error404 {
+    padding: 3rem 1rem 4rem;
+    max-width: 720px;
+  }
+  .codigo {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracota);
+  }
+  .error404 h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    color: var(--ink);
+    margin: 0.15rem 0 0.5rem;
+  }
+  .sub {
+    font-size: 0.92rem;
+    color: var(--gray-600, #57534e);
+    max-width: 58ch;
+  }
+  .atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.2rem 0 1.8rem;
+  }
+  .atajos a {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--linea, #e7e5e4);
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    text-decoration: none;
+  }
+  .atajos a:hover {
+    border-color: var(--terracota);
+    color: var(--terracota);
+  }
+  .ultimas h2 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--terracota-osc, #8c3418);
+    border-bottom: 1px solid var(--linea, #e7e5e4);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .ultimas ul {
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ultimas li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border-bottom: 1px dotted var(--linea, #e7e5e4);
+    padding-bottom: 0.45rem;
+  }
+  .ultimas a {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .ultimas a:hover {
+    color: var(--terracota);
+  }
+  .ultimas time {
+    font-size: 0.72rem;
+    color: var(--gray-500, #78716c);
+  }
+</style>

@@ -1,0 +1,39 @@
+{
+  "_nota": "Resúmenes de los episodios de podcast, por slug del episodio. Se escriben a partir de la transcripción automática del episodio (ver .hermes/plans/2026-12-26_transcripciones-podcast.md). La transcripción no se publica. Regla (aprobada el 26/12/2026): entradilla de una frase y de 4 a 6 puntos; sin clima, saludos, horarios ni invitaciones recurrentes.",
+  "actualizado": "2026-12-26",
+  "resumenes": {
+    "nuevo-presidente-en-colombia-2026": {
+      "actualizado": "2026-12-26",
+      "entradilla": "Programa de ANUC La Palma, de agosto de 2026: el nuevo presidente de la República, la reforma agraria, la organización de los comerciantes de la carne y el arranque de las campañas locales.",
+      "puntos": [
+        "El programa saluda al nuevo presidente de la República, Abelardo de la Espriella; recuerda que quienes conducen votaron por Iván Cepeda y llama a respetar la institucionalidad y la Constitución de 1991.",
+        "Sobre la reforma agraria dicen que se revisará en función del campesinado y repiten que «la tierra es para quien la trabaja».",
+        "Celebran la primera reunión y protesta de los distribuidores de carne del municipio; esperan una asociación con personería propia y solución al matadero por salud pública.",
+        "Se abren las campañas de alcaldías, concejos, gobernación y asamblea; advierten sobre la inteligencia artificial y la desinformación."
+      ]
+    },
+    "que-valores-fortalecen-las-comunidades": {
+      "actualizado": "2026-12-26",
+      "entradilla": "Magazín Región Activa del sábado primero de agosto, en La Palma: el programa gira alrededor de la pregunta ¿qué valores fortalecen las comunidades?, con la unión como respuesta central.",
+      "puntos": [
+        "El tema del día ofreció seis valores (respeto, solidaridad, honestidad, responsabilidad, compromiso y unión); Walter Sosa sumó la empatía: no juzgar sin ponerse en el lugar del otro.",
+        "Los conductores se quedaron con la unión, que encierra a los demás; funciona en veredas con juntas de acción comunal activas y no donde nadie se reúne.",
+        "La solidaridad la ejemplificaron con la Defensa Civil, los bomberos, la Cruz Roja, el club de Leones y los grupos misionales: «una comunidad solidaria nunca deja sola a una familia».",
+        "La honestidad es cumplir la palabra; dijeron que las leyes existen pero no se aplican y señalaron la corrupción y el narcotráfico como raíz de los valores perdidos.",
+        "Región Activa cumple dos años sin aportes institucionales; CorpoActúa forma en música, danza, teatro y comunicación a niños, jóvenes, adultos mayores y personas con discapacidad. Presentaron a Sofía Osorio, nueva corresponsal de Clic Joven en Terán."
+      ]
+    },
+    "la-inteligencia-artificial-en-el-campo": {
+      "actualizado": "2026-12-26",
+      "entradilla": "Programa de ANUC La Palma del sábado 26 de septiembre de 2026: la inteligencia artificial explicada en palabras sencillas y qué significa para el campo.",
+      "puntos": [
+        "La inteligencia artificial, en palabras sencillas: es una tecnología con la que programas y máquinas hacen tareas que antes hacían las personas, como responder preguntas, leer información, reconocer imágenes, traducir o redactar un derecho de petición.",
+        "No es una persona ni entiende el campo: funciona con información e instrucciones creadas por humanos, puede equivocarse y no conoce las condiciones de una finca; sirve de apoyo, pero no reemplaza la experiencia del campesino ni la visita de un técnico.",
+        "La compararon con un machete o una pala: la herramienta puede usarse bien o mal. Recordaron que la ONU incluye el mal uso de la inteligencia artificial entre los riesgos para la humanidad, junto al cambio climático, las pandemias y la guerra nuclear.",
+        "¿Puede la inteligencia artificial comprender lo que es ser campesino? No: no ha sentido el frío de la madrugada, no ha caminado un camino rural después del aguacero ni ha esperado una cosecha para pagar una deuda. El conocimiento campesino sigue siendo la base y la tecnología debe ayudar a conservarlo.",
+        "El campesino puede usarla para aprender y preguntar (a buena pregunta, buena respuesta); queda abierta la duda de si la tecnología reemplazará empleos.",
+        "Tema local: ANUC La Palma denuncia que la alcaldía no respondió el derecho de petición sobre la carretera prometida por la Gobernación de Cundinamarca, que daría salida a Útica y Villeta; esperan el inicio de las obras tras la reunión del 23 de septiembre en Minipí de Quijano."
+      ]
+    }
+  }
+}

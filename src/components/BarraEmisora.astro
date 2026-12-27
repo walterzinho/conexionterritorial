@@ -1,0 +1,363 @@
+---
+/**
+ * Barra única de la emisora: "al aire" + "a continuación" + play.
+ * La parrilla viene de src/data/programacion.json (sincronizada desde el panel de Poporo),
+ * así que el programa del aire se calcula en el cliente y no se congela con el build.
+ */
+import prog from '../data/programacion.json';
+import ClimaBarra from './ClimaBarra.astro';
+
+const emisora = prog.emisora;
+const total = prog.programas.length;
+---
+
+<div class="vcbar" id="vcBar" transition:persist>
+  <div class="vcbar-in">
+    <div class="vc-on">
+      <button class="vc-play" id="vcPlay" type="button" aria-label="Reproducir en vivo">
+        <span id="vcIcon">▶</span>
+      </button>
+      <div class="vc-on-txt">
+        <span class="vc-et"><span class="vc-dot" id="vcDot"></span> Al aire</span>
+        <span class="vc-title" id="vcTitle">{emisora.sinPrograma.titulo}</span>
+        <span class="vc-sub" id="vcSub">{emisora.sinPrograma.conductor}</span>
+      </div>
+    </div>
+
+    <div class="vc-next" id="vcNext" aria-live="polite">
+      <span class="vc-et">A continuación</span>
+      <span class="vc-next-txt" id="vcNextTxt">—</span>
+    </div>
+
+    <a class="vc-link" href="/programacion">Programación</a>
+
+    <input
+      class="vc-vol"
+      id="vcVol"
+      type="range"
+      min="0"
+      max="1"
+      step="0.05"
+      value="1"
+      aria-label="Volumen"
+    />
+
+    <div class="vc-right">
+      <ClimaBarra />
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ PROGRAMAS: prog.programas, SIN: emisora.sinPrograma, STREAM: emisora.streamUrl, TOTAL: total }}>
+  const $ = (id) => document.getElementById(id);
+
+  // El <audio> se crea por JS y cuelga de <html>, no de <body>: el router de Astro
+  // solo reemplaza el contenido de <body>, así que la reproducción sigue viva
+  // cuando el visitante pasa de una nota a otra.
+  const audio = (() => {
+    if (!window.__vcAudio) {
+      const a = new Audio();
+      a.preload = 'none';
+      a.id = 'vcAudio';
+      document.documentElement.appendChild(a);
+      window.__vcAudio = a;
+    }
+    return window.__vcAudio;
+  })();
+  const btn = $('vcPlay');
+  const icon = $('vcIcon');
+  const dot = $('vcDot');
+  const elTitle = $('vcTitle');
+  const elSub = $('vcSub');
+  const elNext = $('vcNextTxt');
+
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const min = (hhmm) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  };
+  const ordenar = (a, b) => min(a.inicio) - min(b.inicio);
+
+  function enCurso(dia, ahora) {
+    return PROGRAMAS.filter((p) => p.dias.includes(dia) && min(p.inicio) <= ahora && ahora < min(p.fin))
+      .sort((a, b) => min(b.inicio) - min(a.inicio))[0];
+  }
+
+  function proximo(dia, ahora) {
+    const hoy = PROGRAMAS.filter((p) => p.dias.includes(dia) && min(p.inicio) > ahora).sort(ordenar)[0];
+    if (hoy) return { p: hoy, dia: 'hoy' };
+    for (let k = 1; k <= 7; k++) {
+      const d = (dia + k) % 7;
+      const lista = PROGRAMAS.filter((p) => p.dias.includes(d)).sort(ordenar);
+      if (lista.length) return { p: lista[0], dia: DIAS[d] };
+    }
+    return null;
+  }
+
+  function pintar() {
+    const elTitle = $('vcTitle');
+    const elSub = $('vcSub');
+    const elNext = $('vcNextTxt');
+    if (!elTitle) return;
+
+    const now = new Date();
+    const dia = now.getDay();
+    const ahora = now.getHours() * 60 + now.getMinutes();
+
+    const actual = enCurso(dia, ahora);
+    if (actual) {
+      elTitle.textContent = actual.titulo;
+      elSub.textContent = actual.conductor || `${actual.inicio} – ${actual.fin}`;
+    } else {
+      elTitle.textContent = SIN.titulo;
+      elSub.textContent = SIN.conductor;
+    }
+
+    if (elNext) {
+      const sig = proximo(dia, ahora);
+      elNext.textContent = sig
+        ? `${sig.p.inicio} · ${sig.p.titulo}${sig.dia === 'hoy' ? '' : ` (${sig.dia})`}`
+        : `${TOTAL} programas en parrilla`;
+    }
+  }
+
+  function sincronizarUI() {
+    const sonando = !audio.paused && !audio.ended;
+    const b = $('vcPlay');
+    const i = $('vcIcon');
+    const d = $('vcDot');
+    if (i) i.textContent = sonando ? '❚❚' : '▶';
+    if (b) {
+      b.classList.toggle('on', sonando);
+      b.setAttribute('aria-label', sonando ? 'Pausar la emisora' : 'Reproducir en vivo');
+    }
+    if (d) d.classList.toggle('live', sonando);
+  }
+
+  function alternar() {
+    if (!audio.paused) {
+      audio.pause();
+      sincronizarUI();
+      return;
+    }
+    audio.src = STREAM + (STREAM.includes('?') ? '&' : '?') + 't=' + Date.now();
+    audio
+      .play()
+      .then(sincronizarUI)
+      .catch(() => {
+        sincronizarUI();
+        alert('No se pudo iniciar el audio. Revisa tu conexión e inténtalo de nuevo.');
+      });
+  }
+
+  let tic = null;
+
+  function iniciar() {
+    const b = $('vcPlay');
+    const vol = $('vcVol');
+    if (!b) return;
+    b.onclick = alternar;
+    if (vol) {
+      vol.value = String(audio.volume);
+      vol.oninput = () => {
+        audio.volume = Number(vol.value);
+      };
+    }
+    pintar();
+    sincronizarUI();
+    if (tic) clearInterval(tic);
+    tic = setInterval(pintar, 30000);
+  }
+
+  audio.addEventListener('play', sincronizarUI);
+  audio.addEventListener('pause', sincronizarUI);
+  audio.addEventListener('error', sincronizarUI);
+
+  iniciar();
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .vcbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--player-height);
+    background: linear-gradient(90deg, #171310, #2b2521);
+    border-top: 2px solid var(--ocre);
+    color: #fff;
+    z-index: 1000;
+    box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.28);
+  }
+  .vcbar-in {
+    max-width: var(--max-width);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .vc-on {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .vc-play {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: var(--terracota);
+    color: #fff;
+    font-size: 0.78rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .vc-play:hover {
+    background: #c9491f;
+    transform: scale(1.05);
+  }
+  .vc-play.on {
+    background: var(--oliva);
+  }
+  .vc-on-txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .vc-et {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+
+    color: var(--ocre-claro);
+  }
+  .vc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8a7f76;
+  }
+  .vc-dot.live {
+    background: #4ade80;
+    animation: vc-blink 1.8s ease-in-out infinite;
+  }
+  .vc-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 34ch;
+  }
+  .vc-sub {
+    font-size: 0.66rem;
+    color: rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vc-next {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    padding-left: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    min-width: 0;
+  }
+  .vc-next-txt {
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.82);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40ch;
+  }
+
+  .vc-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-shrink: 0;
+  }
+  .vc-vol {
+    width: 80px;
+    height: 3px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 2px;
+    accent-color: var(--ocre);
+    cursor: pointer;
+  }
+  .vc-vol::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ocre-claro);
+    border: none;
+    cursor: pointer;
+  }
+  .vc-vol::-moz-range-track {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 2px;
+  }
+  .vc-vol::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: none;
+    border-radius: 50%;
+    background: var(--ocre-claro);
+    cursor: pointer;
+  }
+  .vc-link {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ocre-claro);
+    text-decoration: none;
+    white-space: nowrap;
+    padding-left: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+  }
+  .vc-link:hover {
+    text-decoration: underline;
+  }
+
+  @keyframes vc-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Móvil: solo lo esencial */
+  @media (max-width: 780px) {
+    .vc-next,
+    .vc-vol,
+    .vc-link {
+      display: none;
+    }
+    .vc-title {
+      max-width: 22ch;
+    }
+  }
+  @media (max-width: 420px) {
+    .vc-sub {
+      display: none;
+    }
+  }
+</style>

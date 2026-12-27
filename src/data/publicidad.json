@@ -1,0 +1,28 @@
+{
+  "_nota": "Inventario de piezas publicitarias. Archivos en public/publicidad/. El portal rota una pieza distinta en cada cambio de página. Las piezas se importan de imagenes-entrada/ con scripts/importar-publicidad.mjs.",
+  "carpeta": "/publicidad",
+  "franja": [
+    {
+      "imagen": "/publicidad/franja-01-campesinos-en-accion.webp",
+      "enlace": "/programacion",
+      "titulo": "Campesinos en Acción, magazín de ANUC La Palma: sábados 6:30 a. m."
+    },
+    {
+      "imagen": "/publicidad/franja-02-renacer-andino.webp",
+      "enlace": "/programacion",
+      "titulo": "Renacer Andino, grupo cultural de Antofagasta de la Sierra: miércoles 8:30 p. m."
+    },
+    {
+      "imagen": "/publicidad/franja-03-voces-del-cosmos.webp",
+      "enlace": "/programacion",
+      "titulo": "Voces del Cosmos, horóscopo semanal: martes 6:10 a. m."
+    }
+  ],
+  "lateral": [
+    {
+      "imagen": "/publicidad/lateral-01-flash-informativo.webp",
+      "enlace": "/programacion",
+      "titulo": "Flash Informativo Conexión Territorial: domingo a viernes, cada 2 horas"
+    }
+  ]
+}

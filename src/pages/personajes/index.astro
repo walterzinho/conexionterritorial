@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Publicidad from '../../components/Publicidad.astro';
+import { SITE_URL } from '../../consts';
+import { srcsetDe } from '../../lib/posts';
+
+const personajes = (await getCollection('personajes')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Personajes — Voces Campesinas',
+  url: `${SITE_URL}/personajes/`,
+  numberOfItems: personajes.length,
+};
+const iniciales = (nombre: string) =>
+  nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('');
+---
+
+<BaseLayout
+  title="Personajes"
+  description="Hombres y mujeres del campo colombiano: oficios, historias y territorios que se escuchan en Voces Campesinas."
+  currentPath="/personajes/"
+  jsonLd={jsonLd}
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Gente del campo</p>
+      <h1>Personajes</h1>
+      <p class="sub">
+        Historias de quienes trabajan, cantan, siembran y organizan la vida rural colombiana.
+        {personajes.length > 0 && ` ${personajes.length} ${personajes.length === 1 ? 'ficha' : 'fichas'}.`}
+      </p>
+    </div>
+  </div>
+
+  <div class="container layout-2col">
+    <div>
+      {personajes.length > 0 ? (
+        <div class="galeria">
+          {personajes.map((p) => (
+            <a class="ficha" href={`/personajes/${p.id}/`}>
+              <div class="foto">
+                {p.data.heroImage ? (
+                  <img src={p.data.heroImage} srcset={srcsetDe(p.data.heroImage)} sizes="(max-width: 700px) 50vw, 220px" alt={p.data.heroAlt ?? p.data.title} loading="lazy" decoding="async" width="400" height="500" />
+                ) : (
+                  <span class="iniciales" aria-hidden="true">{iniciales(p.data.title)}</span>
+                )}
+                {p.data.heroImage && (p.data.tipoImagen ?? 'referencia') === 'referencia' && (
+                  <span class="sello">Imagen de referencia</span>
+                )}
+                {p.data.heroImage && p.data.tipoImagen === 'propia' && (
+                  <span class="sello propia">Imagen propia</span>
+                )}
+              </div>
+              <div class="texto">
+                <h2>{p.data.title}</h2>
+                {p.data.oficio && <p class="oficio">{p.data.oficio}</p>}
+                {p.data.municipio && <p class="lugar">{p.data.municipio}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="vacio">
+          <h2>Todavía no hay personajes publicados</h2>
+          <p>Estamos reuniendo las historias de la gente del campo que hace parte de nuestra emisora.</p>
+          <a href="/noticias">Ver las noticias →</a>
+        </div>
+      )}
+
+      {personajes.length > 0 && <Publicidad variante="franja" />}
+    </div>
+
+    <Sidebar />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(120deg, var(--green-900), color-mix(in srgb, #4a5d3a 55%, var(--green-900)));
+    color: var(--white);
+    padding: 2.25rem 0 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--gold-400);
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    color: #fff;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 62ch;
+  }
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.1rem;
+    padding: 1.5rem 0;
+  }
+  .ficha {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+  }
+  .foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--green-100, #e8efe1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Tono sepia de la sección: unifica las fichas y les da aire de archivo. */
+    filter: sepia(1) saturate(2) contrast(1.05);
+  }
+  .sello {
+    position: absolute;
+    top: 0.45rem;
+    left: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--terracota);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--terracota);
+    border-radius: 3px;
+    padding: 0.08rem 0.35rem;
+    white-space: nowrap;
+  }
+  .sello.propia {
+    color: var(--oliva);
+    border-color: var(--oliva);
+  }
+  .iniciales {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  .texto {
+    padding: 0.65rem 0.75rem 0.8rem;
+  }
+  .texto h2 {
+    font-size: 0.98rem;
+    line-height: 1.3;
+    margin: 0 0 0.2rem;
+  }
+  .oficio {
+    margin: 0;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--earth-600, #a63d1f);
+  }
+  .lugar {
+    margin: 0.25rem 0 0;
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+  .vacio {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--gray-500);
+  }
+  .vacio h2 {
+    font-size: 1.15rem;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+  }
+  .vacio a {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+</style>

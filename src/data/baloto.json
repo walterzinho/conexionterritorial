@@ -1,0 +1,77 @@
+{
+  "_nota": "Baloto, Revancha, MiLoto y ColorLOTO. Generado por scripts/baloto.mjs desde baloto.com.",
+  "actualizado": "2026-12-14T18:50:37.630Z",
+  "juegos": [
+    {
+      "juego": "Baloto",
+      "sorteo": "2747",
+      "fecha": "2026-12-12",
+      "numeros": [
+        "12",
+        "13",
+        "22",
+        "29",
+        "42"
+      ],
+      "extraEtiqueta": "Superbalota",
+      "extra": "10"
+    },
+    {
+      "juego": "Revancha",
+      "sorteo": "2747",
+      "fecha": "2026-12-12",
+      "numeros": [
+        "11",
+        "14",
+        "17",
+        "23",
+        "33"
+      ],
+      "extraEtiqueta": "Superbalota",
+      "extra": "04"
+    },
+    {
+      "juego": "MiLoto",
+      "sorteo": "657",
+      "fecha": "2026-12-11",
+      "numeros": [
+        "04",
+        "06",
+        "10",
+        "34",
+        "36"
+      ]
+    },
+    {
+      "juego": "ColorLOTO",
+      "sorteo": "243",
+      "fecha": "2026-12-10",
+      "colores": [
+        {
+          "color": "yellow",
+          "valor": "6"
+        },
+        {
+          "color": "blue",
+          "valor": "6"
+        },
+        {
+          "color": "red",
+          "valor": "3"
+        },
+        {
+          "color": "white",
+          "valor": "4"
+        },
+        {
+          "color": "white",
+          "valor": "6"
+        },
+        {
+          "color": "black",
+          "valor": "7"
+        }
+      ]
+    }
+  ]
+}

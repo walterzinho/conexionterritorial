@@ -1,0 +1,449 @@
+---
+/**
+ * Reproductor global de podcast (Biblioteca audiovisual).
+ *
+ * Vive en BaseLayout (todas las páginas) con `transition:persist`: la barra y su <audio>
+ * siguen vivos al pasar de una página a otra, así que un episodio que se está oyendo no se
+ * corta al navegar. Se enciende al pulsar cualquier botón `.js-play` de la página
+ * (portada o /biblioteca/) y se maneja con la señal en vivo de BarraEmisora
+ * (window.__vcAudio):
+ *  - al empezar un podcast se pausa la señal en vivo si estaba sonando (se recuerda);
+ *  - si la señal en vivo vuelve a sonar, el podcast se pausa;
+ *  - al terminar el episodio (o cerrar la barra) se reanuda la señal en vivo si sonaba antes.
+ *
+ * Para páginas: `window.__podcastRepro = { cargar(datos, reproducir), alternarEpisodio(d), datosDeBoton(b) }`.
+ */
+---
+
+<p class="rep-aviso" id="rep-aviso" aria-live="polite"></p>
+
+<div class="rep" id="rep" hidden transition:persist>
+  <div class="rep-in">
+    <img id="rep-art" class="rep-art" alt="" width="46" height="46" />
+    <div class="rep-txt">
+      <span id="rep-prog" class="rep-prog"></span>
+      <strong id="rep-titulo" class="rep-titulo"></strong>
+    </div>
+    <button type="button" id="rep-toggle" class="rep-btn" aria-label="Reproducir">▶</button>
+    <div class="rep-barra">
+      <input
+        type="range"
+        id="rep-seek"
+        class="rep-seek"
+        min="0"
+        max="100"
+        value="0"
+        step="1"
+        aria-label="Avanzar o retroceder en el episodio"
+      />
+      <span id="rep-tiempo" class="rep-tiempo">0:00</span>
+    </div>
+    <button type="button" id="rep-cerrar" class="rep-cerrar" aria-label="Cerrar el reproductor">✕</button>
+  </div>
+</div>
+
+<style>
+  .rep-aviso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Reproductor fijo (va por encima de la barra de la señal en vivo, 72 px) */
+  .rep {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    z-index: 990;
+    background: var(--ink);
+    color: var(--paper);
+    border-top: 2px solid var(--ocre);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
+  }
+  .rep[hidden] {
+    display: none !important;
+  }
+  .rep-in {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .rep-art {
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #33302c;
+  }
+  .rep-txt {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .rep-prog {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--ocre-claro);
+  }
+  .rep-titulo {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rep-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: var(--terracota);
+    color: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rep-btn:hover {
+    background: var(--terracota-osc);
+  }
+  .rep-barra {
+    flex: 0 1 250px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .rep-seek {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--ocre);
+    cursor: pointer;
+  }
+  .rep-tiempo {
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: rgba(247, 243, 236, 0.85);
+  }
+  .rep-cerrar {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 0.35rem 0.2rem;
+    flex-shrink: 0;
+  }
+  .rep-cerrar:hover {
+    color: #fff;
+  }
+  @media (max-width: 640px) {
+    .rep-barra {
+      flex: 0 0 auto;
+    }
+    .rep-barra .rep-tiempo {
+      display: none;
+    }
+    .rep-seek {
+      width: 84px;
+      flex: 0 0 84px;
+    }
+  }
+</style>
+
+<script>
+  type DatosEpisodio = { audio: string; titulo: string; prog: string; arte: string; slug: string };
+  type Estado = { actual: DatosEpisodio | null; vivoPausado: boolean; debeSonar: boolean };
+
+  const w = window as unknown as {
+    __podcastEstado?: Estado;
+    __podcastAudio?: HTMLAudioElement;
+    __vcAudio?: HTMLAudioElement;
+    __podcastRepro?: unknown;
+  };
+  if (!w.__podcastEstado) w.__podcastEstado = { actual: null, vivoPausado: false, debeSonar: false };
+  const estado = w.__podcastEstado;
+  if (typeof estado.debeSonar !== 'boolean') estado.debeSonar = false;
+
+  const el = (id: string) => document.getElementById(id);
+
+  const fmtTiempo = (s: number): string => {
+    if (!Number.isFinite(s) || s < 0) return '0:00';
+    const total = Math.floor(s);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const r = total % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+  };
+
+  function datosDeBoton(b: HTMLButtonElement): DatosEpisodio | null {
+    if (!b.dataset.audio) return null;
+    return {
+      audio: b.dataset.audio,
+      titulo: b.dataset.titulo || '',
+      prog: b.dataset.prog || '',
+      arte: b.dataset.arte || '',
+      slug: b.dataset.slug || '',
+    };
+  }
+
+  /** Marca los botones `.js-play` de la página según el episodio y si está sonando. */
+  function pintarBotones(slug: string | null, sonando: boolean) {
+    document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
+      const activo = !!slug && b.dataset.slug === slug && sonando;
+      b.classList.toggle('sonando', activo);
+      const ic = b.querySelector('.js-play-ic');
+      if (ic) ic.textContent = activo ? '❚❚' : '▶';
+      const tx = b.querySelector('.js-play-tx');
+      if (tx) tx.textContent = activo ? 'Pausar' : b.dataset.etiqueta || 'Escuchar';
+      b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+  }
+
+  /** Copia el estado (episodio y tiempo) a la barra fija de la página actual. */
+  function sincronizarBarra() {
+    const rep = el('rep');
+    const audio = w.__podcastAudio;
+    if (!rep) return;
+    if (!estado.actual) {
+      rep.hidden = true;
+      return;
+    }
+    rep.hidden = false;
+    const art = el('rep-art') as HTMLImageElement | null;
+    if (art) {
+      art.src = estado.actual.arte;
+      art.alt = '';
+    }
+    const prog = el('rep-prog');
+    if (prog) prog.textContent = estado.actual.prog;
+    const titulo = el('rep-titulo');
+    if (titulo) titulo.textContent = estado.actual.titulo;
+    const toggle = el('rep-toggle') as HTMLButtonElement | null;
+    const sonando = !!audio && !audio.paused && !audio.ended;
+    if (toggle) {
+      toggle.textContent = sonando ? '❚❚' : '▶';
+      toggle.setAttribute('aria-label', sonando ? 'Pausar' : 'Reproducir');
+    }
+    const seek = el('rep-seek') as HTMLInputElement | null;
+    const tiempo = el('rep-tiempo');
+    const dur = audio && Number.isFinite(audio.duration) ? audio.duration : 0;
+    const ct = audio ? audio.currentTime || 0 : 0;
+    if (seek) {
+      seek.max = String(Math.max(1, Math.floor(dur || 0)));
+      if (document.activeElement !== seek) seek.value = String(Math.floor(ct));
+    }
+    if (tiempo) tiempo.textContent = dur ? `${fmtTiempo(ct)} / ${fmtTiempo(dur)}` : fmtTiempo(ct);
+  }
+
+  /** Pausa la señal en vivo (si suena) recordando que fue el podcast quien la calló. */
+  function pausarVivo() {
+    const v = w.__vcAudio;
+    if (v && !v.paused) {
+      estado.vivoPausado = true;
+      v.pause();
+    }
+  }
+
+  /** Reanuda la señal en vivo si estaba sonando antes de que empezara el podcast. */
+  function reanudarVivo() {
+    if (!estado.vivoPausado) return;
+    estado.vivoPausado = false;
+    const btn = el('vcPlay') as HTMLButtonElement | null;
+    if (btn) {
+      btn.click(); // la barra de la emisora vuelve a montar el stream con parámetro anti-caché
+    } else if (w.__vcAudio) {
+      w.__vcAudio.play().catch(() => {});
+    }
+  }
+
+  function enlazarAudio(a: HTMLAudioElement) {
+    a.addEventListener('play', () => {
+      const aviso = el('rep-aviso');
+      if (aviso) aviso.textContent = '';
+      sincronizarBarra();
+      if (estado.actual) pintarBotones(estado.actual.slug, true);
+    });
+    a.addEventListener('pause', () => {
+      sincronizarBarra();
+      if (estado.actual) pintarBotones(estado.actual.slug, false);
+      // El router de Astro (transición de vista) a veces pausa el audio al cambiar de página aunque el
+      // elemento no esté en el DOM: si el episodio debe seguir sonando, se reanuda donde iba.
+      if (estado.debeSonar && a.getAttribute('src') && !a.ended) {
+        setTimeout(() => {
+          if (estado.debeSonar && a.paused && !a.ended) a.play().catch(() => {});
+        }, 60);
+      }
+    });
+    a.addEventListener('loadedmetadata', sincronizarBarra);
+    a.addEventListener('timeupdate', sincronizarBarra);
+    a.addEventListener('ended', () => {
+      estado.debeSonar = false;
+      if (!estado.actual) return;
+      // En la biblioteca: pasa al siguiente episodio visible de la lista
+      const filas = [...document.querySelectorAll<HTMLElement>('.ep')].filter((li) => !li.hidden);
+      const i = filas.findIndex((li) => li.id === `ep-${estado.actual!.slug}`);
+      const siguiente = i >= 0 ? filas[i + 1] ?? filas[0] : undefined;
+      const btn = siguiente?.querySelector<HTMLButtonElement>('.js-play');
+      const d = btn ? datosDeBoton(btn) : null;
+      if (d && d.slug && d.slug !== estado.actual.slug) {
+        cargar(d, true);
+        return;
+      }
+      // Si no hay siguiente (p. ej. en la portada) y la emisora estaba sonando, vuelve
+      sincronizarBarra();
+      reanudarVivo();
+    });
+  }
+
+  /**
+   * Audio del podcast: se crea una sola vez y se guarda en window (sin colgarlo del DOM).
+   * Un <audio> fuera del documento suena igual, y así el router de Astro no puede tocarlo
+   * al cambiar de página (sacarlo del DOM pausaría la reproducción): el episodio sigue sonando.
+   */
+  function audioPod(): HTMLAudioElement {
+    if (!w.__podcastAudio) {
+      const a = new Audio();
+      a.preload = 'none';
+      a.id = 'repAudio';
+      w.__podcastAudio = a;
+      enlazarAudio(a);
+    }
+    return w.__podcastAudio;
+  }
+
+  function arrancarPodcast() {
+    const audio = audioPod();
+    estado.debeSonar = true;
+    pausarVivo();
+    audio.play().catch(() => {
+      const aviso = el('rep-aviso');
+      if (aviso) aviso.textContent = 'No se pudo reproducir el episodio. Inténtalo de nuevo.';
+    });
+  }
+
+  function cargar(d: DatosEpisodio, reproducir: boolean) {
+    const audio = audioPod();
+    estado.actual = d;
+    const aviso = el('rep-aviso');
+    if (aviso) aviso.textContent = '';
+    audio.src = d.audio;
+    audio.title = d.titulo;
+    if (!reproducir) estado.debeSonar = false;
+    sincronizarBarra();
+    if (reproducir) arrancarPodcast();
+  }
+
+  /** Clic en un botón de episodio: si es el mismo, pausa/reanuda; si es otro, lo carga y suena. */
+  function alternarEpisodio(d: DatosEpisodio) {
+    const audio = w.__podcastAudio;
+    if (estado.actual && estado.actual.slug === d.slug && audio) {
+      if (audio.paused) arrancarPodcast();
+      else {
+        estado.debeSonar = false;
+        audio.pause();
+      }
+      return;
+    }
+    cargar(d, true);
+  }
+
+  /** Engancha el audio de la señal en vivo (BarraEmisora lo crea en window.__vcAudio). */
+  function engancharVivo() {
+    const v = w.__vcAudio;
+    if (!v || v.dataset.podcastPausa === '1') return;
+    v.dataset.podcastPausa = '1';
+    v.addEventListener('play', () => {
+      const audio = w.__podcastAudio;
+      estado.debeSonar = false;
+      if (audio && !audio.paused) audio.pause();
+      estado.vivoPausado = false;
+    });
+  }
+
+  /** Controles de la barra (toggle, avanzar, cerrar): se enlazan una vez por elemento de barra. */
+  function prepararControles() {
+    const rep = el('rep');
+    if (!rep || rep.dataset.controles === '1') return;
+    rep.dataset.controles = '1';
+
+    const toggle = el('rep-toggle') as HTMLButtonElement | null;
+    const seek = el('rep-seek') as HTMLInputElement | null;
+    const cerrar = el('rep-cerrar') as HTMLButtonElement | null;
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const audio = audioPod();
+        if (!audio.getAttribute('src')) return;
+        if (audio.paused) arrancarPodcast();
+        else {
+          estado.debeSonar = false;
+          audio.pause();
+        }
+      });
+    }
+    if (seek) {
+      seek.addEventListener('input', () => {
+        const audio = w.__podcastAudio;
+        if (audio && Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
+      });
+    }
+    if (cerrar) {
+      cerrar.addEventListener('click', () => {
+        const audio = w.__podcastAudio;
+        estado.debeSonar = false;
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        }
+        estado.actual = null;
+        sincronizarBarra();
+        pintarBotones(null, false);
+        reanudarVivo();
+      });
+    }
+  }
+
+  /** En cada página (también tras navegar): conecta botones nuevos y sincroniza la barra. */
+  function conectarBotones() {
+    document.querySelectorAll<HTMLButtonElement>('.js-play').forEach((b) => {
+      if (b.dataset.conectado === '1') return;
+      b.dataset.conectado = '1';
+      b.addEventListener('click', () => {
+        const d = datosDeBoton(b);
+        if (d) alternarEpisodio(d);
+      });
+    });
+    prepararControles();
+    engancharVivo();
+    setTimeout(engancharVivo, 0);
+    setTimeout(engancharVivo, 400);
+    sincronizarBarra();
+    const audio = w.__podcastAudio;
+    if (estado.actual) pintarBotones(estado.actual.slug, !!audio && !audio.paused && !audio.ended);
+  }
+
+  w.__podcastRepro = { cargar, alternarEpisodio, datosDeBoton, hayEpisodio: () => !!estado.actual };
+
+  document.addEventListener('astro:page-load', conectarBotones);
+  conectarBotones();
+</script>

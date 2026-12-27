@@ -1,0 +1,80 @@
+{
+  "_nota": "Resultados de loterías. Generado por scripts/loteria.mjs.",
+  "actualizado": "2026-12-14T18:37:28.388Z",
+  "fecha": "2026-12-12",
+  "total": 8,
+  "items": [
+    {
+      "sorteo": "Lotería de Boyacá",
+      "numero": "5612",
+      "serie": "366",
+      "fecha": "2026-12-12",
+      "numeroSorteo": "4654",
+      "premio": "15.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Medellín",
+      "numero": "0233",
+      "serie": "137",
+      "fecha": "2026-12-11",
+      "numeroSorteo": "4865",
+      "premio": "16.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Risaralda",
+      "numero": "0880",
+      "serie": "105",
+      "fecha": "2026-12-11",
+      "numeroSorteo": "2980",
+      "premio": "2.333 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Santander",
+      "numero": "5148",
+      "serie": "314",
+      "fecha": "2026-12-11",
+      "numeroSorteo": "5100",
+      "premio": "6.500 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Bogotá",
+      "numero": "1449",
+      "serie": "084",
+      "fecha": "2026-12-10",
+      "numeroSorteo": "2876",
+      "premio": "12.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Cruz Roja",
+      "numero": "7578",
+      "serie": "070",
+      "fecha": "2026-12-10",
+      "numeroSorteo": "3183",
+      "premio": "10.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Manizales",
+      "numero": "2701",
+      "serie": "016",
+      "fecha": "2026-12-09",
+      "numeroSorteo": "4985",
+      "premio": "3.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    },
+    {
+      "sorteo": "Lotería de Cundinamarca",
+      "numero": "6843",
+      "serie": "019",
+      "fecha": "2026-12-07",
+      "numeroSorteo": "4832",
+      "premio": "10.000 Millones",
+      "fuente": "https://www.nacionalloteria.com/colombia/loteria-de-colombia.php"
+    }
+  ]
+}

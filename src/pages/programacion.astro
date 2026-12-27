@@ -1,137 +1,623 @@
 ---
-import '../styles/global.css';
+/**
+ * Página de programación: una sola fuente de verdad (src/data/programacion.json,
+ * sincronizada desde el panel de Poporo). Si la parrilla cambia en el repo,
+ * basta con volver a correr scripts/sync-programacion.mjs.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import prog from '../data/programacion.json';
+import { SITE_TITLE, MEDIO, IMAGEN_MUSICA } from '../consts';
 
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import StreamPlayer from '../components/StreamPlayer.astro';
-import { SITE_TITLE } from '../consts';
-import { PROGRAMACION, DIAS, getDiaActual } from '../data/schedule';
+const emisora = prog.emisora;
+const programas = prog.programas;
 
-const diaHoy = getDiaActual();
+// Semana que empieza en lunes; el JSON usa 0 = domingo (igual que Date.getDay()).
+const SEMANA = [
+  { idx: 1, nombre: 'Lunes', slug: 'lunes' },
+  { idx: 2, nombre: 'Martes', slug: 'martes' },
+  { idx: 3, nombre: 'Miércoles', slug: 'miercoles' },
+  { idx: 4, nombre: 'Jueves', slug: 'jueves' },
+  { idx: 5, nombre: 'Viernes', slug: 'viernes' },
+  { idx: 6, nombre: 'Sábado', slug: 'sabado' },
+  { idx: 0, nombre: 'Domingo', slug: 'domingo' },
+];
+
+const hoy = new Date().getDay();
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+const aHora = (min: number) =>
+  `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+type Bloque = {
+  tipo: 'programa' | 'musica';
+  inicio: string;
+  fin: string;
+  titulo: string;
+  conductor: string;
+  imagen?: string;
+  esReemision?: boolean;
+};
+
+/** Cada día se arma con la programación real y los huecos rellenos con la franja musical. */
+const porDia = SEMANA.map((d) => {
+  const lista = programas
+    .filter((p) => p.dias.includes(d.idx))
+    .map((p) => ({ ...p, ini: toMin(p.inicio), finMin: toMin(p.fin) }))
+    .sort((a, b) => a.ini - b.ini);
+
+  const bloques: Bloque[] = [];
+  let cursor = 0;
+
+  for (const p of lista) {
+    if (p.ini - cursor >= 30) {
+      bloques.push({
+        tipo: 'musica',
+        inicio: aHora(cursor),
+        fin: aHora(p.ini),
+        titulo: emisora.sinPrograma.titulo,
+        conductor: emisora.sinPrograma.conductor,
+        imagen: IMAGEN_MUSICA,
+      });
+    }
+    bloques.push({
+      tipo: 'programa',
+      inicio: p.inicio,
+      fin: p.fin,
+      titulo: p.titulo,
+      conductor: p.conductor,
+      imagen: p.imagen,
+      esReemision: p.esReemision,
+    });
+    cursor = Math.max(cursor, p.finMin);
+  }
+
+  if (24 * 60 - cursor >= 30) {
+    bloques.push({
+      tipo: 'musica',
+      inicio: aHora(cursor),
+      fin: '24:00',
+      titulo: emisora.sinPrograma.titulo,
+      conductor: emisora.sinPrograma.conductor,
+      imagen: IMAGEN_MUSICA,
+    });
+  }
+
+  return {
+    ...d,
+    esHoy: d.idx === hoy,
+    bloques,
+    programasDia: bloques.filter((b) => b.tipo === 'programa'),
+    total: lista.length,
+  };
+});
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="/logos/Logo Voces 4 mini.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Programación Radial — {SITE_TITLE}</title>
-    
-  </head>
-  <body style="background: var(--dark); color: var(--white);">
-    <Header currentPath="/programacion" />
-
-    <div class="programming-hero">
-      <div class="container">
-        <h1>Nuestra Parrilla de Programación</h1>
-        <p style="color: var(--gray-300);">Programas institucionales, musicales, magazínes y reemisiones de Voces Campesinas.</p>
-        <div class="now-playing-bar">
-          <span>🟢 Transmisión continua 24/7 — El Campo Nos Une</span>
-        </div>
-      </div>
+<BaseLayout
+  title="Programación"
+  description={`Parrilla semanal de ${MEDIO}: ${programas.length} programas entre magazines, noticias, música y reemisiones.`}
+  currentPath="/programacion"
+>
+  <div class="hero">
+    <div class="container">
+      <p class="kicker">Parrilla</p>
+      <h1>Programación de {MEDIO}</h1>
+      <p class="sub">
+        {programas.length} programas · transmisión continua 24/7 · El Campo Nos Une
+      </p>
     </div>
+  </div>
 
-    <!-- Pestañas de Días -->
-    <section class="schedule-section" style="padding-top: 2rem;">
-      <div class="container">
-        <div class="schedule-tabs" id="scheduleTabs" role="tablist">
-          {DIAS.map(dia => (
-            <button
-              class:list={['schedule-tab', { active: dia === diaHoy, today: dia === diaHoy }]}
-              data-dia={dia}
-              role="tab"
-              aria-selected={dia === diaHoy ? 'true' : 'false'}
-            >
-              {dia.toUpperCase()} {dia === diaHoy && ' (Hoy)'}
-            </button>
-          ))}
-        </div>
-
-        <!-- Contenedores de Programación por Día -->
-        <div class="schedule-content">
-          {PROGRAMACION.map(d => (
-            <div class="day-schedule" id={`day-${d.dia}`} style={`display: ${d.dia === diaHoy ? 'block' : 'none'};`}>
-              <h3 style="color: var(--gold-400); margin-bottom: 1.2rem; font-family: var(--font-sans); font-size: 1.25rem;">
-                Programación para el {d.dia} ({d.programas.length} {d.programas.length === 1 ? 'programa' : 'programas'})
-              </h3>
-              
-              <div style="display: flex; flex-direction: column; gap: 1rem;">
-                {d.programas.map(prog => (
-                  <div class:list={['program-card', { franja: prog.esFranja }]}>
-                    {prog.imagen ? (
-                      <img src={prog.imagen} alt={prog.nombre} class="program-card-img" />
-                    ) : (
-                      <div class="program-card-img" style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📻</div>
-                    )}
-                    <div class="program-card-info">
-                      <h4 class="program-card-title">{prog.nombre}</h4>
-                      {prog.conductor && (
-                        <div class="program-card-conductor">
-                          <span>🎙️</span> <span>{prog.conductor}</span>
-                        </div>
-                      )}
-                      <p class="program-card-desc">{prog.descripcion}</p>
-                      <div class="program-card-footer">
-                        <span class="program-card-tag">{prog.categoria}</span>
-                      </div>
-                    </div>
-                    <div style="text-align: right; flex-shrink: 0; align-self: center;">
-                      <span class="program-card-time" style="font-weight: 700; color: var(--gold-400); font-size: 0.95rem;">
-                        🕒 {prog.horaInicio} - {prog.horaFin}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+  <div class="container layout-2col">
+    <div>
+    <section class="semana" aria-labelledby="semana-titulo">
+      <div class="semana-cab">
+        <h2 id="semana-titulo">Parrilla de la semana</h2>
+        <span class="semana-sub">{programas.length} programas · elige un día para ver el detalle</span>
+      </div>
+      <div class="semana-grid">
+        {porDia.map((d) => (
+          <a class:list={['semana-dia', { 'semana-dia--hoy': d.esHoy }]} href={`#${d.slug}`}>
+            <div class="semana-media">
+              <img
+                src={`/programacion/dias/${d.slug}.webp`}
+                alt={`Parrilla del ${d.nombre.toLowerCase()} en Voces Campesinas`}
+                width="800"
+                height="450"
+                loading="lazy"
+                decoding="async"
+              />
+              {d.esHoy && <span class="semana-hoy">hoy</span>}
             </div>
+            <div class="semana-cuerpo">
+              <h3 class="sr">{d.nombre}</h3>
+              <p class="semana-cuenta">
+                {d.total} {d.total === 1 ? 'programa' : 'programas'}
+              </p>
+              {d.programasDia.length > 0 ? (
+                <ul>
+                  {d.programasDia.map((b) => (
+                    <li>
+                      <span class="h">{b.inicio}</span>
+                      <span class="t">{b.titulo}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="semana-vacio">Música continua</p>
+              )}
+            </div>
+          </a>
+        ))}
+        <button class="semana-dia semana-aire" id="vcAire" type="button" aria-label="Escuchar Voces Campesinas en vivo">
+          <span class="semana-media">
+            <img src="/programacion/dias/en-vivo.webp" alt="Escúchala en vivo" width="800" height="450" loading="lazy" decoding="async" />
+          </span>
+          <span class="semana-cuerpo">
+            <span class="semana-cuenta">Señal en vivo</span>
+            <span class="aire-fila"><span class="h">▶</span><span class="t">Escúchala en vivo</span></span>
+            <span class="semana-vacio">Voces Campesinas · El Campo Nos Une</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    {porDia.map((d) => (
+      <section class="dia-bloque" id={d.slug}>
+        <header class="dia-cab">
+          <h2>{d.nombre}</h2>
+          {d.esHoy && <span class="hoy">hoy</span>}
+          <span class="cuenta">{d.total} {d.total === 1 ? 'programa' : 'programas'}</span>
+        </header>
+
+        <div class="grid">
+          {d.bloques.map((b) => (
+            <article class:list={['prog', { 'prog--musica': b.tipo === 'musica' }]}>
+              <div class="media">
+                {b.imagen ? (
+                  <img src={b.imagen} alt={b.titulo} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="sinimg">{b.titulo.slice(0, 1)}</div>
+                )}
+                <span class="hora">{b.inicio}</span>
+                {b.tipo === 'programa' && b.esReemision && <span class="re">Reemisión</span>}
+                {b.tipo === 'musica' && <span class="mus">Música</span>}
+              </div>
+              <div class="cuerpo">
+                <h3>{b.titulo}</h3>
+                <p class="cond">{b.conductor}</p>
+                <p class="franja">{b.inicio} – {b.fin}</p>
+              </div>
+            </article>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+    ))}
 
-    <!-- Franjas Musicales Destacadas -->
-    <section style="background: var(--dark-2); padding: 4rem 0; border-top: 1px solid var(--gray-800);">
-      <div class="container">
-        <h2 class="section-title" style="color: var(--white); border-bottom-color: var(--green-500);">
-          <span>🎵</span> Franjas Musicales Diarias
-        </h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
-          <div style="background: var(--green-900); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--green-700);">
-            <h3 style="color: var(--green-400); margin-bottom: 0.5rem; font-family: var(--font-sans);">🌅 Alborada Campesina</h3>
-            <p style="color: var(--gray-300); font-size: 0.9rem; margin-bottom: 1rem;">Música campesina para empezar el día con toda la energía del campo colombiano.</p>
-            <span style="color: var(--gold-400); font-weight: 600; font-size: 0.85rem;">Todos los días • 05:00 - 06:00</span>
-          </div>
-          <div style="background: var(--green-900); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--green-700);">
-            <h3 style="color: var(--green-400); margin-bottom: 0.5rem; font-family: var(--font-sans);">🌇 Tardes Campesinas</h3>
-            <p style="color: var(--gray-300); font-size: 0.9rem; margin-bottom: 1rem;">Acompañamiento musical para la tarde en cada vereda y hogar.</p>
-            <span style="color: var(--gold-400); font-weight: 600; font-size: 0.85rem;">Todos los días • 17:00 - 18:00</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <p class="nota">
+      La parrilla se mantiene en el panel de programación de {emisora.nombre}. Última actualización
+      del archivo: {new Date(prog.actualizado).toLocaleDateString('es-CO', { dateStyle: 'long' })}.
+    </p>
+  </div>
 
-    <Footer />
-    <StreamPlayer />
+    <Sidebar />
+  </div>
+</BaseLayout>
 
-    <script>
-      const tabs = document.querySelectorAll('.schedule-tab');
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          tabs.forEach(t => {
-            t.classList.remove('active');
-            t.setAttribute('aria-selected', 'false');
-          });
-          tab.classList.add('active');
-          tab.setAttribute('aria-selected', 'true');
+<style>
+  .hero {
+    background: linear-gradient(130deg, var(--ink), var(--ink-2) 60%, var(--terracota-osc));
+    color: #fff;
+    padding: 2.2rem 0 1.8rem;
+  }
+  .kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ocre-claro);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin: 0.15rem 0 0.3rem;
+  }
+  .sub {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
 
-          const selectedDia = tab.getAttribute('data-dia');
-          document.querySelectorAll('.day-schedule').forEach(el => {
-            el.style.display = 'none';
-          });
-          const target = document.getElementById(`day-${selectedDia}`);
-          if (target) target.style.display = 'block';
-        });
-      });
-    </script>
-  </body>
-</html>
+  .tabs {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 1.25rem 0 0.75rem;
+    scrollbar-width: thin;
+  }
+  .tab {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px 6px 0 0;
+    border: 1px solid var(--linea);
+    border-bottom: none;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .tab:hover {
+    background: var(--gray-200);
+  }
+  .tab.on {
+    background: #fff;
+    color: var(--terracota-osc);
+    box-shadow: inset 0 3px 0 var(--terracota);
+  }
+  .hoy {
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    background: var(--terracota);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0.05rem 0.3rem;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 0 8px 8px 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .prog {
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--gray-200);
+  }
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sinimg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    color: var(--ocre);
+    background: linear-gradient(135deg, var(--gray-100), var(--linea));
+  }
+  .hora {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+  .re {
+    position: absolute;
+    right: 0.5rem;
+    top: 0.5rem;
+    background: var(--oliva);
+    color: #fff;
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+    font-weight: 800;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  .cuerpo {
+    padding: 0.6rem 0.7rem 0.75rem;
+  }
+  .cuerpo h3 {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .cond {
+    font-size: 0.74rem;
+    color: var(--gray-600);
+    margin-top: 0.15rem;
+  }
+  .franja {
+    font-size: 0.7rem;
+    color: var(--earth-600);
+    font-weight: 700;
+    margin-top: 0.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .vacio {
+    color: var(--gray-500);
+    font-size: 0.85rem;
+    padding: 1rem 0;
+  }
+  .nota {
+    font-size: 0.74rem;
+    color: var(--gray-500);
+    padding-bottom: 3rem;
+  }
+
+  /* Parrilla de la semana: siete tarjetas con su imagen de día */
+  .semana {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    padding: 1rem 1.05rem 1.15rem;
+    margin-bottom: 1.25rem;
+  }
+  .semana-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--linea);
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+  .semana-cab h2 {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--terracota-osc);
+  }
+  .semana-sub {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+  .semana-grid {
+    display: grid;
+    /* Columnas fijas: con 7 días + la tarjeta de «Escúchala en vivo» (8 casillas)
+       la rejilla se llena exacta: 4×2 en escritorio, 2×4 en pantallas angostas. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  @media (max-width: 1199px) and (min-width: 981px) {
+    .semana-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 699px) {
+    .semana-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 479px) {
+    .semana-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .semana-dia {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .semana-dia:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(28, 25, 23, 0.12);
+  }
+  .semana-dia--hoy {
+    border-color: var(--terracota);
+    box-shadow: 0 0 0 1px var(--terracota);
+  }
+  .semana-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--gray-200);
+  }
+  .semana-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .semana-hoy {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: var(--terracota);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0.06rem 0.32rem;
+  }
+  .semana-cuerpo {
+    padding: 0.5rem 0.6rem 0.65rem;
+  }
+  .semana-cuenta {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--oliva);
+    margin-bottom: 0.25rem;
+  }
+  .semana-cuerpo ul {
+    list-style: none;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .semana-cuerpo li {
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.15rem;
+  }
+  .semana-cuerpo li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .semana-cuerpo .h {
+    color: var(--earth-600);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .semana-cuerpo .t {
+    color: var(--gray-700);
+  }
+  .semana-vacio {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+  /* La casilla de emisión usa la misma estructura de los días: media + cuerpo. */
+  .semana-aire {
+    font-family: inherit;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+    width: 100%;
+    color: inherit;
+  }
+  .semana-aire .semana-media,
+  .semana-aire .semana-cuerpo {
+    display: block;
+  }
+  .semana-aire .semana-cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .semana-aire .semana-cuenta {
+    display: block;
+  }
+  .aire-fila {
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    border-bottom: 1px dotted var(--linea);
+    padding-bottom: 0.15rem;
+  }
+  .aire-fila .h {
+    color: var(--earth-600);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .aire-fila .t {
+    color: var(--gray-700);
+  }
+  .semana-aire .semana-vacio {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    font-size: 0.66rem;
+    line-height: 1.35;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .dia-bloque {
+    padding: 1.1rem 0 0.6rem;
+    border-bottom: 1px solid var(--linea);
+    scroll-margin-top: 7.5rem;
+  }
+  .dia-bloque:first-child {
+    padding-top: 0.25rem;
+  }
+  .dia-cab {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .dia-cab h2 {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--terracota-osc);
+  }
+  .cuenta {
+    font-size: 0.7rem;
+    color: var(--gray-500);
+    margin-left: auto;
+  }
+  .hoy {
+    font-size: 0.58rem;
+    font-weight: 800;
+    background: var(--terracota);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0.05rem 0.35rem;
+  }
+  .mus {
+    position: absolute;
+    right: 0.5rem;
+    top: 0.5rem;
+    background: rgba(28, 25, 23, 0.75);
+    color: #fff;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  .prog--musica {
+    border-style: dashed;
+    background: var(--gray-100);
+  }
+  .prog--musica .media img {
+    filter: saturate(0.55) brightness(0.95);
+  }
+  .prog--musica .cuerpo h3 {
+    color: var(--gray-700);
+  }
+</style>
+
+<script>
+  // «Escúchala en vivo» arranca el reproductor de la barra inferior (persistente).
+  function enlazarAire() {
+    const boton = document.getElementById('vcAire');
+    if (!boton || boton.dataset.listo) return;
+    boton.dataset.listo = '1';
+    boton.addEventListener('click', () => {
+      const play = document.getElementById('vcPlay') as HTMLButtonElement | null;
+      if (play) play.click();
+    });
+  }
+  enlazarAire();
+  document.addEventListener('astro:page-load', enlazarAire);
+</script>

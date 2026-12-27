@@ -1019,10 +1019,12 @@ debe volver al terminar.
   `Sitemap:` de `robots.txt` pasan a `https://www.vocescampesinas.co` (canonical comprobado). `GA_ID =
   'G-EWTLB24TX1'` (la propiedad que ya medía el Google Sites de `www`: mismo flujo web → las visitas del
   portal se suman a ese flujo; si se quiere medir aparte, crear un flujo de datos web nuevo en la misma
-  propiedad y cambiar el ID). Cabecera nueva: `public/logos/logo-principal.webp` (500×150, de
-  `imagenes-entrada/Logo Principal.png`; el PNG trae fondo blanco → pastilla blanca de 46 px, 40 px entre
-  991–1180, 36 px ≤990, 32 px ≤380) y `MASTHEAD` en `consts.ts` con las cuatro líneas (línea 2 =
-  `SITE_NOMBRE_COMPLETO`; la 4 es «Un proyecto de Voces Campesinas - Poporo Design»). Botones del menú con
+  propiedad y cambiar el ID). Cabecera nueva: `public/logos/logo-principal.webp` (500×150; el usuario le
+  quitó el fondo blanco, así que va transparente directo sobre el verde: 52 px, 46 px entre 991–1180, 40 px
+  ≤990, 36 px ≤380) y `MASTHEAD` en `consts.ts` con las cuatro líneas (línea 2 = `SITE_NOMBRE_COMPLETO`, en
+  **sans** `font-sans` 800; la 4 es «Un proyecto de Voces Campesinas - Poporo Design»). Se borraron de
+  `global.css` los estilos viejos de cabecera que duplicaban `Header.astro`: el `.header-logo img { height:
+  44px }` de global.css le ganaba a `.header-logo-marca` y dejaba el logo en 44 px. Botones del menú con
   padding 0.5×0.62 rem (0.42 rem y 0.8 rem entre 991–1180) y menú móvil desde ≤990 px; en móvil se ocultan
   las líneas 1, 3 y 4 y la 2 va en dos líneas. Medido sin desbordes en 1280/1180/1050/991/990/390/360
   (gap marca↔menú de 21 px a 991). Pie: «Secciones» en dos columnas (`.footer-links.cols-2`);

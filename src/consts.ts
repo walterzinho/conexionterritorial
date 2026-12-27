@@ -145,32 +145,32 @@ export const TAXONOMIA_GENERADA = taxo.generado;
 
 export const NAV_ITEMS = [
   { href: '/', label: 'Inicio' },
-  {
-    href: '/noticias',
-    label: 'Noticias',
-    children: [
-      { href: '/noticias', label: 'Todas las noticias' },
-      { href: '/personajes', label: 'Personajes' },
-      { href: '/archivo', label: 'Archivo' },
-      { href: '/indicadores', label: 'Indicadores' },
-    ],
-  },
-  { href: '/momentos', label: 'Momentos' },
   { href: '/editorial', label: 'Editorial' },
-  { href: '/opinion', label: 'Opinión' },
   {
     href: '/quienes-somos',
     label: 'Emisora',
     children: [
-      { href: '/donde-escucharnos', label: 'Dónde escucharnos' },
-      { href: '/biblioteca', label: 'Biblioteca audiovisual' },
       { href: '/quienes-somos', label: 'Quiénes somos' },
       { href: '/programacion', label: 'Programación' },
+      { href: '/donde-escucharnos', label: 'Dónde escucharnos' },
       { href: '/equipo', label: 'Equipo' },
-      { href: '/aviso-legal', label: 'Aviso legal y privacidad' },
+      { href: '/biblioteca', label: 'Biblioteca' },
+      { href: '/aviso-legal', label: 'Aviso legal' },
     ],
   },
-  { href: '/contacto', label: 'Contacto' },
+  { href: '/opinion', label: 'Opinión' },
+  {
+    href: '/noticias',
+    label: 'Noticias',
+    children: [
+      { href: '/personajes', label: 'Personajes' },
+      { href: '/indicadores', label: 'Indicadores' },
+      { href: '/archivo', label: 'Archivo' },
+      { href: '/noticias', label: 'Todas las noticias' },
+    ],
+  },
+  { href: '/momentos', label: 'Momentos' },
+  { href: '/contacto', label: 'Contáctenos' },
 ] as const;
 
 export const FRANJAS_MUSICALES = [

@@ -1047,3 +1047,20 @@ debe volver al terminar.
   `/momentos/`. La fecha que se muestra sigue siendo la del momento (columna Fecha → `pubDate`). Resultado:
   «Apoyamos al Emprendimiento Local» (5 jul 2025) vuelve a ser la tarjeta grande y las laterales son
   Región Activa y ANUC La Palma. No se tocó la hoja: el Código correlativo es el orden de publicación.
+
+### Menú reorganizado (26/12/2026)
+
+`NAV_ITEMS` en `src/consts.ts` queda en este orden: **Inicio · Editorial · Emisora ▾ · Opinión ·
+Noticias ▾ · Momentos · Contáctenos**.
+- **Emisora ▾** (`/quienes-somos`): Quiénes somos, Programación, Dónde escucharnos, Equipo, Biblioteca
+  (`/biblioteca`), Aviso legal (`/aviso-legal`).
+- **Noticias ▾** (`/noticias`): Personajes, Indicadores, Archivo, Todas las noticias.
+- Etiquetas: «Biblioteca» (antes «Biblioteca audiovisual»), «Aviso legal» (antes «Aviso legal y
+  privacidad»), «Contacto» → «Contáctenos». El menú móvil refleja el mismo orden y jerarquía (más
+  «Buscar» al final).
+- Cabecera sin desbordes: 1280 (aire 93 px), 1180 (207), 1050 (77), 1000 (27), 991 (18); menú móvil
+  desde ≤990. Entre 991 y 1180 el relleno de los botones baja a `0.5rem 0.3rem` (0.8 rem) porque
+  «Contáctenos» es más ancho que el viejo «Contacto».
+- Podcast y videos: confirmado que ya ordenan por fecha de publicación (`podcast.json` usa
+  `publish_at || created_at` de AzuraCast; `videos.json` la columna `Fecha` de la hoja), no por fecha
+  de creación.

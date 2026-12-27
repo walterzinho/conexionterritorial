@@ -20,7 +20,7 @@ const canales = [
     titulo: 'WhatsApp',
     texto: CONTACTO.whatsapp,
     href: `https://wa.me/${CONTACTO.whatsapp.replace(/\D/g, '')}`,
-    nota: 'Mensajes de voz y audios para la emisión.',
+    nota: 'Peticiones, saludos, dedicatorias y notas de voz para la emisión.',
   },
   CONTACTO.telefono && {
     icono: '📞',
@@ -30,6 +30,9 @@ const canales = [
     nota: 'Lunes a viernes, horario de oficina.',
   },
 ].filter(Boolean) as { icono: string; titulo: string; texto: string; href: string; nota: string }[];
+
+// Número de WhatsApp en formato internacional solo dígitos (para wa.me).
+const waNumero = (CONTACTO.whatsapp ?? '').replace(/\D/g, '');
 ---
 
 <BaseLayout
@@ -75,16 +78,58 @@ const canales = [
         </div>
       </section>
 
-      <section class="bloque">
-        <h2>Mensajes al aire</h2>
-        <p class="fino">
-          Para saludos, peticiones y dedicatorias que suenan en el programa, usa el formulario
-          «Escríbenos» de la aplicación de la emisora.
-        </p>
-        <a class="boton-app" href="https://app.vocescampesinas.co" target="_blank" rel="noopener">
-          Escribir a la emisora ↗
-        </a>
-      </section>
+      {waNumero && (
+        <section class="bloque" id="al-aire">
+          <h2>Mensajes al aire</h2>
+          <p class="fino">
+            Saludos, peticiones, dedicatorias y mensajes para que suenen en el programa. Se abre tu
+            WhatsApp con el mensaje listo para enviar al número de la emisora; este formulario no
+            guarda ni envía datos desde el portal.
+          </p>
+          <form class="wa-form" id="waForm" data-numero={waNumero} novalidate>
+            <fieldset class="wa-tipos">
+              <legend>Tipo de mensaje</legend>
+              <label><input type="radio" name="tipo" value="Petición" checked /> Petición</label>
+              <label><input type="radio" name="tipo" value="Saludo" /> Saludo</label>
+              <label><input type="radio" name="tipo" value="Mensaje" /> Mensaje</label>
+              <label class="wa-check"><input type="checkbox" name="dedicatoria" /> Es una dedicación</label>
+            </fieldset>
+            <label class="wa-campo">
+              <span>Tu mensaje</span>
+              <textarea
+                id="waTexto"
+                name="mensaje"
+                rows="4"
+                maxlength="600"
+                placeholder="Escribe aquí tu petición, saludo o mensaje al aire…"></textarea>
+            </label>
+            <label class="wa-campo">
+              <span>Tu nombre (opcional)</span>
+              <input
+                type="text"
+                id="waNombre"
+                name="nombre"
+                maxlength="60"
+                autocomplete="name"
+                placeholder="Para saludarte al aire"
+              />
+            </label>
+            <div class="wa-acciones">
+              <a
+                class="boton-app"
+                id="waEnviar"
+                href={`https://wa.me/${waNumero}`}
+                target="_blank"
+                rel="noopener"
+                aria-disabled="true">Enviar por WhatsApp</a
+              >
+              <span class="wa-aviso" id="waAviso" aria-live="polite"
+                >Escribe tu mensaje y se abrirá WhatsApp con el texto listo.</span
+              >
+            </div>
+          </form>
+        </section>
+      )}
     </div>
 
     <Sidebar />
@@ -233,4 +278,139 @@ const canales = [
   .boton-app:hover {
     background: #c9491f;
   }
+
+  /* Mensajes al aire → WhatsApp */
+  .wa-form {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+  .wa-tipos {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.85rem;
+  }
+  .wa-tipos legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gray-500);
+  }
+  .wa-tipos label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .wa-tipos .wa-check {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--terracota-osc);
+  }
+  .wa-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--gray-700);
+  }
+  .wa-campo textarea,
+  .wa-campo input[type='text'] {
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    padding: 0.5rem 0.6rem;
+    width: 100%;
+    resize: vertical;
+  }
+  .wa-campo textarea:focus,
+  .wa-campo input[type='text']:focus {
+    outline: 2px solid var(--terracota);
+    outline-offset: 1px;
+    border-color: var(--terracota);
+  }
+  .wa-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.7rem;
+  }
+  .wa-acciones .boton-app {
+    border: 0;
+    cursor: pointer;
+  }
+  .wa-acciones .boton-app[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .wa-aviso {
+    font-size: 0.72rem;
+    color: var(--gray-500);
+  }
+  @media (max-width: 480px) {
+    .wa-tipos .wa-check {
+      margin-left: 0;
+    }
+  }
 </style>
+
+<script>
+  function iniciarWa() {
+    const form = document.getElementById('waForm') as HTMLFormElement | null;
+    const boton = document.getElementById('waEnviar') as HTMLAnchorElement | null;
+    const texto = document.getElementById('waTexto') as HTMLTextAreaElement | null;
+    const nombre = document.getElementById('waNombre') as HTMLInputElement | null;
+    const aviso = document.getElementById('waAviso');
+    if (!form || !boton || !texto || form.dataset.listo === '1') return;
+    form.dataset.listo = '1';
+
+    const numero = form.dataset.numero || '';
+    const avisoBase = aviso?.textContent ?? '';
+
+    const componer = () => {
+      const tipo =
+        (form.querySelector('input[name="tipo"]:checked') as HTMLInputElement | null)?.value ||
+        'Mensaje';
+      const dedicatoria = (form.querySelector('input[name="dedicatoria"]') as HTMLInputElement | null)
+        ?.checked;
+      const cuerpo = texto.value.trim();
+      const firma = nombre?.value.trim() ?? '';
+      let msg = `*${tipo}${dedicatoria ? ' · Dedicación' : ''}*\n${cuerpo}`;
+      if (firma) msg += `\n— ${firma}`;
+      msg += '\n\nEnviado desde el portal www.vocescampesinas.co';
+      return `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+    };
+
+    const actualizar = () => {
+      const listo = texto.value.trim().length >= 3;
+      boton.setAttribute('aria-disabled', listo ? 'false' : 'true');
+      boton.href = listo ? componer() : `https://wa.me/${numero}`;
+      if (aviso) aviso.textContent = listo ? '' : avisoBase;
+    };
+
+    boton.addEventListener('click', (ev) => {
+      if (texto.value.trim().length < 3) {
+        ev.preventDefault();
+        texto.focus();
+      }
+    });
+    form.addEventListener('input', actualizar);
+    form.addEventListener('submit', (ev) => ev.preventDefault());
+    actualizar();
+  }
+  iniciarWa();
+  document.addEventListener('astro:page-load', iniciarWa);
+</script>

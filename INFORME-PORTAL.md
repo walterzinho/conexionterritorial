@@ -1064,3 +1064,17 @@ Noticias ▾ · Momentos · Contáctenos**.
 - Podcast y videos: confirmado que ya ordenan por fecha de publicación (`podcast.json` usa
   `publish_at || created_at` de AzuraCast; `videos.json` la columna `Fecha` de la hoja), no por fecha
   de creación.
+
+### Mensajes al aire por WhatsApp en `/contacto/` (27/12/2026)
+
+El bloque «Mensajes al aire» ya no enlaza a la app: es un formulario que replica el «Escríbenos» de
+`app.vocescampesinas.co` (tipo Petición / Saludo / Mensaje, casilla «Es una dedicación», texto y nombre
+opcional) y **arma el mensaje en el navegador** abriendo WhatsApp (`https://wa.me/<número>?text=…`) con el
+texto listo: `*Petición · Dedicación*` + mensaje + `— nombre` + «Enviado desde el portal
+www.vocescampesinas.co». El portal no guarda ni transmite datos; el aviso legal lo dice así ahora.
+- Número: `CONTACTO.whatsapp = '+57 322 462 6138'` (el mismo `whatsappUrl` = `https://wa.me/573224626138` de
+  `/api/settings` de la app). Al quedar definido, la tarjeta de **WhatsApp** también aparece en la lista de
+  canales de Contacto (antes estaba en `null` y se ocultaba).
+- El botón «Enviar por WhatsApp» queda `aria-disabled="true"` hasta que haya al menos 3 caracteres; el
+  enlace es un `<a>` que se actualiza con `input`, así que no lo bloquean los pop-ups y sin JS abre el chat
+  sin texto. Probado en 1280 y 390 (sin desbordes; `formW` 290).

@@ -94,7 +94,7 @@ export const CANALES: Canal[] = [
  */
 export const CONTACTO = {
   correo: 'emisora@vocescampesinas.co',
-  whatsapp: null as string | null,
+  whatsapp: '+57 322 462 6138',
   telefono: null as string | null,
   ciudad: 'La Palma, Cundinamarca',
 };

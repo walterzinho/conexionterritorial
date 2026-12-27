@@ -14,7 +14,7 @@ import { leerCuenta, valores, anexar, columna } from './lib/sheets.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Portal Noticias';
-const SITE_URL = 'https://portal.vocescampesinas.co';
+const SITE_URL = 'https://www.vocescampesinas.co';
 const RAIZ = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const ESCRIBIR = process.argv.includes('--escribir');
 

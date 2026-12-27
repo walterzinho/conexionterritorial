@@ -1030,3 +1030,12 @@ debe volver al terminar.
   (gap marca↔menú de 21 px a 991). Pie: «Secciones» en dos columnas (`.footer-links.cols-2`);
   `.footer-grid` a `1.7fr 1.65fr 1fr 1fr`; alto del pie 637 → 429 px. La regla de dos columnas vive en el
   `<style>` de `Footer.astro` porque el `.footer-links` con scope de Astro le ganaba a `global.css`.
+- **Momento 4 publicado** (26/12/2026): «Apoyamos al Emprendimiento Local» (`VOCES-MOM-004`, fila 5 de la hoja
+  Momentos; la fila estaba vacía: se llenó por API con fecha 2026-12-26, descripción, crédito, etiquetas y
+  alt redactados a partir de la foto `Momentos 4.jpg` 4080×2296 → 1400×788, 129 KB; `lugar` quedó vacío).
+  `npm run momentos:aplicar` marcó Publicado y `URL Portal`; build 128 páginas; la galería `/momentos/` pasa a
+  4 fichas y la portada muestra la nueva como tarjeta grande. Los cuatro scripts que aún escribían
+  `SITE_URL = https://portal.vocescampesinas.co` (`publicar`, `publicar-momentos`, `publicar-personajes`,
+  `conciliar-sheet`) pasan a `https://www.vocescampesinas.co` (el subdominio `portal.` desaparece con el
+  WordPress). GA4: se conserva el flujo de `G-EWTLB24TX1` para seguir sumando al historial de
+  `www.vocescampesinas.co`.

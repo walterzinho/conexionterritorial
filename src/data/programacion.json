@@ -4,11 +4,11 @@
   "emisora": {
     "nombre": "Voces Campesinas",
     "streamUrl": "https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3",
-    "imagenPorDefecto": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/general-musica.jpg",
+    "imagenPorDefecto": "/programacion/musica.jpg",
     "sinPrograma": {
       "titulo": "Música de la Tierrita",
       "conductor": "Voces Campesinas",
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/sin-programa-relleno.jpg"
+      "imagen": "/programacion/img/sin-programa-relleno.jpg"
     }
   },
   "programas": [
@@ -26,7 +26,7 @@
         5,
         6
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/cosecha-de-fin-de-ano.jpg",
+      "imagen": "/programacion/img/cosecha-de-fin-de-ano.jpg",
       "esReemision": false
     },
     {
@@ -44,7 +44,7 @@
         5,
         6
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/alborada-colombiana.jpg",
+      "imagen": "/programacion/img/alborada-colombiana.jpg",
       "esReemision": false
     },
     {
@@ -56,7 +56,7 @@
       "dias": [
         6
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-campesinos-en-accion.jpg",
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
       "esReemision": false
     },
     {
@@ -68,7 +68,7 @@
       "dias": [
         6
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-region-activa.jpg",
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
       "esReemision": false
     },
     {
@@ -80,7 +80,7 @@
       "dias": [
         4
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-region-activa.jpg",
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
       "esReemision": true
     },
     {
@@ -92,7 +92,7 @@
       "dias": [
         0
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/renacer-andino.jpg",
+      "imagen": "/programacion/img/renacer-andino.jpg",
       "esReemision": false
     },
     {
@@ -104,7 +104,7 @@
       "dias": [
         3
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/renacer-andino.jpg",
+      "imagen": "/programacion/img/renacer-andino.jpg",
       "esReemision": false
     },
     {
@@ -118,7 +118,7 @@
         3,
         5
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/flash-informativo-dmj.jpg",
+      "imagen": "/programacion/img/flash-informativo-dmj.jpg",
       "esReemision": false,
       "repetirCada": 2
     },
@@ -133,7 +133,7 @@
         2,
         4
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/flash-informativo-dmj.jpg",
+      "imagen": "/programacion/img/flash-informativo-dmj.jpg",
       "esReemision": false,
       "repetirCada": 2
     },
@@ -146,7 +146,7 @@
       "dias": [
         2
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-campesinos-en-accion.jpg",
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
       "esReemision": true
     },
     {
@@ -158,7 +158,7 @@
       "dias": [
         4
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-campesinos-en-accion.jpg",
+      "imagen": "/programacion/img/magazin-campesinos-en-accion.jpg",
       "esReemision": true
     },
     {
@@ -170,7 +170,7 @@
       "dias": [
         2
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/3-am-inframundo.jpg",
+      "imagen": "/programacion/img/3-am-inframundo.jpg",
       "esReemision": false
     },
     {
@@ -182,7 +182,7 @@
       "dias": [
         6
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/3-am-inframundo.jpg",
+      "imagen": "/programacion/img/3-am-inframundo.jpg",
       "esReemision": false
     },
     {
@@ -194,7 +194,7 @@
       "dias": [
         3
       ],
-      "imagen": "https://raw.githubusercontent.com/walterzinho/ReproductorPoporo/main/imagenes/magazin-region-activa.jpg",
+      "imagen": "/programacion/img/magazin-region-activa.jpg",
       "esReemision": true
     }
   ]

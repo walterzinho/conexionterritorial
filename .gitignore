@@ -29,3 +29,7 @@ imagenes-entrada/*
 !imagenes-entrada/NOMBRES.txt
 .borrador/
 audio-listo/
+
+# producción: logs y respaldos del VPS
+logs/
+respaldos/

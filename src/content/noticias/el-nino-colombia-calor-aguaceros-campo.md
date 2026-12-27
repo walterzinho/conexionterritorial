@@ -9,7 +9,7 @@ categoriaLabel: "Especiales"
 tags: [{ slug: "el-nino", name: "El Niño" }, { slug: "ideam", name: "IDEAM" }, { slug: "ungrd", name: "UNGRD" }, { slug: "agua", name: "agua" }, { slug: "ganado", name: "ganado" }]
 destacado: false
 autor: "Conexión Territorial"
-codigoSheet: "VOCES-056-PN-ElNino_Campo"
+codigoSheet: "VOCES-ESP-001"
 ---
 <p>El Niño en Colombia marca <strong>+2,7 °C</strong> en el índice oceánico (ONI) de septiembre a noviembre, el mayor valor de la serie de la NOAA desde 1950. Vigente al 27 de diciembre de 2026, el fenómeno, en categoría muy fuerte, fue declarado el 8 de octubre y el pico puede llegar al primer bimestre de 2027. La advertencia oficial es otra: la lluvia sigue.</p>
 

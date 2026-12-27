@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-20T22:03:35.355Z",
+  "generado": "2026-12-27T22:41:41.031Z",
   "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
@@ -40,6 +40,11 @@
     {
       "slug": "tecnologia",
       "label": "Tecnología",
+      "count": 1
+    },
+    {
+      "slug": "especiales",
+      "label": "Especiales",
       "count": 1
     }
   ],
@@ -172,6 +177,31 @@
     {
       "slug": "mercados-internacionales",
       "label": "Mercados Internacionales",
+      "count": 1
+    },
+    {
+      "slug": "el-nino",
+      "label": "El Niño",
+      "count": 1
+    },
+    {
+      "slug": "ideam",
+      "label": "IDEAM",
+      "count": 1
+    },
+    {
+      "slug": "ungrd",
+      "label": "UNGRD",
+      "count": 1
+    },
+    {
+      "slug": "agua",
+      "label": "agua",
+      "count": 1
+    },
+    {
+      "slug": "ganado",
+      "label": "ganado",
       "count": 1
     },
     {

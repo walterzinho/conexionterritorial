@@ -4,11 +4,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
 import { SITE_URL } from '../../consts';
-import { fechaLarga, srcsetDe } from '../../lib/posts';
+import { fechaLarga, srcsetDe, ordenMomentos } from '../../lib/posts';
 
-const momentos = (await getCollection('momentos')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+// La galería va por fecha de publicación (Código correlativo), no por la fecha del momento.
+const momentos = ordenMomentos(await getCollection('momentos'));
 
 const jsonLd = {
   '@context': 'https://schema.org',

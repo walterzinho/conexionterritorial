@@ -1042,3 +1042,8 @@ debe volver al terminar.
   `conciliar-sheet`) pasan a `https://www.vocescampesinas.co` (el subdominio `portal.` desaparece con el
   WordPress). GA4: se conserva el flujo de `G-EWTLB24TX1` para seguir sumando al historial de
   `www.vocescampesinas.co`.
+- **Orden de Momentos por publicación** (26/12/2026): `ordenMomentos()` en `src/lib/posts.ts` ordena por
+  el consecutivo de `codigoSheet` (VOCES-MOM-004 → 001, empate por `pubDate`) y lo usan la portada y
+  `/momentos/`. La fecha que se muestra sigue siendo la del momento (columna Fecha → `pubDate`). Resultado:
+  «Apoyamos al Emprendimiento Local» (5 jul 2025) vuelve a ser la tarjeta grande y las laterales son
+  Región Activa y ANUC La Palma. No se tocó la hoja: el Código correlativo es el orden de publicación.

@@ -13,7 +13,7 @@ import IndicadoresMini from '../components/IndicadoresMini.astro';
 import BuscadorSidebar from '../components/BuscadorSidebar.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
-import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion } from '../lib/posts';
+import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion, ordenMomentos } from '../lib/posts';
 import { getPodcast, getVideos } from '../lib/biblioteca';
 import prog from '../data/programacion.json';
 
@@ -24,9 +24,8 @@ const notas = await getNotas();
 // le siguen. Mientras haya menos de 3 momentos publicados, los puestos que falten se
 // rellenan con notas al azar de Programación o Musicografías; con 3 o más momentos,
 // las tres tarjetas salen solo de la galería.
-const momentos = (await getCollection('momentos')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+// Por fecha de publicación (Código correlativo de la hoja), no por la fecha del momento.
+const momentos = ordenMomentos(await getCollection('momentos'));
 const ultimo = momentos[0];
 const momentoPortada = ultimo
   ? {

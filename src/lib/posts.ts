@@ -29,6 +29,18 @@ export interface Nota {
 export const CATEGORIAS_OPINION = ['opinion', 'editorial'];
 export const esOpinion = (categoria: string) => CATEGORIAS_OPINION.includes(categoria);
 
+/**
+ * Momentos: se ordenan por fecha de publicación, no por la fecha del momento (la foto).
+ * La publicación va marcada por el Código correlativo de la hoja (VOCES-MOM-004 → 001:
+ * el último publicado queda primero); en empate manda `pubDate` descendente.
+ */
+export function ordenMomentos<T extends { data: { codigoSheet?: string; pubDate: Date } }>(lista: T[]): T[] {
+  const consecutivo = (m: T) => Number(String(m.data.codigoSheet ?? '').match(/(\d+)\s*$/)?.[1] ?? 0);
+  return [...lista].sort(
+    (a, b) => consecutivo(b) - consecutivo(a) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+}
+
 /** Todas las notas, de la más reciente a la más antigua. */
 export async function getNotas(): Promise<Nota[]> {
   const notas = (await getCollection('noticias')) as unknown as Nota[];

@@ -154,9 +154,11 @@ const jsonLd = {
             dirección IP, fecha y hora de acceso, página solicitada, navegador y sistema operativo.
           </li>
           <li>
-            La ubicación geográfica aproximada: se usa solo si usted autoriza el permiso de
-            ubicación en su navegador para mostrar el clima del lugar; si no lo autoriza, el clima se
-            muestra para La Palma, Cundinamarca.
+            La ubicación geográfica aproximada: no se pide al entrar. Solo se solicita si usted pulsa
+            el botón «Ver mi clima» de la barra del reproductor y autoriza el permiso de ubicación en
+            su navegador, para mostrar el clima de su lugar (se envía a Open-Meteo para el pronóstico
+            y a BigDataCloud para el nombre del municipio); si no lo autoriza, el clima se muestra
+            para La Palma, Cundinamarca.
           </li>
           {GA_ID ? (
             <li>

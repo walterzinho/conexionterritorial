@@ -4,6 +4,9 @@
  * porque la barra es fija y sobrevive a la navegación (transition:persist).
  * Pide el clima en el navegador (Open-Meteo) con respaldo en La Palma, Cundinamarca:
  * temperatura, humedad, probabilidad de lluvia de esta hora y lugar.
+ * La ubicación del visitante NO se pide al entrar: por defecto se muestra La Palma y solo se
+ * solicita al navegador si la persona pulsa el botón «Ver mi clima» (allí sí aparece el permiso).
+ * Si ya lo concedió antes (climaUbi='si' y permiso granted), se refresca sola sin cartel.
  */
 const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' };
 ---
@@ -20,6 +23,15 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
     </span>
     <small data-clima-lugar>{FALLBACK.nombre}</small>
   </span>
+  <button
+    type="button"
+    class="vc-clima-ubi"
+    data-clima-ubi
+    aria-label="Ver el clima de mi ubicación"
+    title="Ver el clima de tu ubicación"
+  >
+    <span aria-hidden="true">📍</span><span class="vc-clima-ubi-txt">Ver mi clima</span>
+  </button>
 </div>
 
 <script>
@@ -45,6 +57,7 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
   };
 
   const TTL = 15 * 60 * 1000;
+  const UBI_KEY = 'climaUbi';
 
   function leerCache(): any | null {
     try {
@@ -124,39 +137,94 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
       }
     }
 
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      const b = caja.querySelector<HTMLButtonElement>('[data-clima-ubi]');
+      if (b) b.hidden = true;
+      return;
+    }
 
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          pintar(caja, await pedirClima(latitude, longitude));
-        } catch {
-          /* se queda el respaldo o el clima de La Palma */
-        }
-        try {
-          const r = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`
-          );
-          const d = await r.json();
-          const nombre = d.city || d.locality;
-          const el = caja.querySelector('[data-clima-lugar]');
-          if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
-        } catch {
-          /* el lugar se queda como está */
-        }
-      },
-      () => {
-        /* sin permiso: queda La Palma */
-      },
-      { timeout: 6000, maximumAge: 10 * 60 * 1000 }
-    );
+    // La ubicación ya no se pide sola al entrar: se ofrece con el botón «Ver mi clima».
+    const boton = caja.querySelector<HTMLButtonElement>('[data-clima-ubi]');
+    if (!boton) return;
+    const etiqueta = boton.querySelector<HTMLElement>('.vc-clima-ubi-txt');
+    const ponerTexto = (s: string) => {
+      if (etiqueta) etiqueta.textContent = s;
+    };
+
+    const pedirUbicacion = () => {
+      boton.disabled = true;
+      boton.dataset.estado = 'buscando';
+      ponerTexto('Buscando…');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            pintar(caja, await pedirClima(latitude, longitude));
+          } catch {
+            /* se queda La Palma */
+          }
+          try {
+            const r = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`
+            );
+            const d = await r.json();
+            const nombre = d.city || d.locality;
+            const el = caja.querySelector('[data-clima-lugar]');
+            if (nombre && el) el.textContent = d.principalSubdivision ? `${nombre}, ${d.principalSubdivision}` : nombre;
+          } catch {
+            /* el lugar se queda como está */
+          }
+          try {
+            localStorage.setItem(UBI_KEY, 'si');
+          } catch {
+            /* modo privado */
+          }
+          boton.dataset.estado = 'listo';
+          ponerTexto('Tu clima');
+          boton.title = 'Clima de tu ubicación · pulsa para actualizar';
+          boton.disabled = false;
+        },
+        (err) => {
+          boton.dataset.estado = 'error';
+          ponerTexto(err && err.code === 1 ? 'Permiso denegado' : 'No disponible');
+          if (err && err.code === 1) {
+            try {
+              localStorage.setItem(UBI_KEY, 'no');
+            } catch {
+              /* modo privado */
+            }
+          }
+          setTimeout(() => {
+            ponerTexto('Ver mi clima');
+            boton.dataset.estado = '';
+          }, 3500);
+          boton.disabled = false;
+        },
+        { timeout: 8000, maximumAge: 10 * 60 * 1000 }
+      );
+    };
+
+    boton.addEventListener('click', pedirUbicacion);
+
+    // Si ya lo había autorizado (climaUbi='si' y permiso granted), se refresca solo sin cartel.
+    try {
+      const perm = (navigator as any).permissions;
+      if (localStorage.getItem(UBI_KEY) === 'si' && perm && perm.query) {
+        perm.query({ name: 'geolocation' }).then((estado: any) => {
+          if (estado && estado.state === 'granted') pedirUbicacion();
+        });
+      }
+    } catch {
+      /* sin Permissions API: solo con el botón */
+    }
   }
 
   function iniciar() {
     document.querySelectorAll<HTMLElement>('[data-clima]').forEach((caja) => {
+      if (caja.dataset.iniciado === '1') return;
       const yaTiene = caja.querySelector('[data-clima-temp]')?.textContent?.includes('°');
       if (yaTiene) return;
+      caja.dataset.iniciado = '1';
       cargar(caja).catch(() => {});
     });
   }
@@ -211,6 +279,56 @@ const FALLBACK = { lat: 5.3576, lon: -74.3896, nombre: 'La Palma, Cundinamarca' 
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .vc-clima-ubi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: 0.1rem;
+    padding: 0.16rem 0.5rem;
+    border: 1px solid rgba(244, 208, 63, 0.55);
+    border-radius: 999px;
+    background: rgba(244, 208, 63, 0.14);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .vc-clima-ubi:hover,
+  .vc-clima-ubi:focus-visible {
+    background: rgba(244, 208, 63, 0.9);
+    border-color: #f4d03f;
+    color: #17202a;
+    outline: none;
+  }
+  .vc-clima-ubi:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+  .vc-clima-ubi[data-estado='listo'] {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .vc-clima-ubi[data-estado='error'] {
+    border-color: rgba(255, 130, 100, 0.8);
+    background: rgba(255, 130, 100, 0.15);
+  }
+  /* Entre 781 y 880 px la barra va justa (menú de botones + título): solo el pin. */
+  @media (min-width: 781px) and (max-width: 880px) {
+    .vc-clima-ubi-txt {
+      display: none;
+    }
+    .vc-clima-ubi {
+      padding: 0.16rem 0.34rem;
+    }
   }
   @media (max-width: 1100px) {
     .vc-clima-extras {

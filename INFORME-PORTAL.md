@@ -1078,3 +1078,18 @@ www.vocescampesinas.co». El portal no guarda ni transmite datos; el aviso legal
 - El botón «Enviar por WhatsApp» queda `aria-disabled="true"` hasta que haya al menos 3 caracteres; el
   enlace es un `<a>` que se actualiza con `input`, así que no lo bloquean los pop-ups y sin JS abre el chat
   sin texto. Probado en 1280 y 390 (sin desbordes; `formW` 290).
+
+### Clima: sin pedir ubicación al entrar, con botón «Ver mi clima» (27/12/2026)
+
+`ClimaBarra.astro` ya **no llama a `navigator.geolocation` al cargar**: la barra muestra siempre La
+Palma de Cundinamarca (5.3576, -74.3896) y ofrece un botón tipo píldora **«📍 Ver mi clima»** a la
+derecha del clima. Solo si el visitante lo pulsa se pide el permiso del navegador:
+- acepta → pinta el clima de sus coordenadas (Open-Meteo) y el municipio (BigDataCloud), guarda
+  `localStorage['climaUbi'] = 'si'` y el botón pasa a «Tu clima» (`data-estado="listo"`);
+- niega → «Permiso denegado» 3,5 s (`data-estado="error"`), `climaUbi = 'no'` y vuelve a «Ver mi clima»;
+- en cargas siguientes, con `climaUbi='si'` y `permissions.query({name:'geolocation'}) === 'granted'`,
+  se refresca sola sin cartel.
+Detalles: `dataset.iniciado` evita duplicar listeners (el script corre y luego `astro:page-load`);
+entre 781 y 880 px el botón queda solo con el pin (la barra va justa ahí); extras de humedad/lluvia
+siguen ocultos ≤1100. Aviso legal: la ubicación dice ahora que solo se pide al pulsar el botón y a
+dónde se envía. Medido sin desbordes en 1280/1150/1100/1000/900/800/780/600/420/390/360.

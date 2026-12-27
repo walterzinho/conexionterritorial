@@ -1,7 +1,7 @@
 ---
 title: "Apoyamos al Emprendimiento Local"
 description: "Apoyamos al emprendimiento local: micrófono abierto y mesa de mezclas para acompañar a quienes crean empresa en el territorio."
-pubDate: "2026-12-26T09:00:00-05:00"
+pubDate: "2025-07-05T09:00:00-05:00"
 lugar: ""
 credito: "Emisora Digital Voces Campesinas"
 heroImage: "/momentos/apoyamos-al-emprendimiento-local/apoyamos-al-emprendimiento-local.webp"

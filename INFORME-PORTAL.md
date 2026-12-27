@@ -1031,8 +1031,11 @@ debe volver al terminar.
   `.footer-grid` a `1.7fr 1.65fr 1fr 1fr`; alto del pie 637 → 429 px. La regla de dos columnas vive en el
   `<style>` de `Footer.astro` porque el `.footer-links` con scope de Astro le ganaba a `global.css`.
 - **Momento 4 publicado** (26/12/2026): «Apoyamos al Emprendimiento Local» (`VOCES-MOM-004`, fila 5 de la hoja
-  Momentos; la fila estaba vacía: se llenó por API con fecha 2026-12-26, descripción, crédito, etiquetas y
+  Momentos; la fila estaba vacía: se llenó por API con descripción, crédito, etiquetas y
   alt redactados a partir de la foto `Momentos 4.jpg` 4080×2296 → 1400×788, 129 KB; `lugar` quedó vacío).
+  Fecha corregida por el usuario el mismo día a **2025-07-05** (celda C5) y republicado con
+  `node scripts/publicar-momentos.mjs --fila 5 --forzar --aplicar`; con esa fecha la portada muestra como
+  grande el momento del 24 dic y quedan laterales Región Activa y Apoyamos….
   `npm run momentos:aplicar` marcó Publicado y `URL Portal`; build 128 páginas; la galería `/momentos/` pasa a
   4 fichas y la portada muestra la nueva como tarjeta grande. Los cuatro scripts que aún escribían
   `SITE_URL = https://portal.vocescampesinas.co` (`publicar`, `publicar-momentos`, `publicar-personajes`,

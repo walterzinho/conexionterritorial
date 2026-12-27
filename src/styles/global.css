@@ -640,7 +640,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 1.7fr 1.65fr 1fr 1fr;
   gap: 2rem;
   max-width: var(--max-width);
   margin: 0 auto;

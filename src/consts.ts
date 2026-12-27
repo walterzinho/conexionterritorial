@@ -11,14 +11,14 @@ export const CREDITOS = {
   copyright: (anio: number) =>
     `© ${anio} Voces Campesinas · Conexión Territorial. Todos los derechos reservados.`,
 };
-export const SITE_URL = 'https://portal.vocescampesinas.co';
+export const SITE_URL = 'https://www.vocescampesinas.co';
 export const STREAM_URL = 'https://emisora.vocescampesinas.co/listen/vocescampesinas/radio.mp3';
 /**
  * Google Analytics 4 (G-…). Vacío = el portal no carga ningún script de medición.
  * Con ID, Google Analytics SOLO se carga si la persona acepta el aviso de analítica
  * (clave `vc-analitica` en localStorage; ver AvisoAnalitica.astro y BaseLayout.astro).
  */
-export const GA_ID = '';
+export const GA_ID = 'G-EWTLB24TX1';
 
 /**
  * Analítica liviana propia (Umami en el VPS). Con `src` e `id` vacíos no se carga nada.
@@ -31,6 +31,17 @@ export const REDES: { nombre: string; url: string }[] = [];
 export const IMAGEN_MUSICA = '/programacion/musica.jpg';
 export const NOWPLAYING_API = 'https://emisora.vocescampesinas.co/api/nowplaying/vocescampesinas';
 export const SLOGAN_PRIMARY = 'El Campo Nos Une';
+
+/**
+ * Cabecera (masthead): las cuatro líneas de la marca, de arriba abajo.
+ * La 2 es la que destaca; la 4 es el crédito pequeño.
+ */
+export const MASTHEAD = {
+  linea1: 'Emisora Digital Voces Campesinas',
+  linea2: SITE_NOMBRE_COMPLETO,
+  linea3: SLOGAN_PORTAL,
+  linea4: 'Un proyecto de Voces Campesinas - Poporo Design',
+};
 export const SLOGAN_SECONDARY = 'La Emisora Digital del Campo Colombiano';
 
 // Datos de la emisión en curso (barra de escucha en vivo v1).

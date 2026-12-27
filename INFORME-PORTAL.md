@@ -1015,3 +1015,16 @@ debe volver al terminar.
   analítica» (borra la clave y recarga). Probado con un ID falso: sin aceptar no hay script ni `dataLayer`; al
   aceptar entran gtag, `page_view` y `escuchar`; al recargar no vuelve el aviso; al rechazar no se carga nada.
   Para encenderlo: pegar el `G-…` en `src/consts.ts` y `npm run build`.
+- **Producción: dominio, cabecera y pie** (26/12/2026): `SITE_URL`, `site` de `astro.config.mjs` y el
+  `Sitemap:` de `robots.txt` pasan a `https://www.vocescampesinas.co` (canonical comprobado). `GA_ID =
+  'G-EWTLB24TX1'` (la propiedad que ya medía el Google Sites de `www`: mismo flujo web → las visitas del
+  portal se suman a ese flujo; si se quiere medir aparte, crear un flujo de datos web nuevo en la misma
+  propiedad y cambiar el ID). Cabecera nueva: `public/logos/logo-principal.webp` (500×150, de
+  `imagenes-entrada/Logo Principal.png`; el PNG trae fondo blanco → pastilla blanca de 46 px, 40 px entre
+  991–1180, 36 px ≤990, 32 px ≤380) y `MASTHEAD` en `consts.ts` con las cuatro líneas (línea 2 =
+  `SITE_NOMBRE_COMPLETO`; la 4 es «Un proyecto de Voces Campesinas - Poporo Design»). Botones del menú con
+  padding 0.5×0.62 rem (0.42 rem y 0.8 rem entre 991–1180) y menú móvil desde ≤990 px; en móvil se ocultan
+  las líneas 1, 3 y 4 y la 2 va en dos líneas. Medido sin desbordes en 1280/1180/1050/991/990/390/360
+  (gap marca↔menú de 21 px a 991). Pie: «Secciones» en dos columnas (`.footer-links.cols-2`);
+  `.footer-grid` a `1.7fr 1.65fr 1fr 1fr`; alto del pie 637 → 429 px. La regla de dos columnas vive en el
+  `<style>` de `Footer.astro` porque el `.footer-links` con scope de Astro le ganaba a `global.css`.

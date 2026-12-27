@@ -6,7 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://portal.vocescampesinas.co',
+	site: 'https://www.vocescampesinas.co',
 	redirects: {
 		'/emisora': '/quienes-somos',
 		'/about': '/quienes-somos',

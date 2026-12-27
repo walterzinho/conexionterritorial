@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
 import { SITE_URL } from '../../consts';
 import { fechaLarga, srcsetDe, ordenMomentos } from '../../lib/posts';
 
@@ -32,6 +33,7 @@ const jsonLd = {
         Fotos propias de la emisora: visitas al estudio, actividades y eventos donde hemos estado.
         {momentos.length > 0 && ` ${momentos.length} ${momentos.length === 1 ? 'momento' : 'momentos'}.`}
       </p>
+      <Compartir url={`${SITE_URL}/momentos/`} title="Momentos" />
     </div>
   </div>
 

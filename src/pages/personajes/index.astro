@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
 import { SITE_URL } from '../../consts';
 import { srcsetDe } from '../../lib/posts';
 
@@ -35,6 +36,7 @@ const iniciales = (nombre: string) =>
         Historias de quienes trabajan, cantan, siembran y organizan la vida rural colombiana.
         {personajes.length > 0 && ` ${personajes.length} ${personajes.length === 1 ? 'ficha' : 'fichas'}.`}
       </p>
+      <Compartir url={`${SITE_URL}/personajes/`} title="Personajes" />
     </div>
   </div>
 

@@ -4,6 +4,7 @@ import NewsCard from '../../components/NewsCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
 import { CATEGORIES, colorDeCategoria, SITE_URL } from '../../consts';
 import { getNotas, aTarjeta } from '../../lib/posts';
 
@@ -36,6 +37,7 @@ const jsonLd = {
       <p class="kicker">Categoría</p>
       <h1>{cat.label}</h1>
       <p class="sub">{lista.length} {lista.length === 1 ? 'nota publicada' : 'notas publicadas'}</p>
+      <Compartir url={new URL(Astro.url.pathname, SITE_URL).href} title={cat.label} />
     </div>
   </div>
 

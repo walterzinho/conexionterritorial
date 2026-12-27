@@ -11,6 +11,7 @@ import PodcastHome from '../components/PodcastHome.astro';
 import VideosHome from '../components/VideosHome.astro';
 import IndicadoresMini from '../components/IndicadoresMini.astro';
 import BuscadorSidebar from '../components/BuscadorSidebar.astro';
+import Compartir from '../components/Compartir.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
 import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion, ordenMomentos } from '../lib/posts';
@@ -129,6 +130,7 @@ const jsonLd = {
       <a href="/noticias" class="bloque-link">Todas las noticias →</a>
     </div>
     <FeaturedPanel items={panel.map((n) => aTarjeta(n))} />
+    <Compartir url={`${SITE_URL}/`} title={`${SITE_TITLE} — Noticias del campo colombiano`} />
   </main>
 
   <section class="seccion-chips">

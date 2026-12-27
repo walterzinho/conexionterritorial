@@ -8,6 +8,7 @@
  * y src/data/videos.json (lo escribe scripts/publicar-videos.mjs desde la hoja «Videos»).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Compartir from '../../components/Compartir.astro';
 import { SITE_TITLE, SITE_URL } from '../../consts';
 import destacadosCfg from '../../data/destacados-podcast.json';
 import {
@@ -82,6 +83,7 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
       <p class="bib-intro">
         Los podcast de los magazines y los videos de la emisora, en un solo lugar.
       </p>
+      <Compartir url={`${SITE_URL}/biblioteca/`} title="Biblioteca audiovisual" />
       <nav class="bib-anclas" aria-label="Secciones de la biblioteca">
         <a href="#podcast">Podcast</a>
         <a href="#videos">Videos</a>

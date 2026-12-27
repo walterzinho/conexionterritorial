@@ -30,7 +30,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description || title} currentPath={`/momentos/${momento.id}/`} jsonLd={jsonLd} image={heroImage}>
+<BaseLayout title={title} description={description || title} currentPath={`/momentos/${momento.id}/`} jsonLd={jsonLd} image={heroImage} ogImage={heroImage ? `/og/momentos/${momento.id}.jpg` : undefined} ogAlt={heroAlt ?? title}>
   <div class="container layout-2col">
     <article>
       <p class="volver"><a href="/momentos">← Todos los momentos</a></p>

@@ -65,6 +65,8 @@ const jsonLd = {
   title={title}
   description={description || `${title}${oficio ? ` — ${oficio}` : ''}`}
   image={heroImage}
+  ogImage={heroImage ? `/og/personajes/${personaje.id}.jpg` : undefined}
+  ogAlt={heroAlt ?? title}
   currentPath={`/personajes/${personaje.id}/`}
   jsonLd={jsonLd}
 >

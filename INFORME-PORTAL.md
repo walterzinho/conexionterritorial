@@ -1093,3 +1093,27 @@ Detalles: `dataset.iniciado` evita duplicar listeners (el script corre y luego `
 entre 781 y 880 px el botón queda solo con el pin (la barra va justa ahí); extras de humedad/lluvia
 siguen ocultos ≤1100. Aviso legal: la ubicación dice ahora que solo se pide al pulsar el botón y a
 dónde se envía. Medido sin desbordes en 1280/1150/1100/1000/900/800/780/600/420/390/360.
+
+### Imágenes de compartir JPEG y botones «Compartir» en todas las secciones (27/12/2026)
+
+- **`scripts/og-imagenes.mjs`** (`npm run og`; también corre en `prebuild` antes de `astro build`): genera en
+  `public/og/` las tarjetas JPEG 1200×630 — `default.jpg` (tarjeta de marca: logo, «Noticias del campo
+  colombiano» y www.vocescampesinas.co sobre tinta con filetes ocres), `noticias/<slug>.jpg`,
+  `momentos/<slug>.jpg`, `personajes/<slug>.jpg` (recorte centrado de la foto héroe) y
+  `biblioteca/<slug>.jpg` (portada cuadrada del episodio sobre la misma portada desenfocada). Baja la
+  calidad (82→64) hasta quedar por debajo de 300 KB (lo que pide WhatsApp). 30 archivos, ~4,5 s; salta
+  los que ya están al día.
+- **`BaseLayout.astro`**: props nuevos `ogImage` y `ogAlt`; siempre emite `og:image` (JPEG 1200×630),
+  `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:image` y
+  `twitter:image:alt`; si la página no pasa `ogImage` va `/og/default.jpg`. La foto héroe WebP se sigue
+  precargando como LCP (`heroAbs`), ya separada del `og:image`.
+- **Fichas con imagen propia**: nota (`/og/noticias/<slug>.jpg`, alt = `heroAlt`), momento, personaje y
+  episodio de biblioteca (portada del episodio). La nota «El Niño en Colombia…» no trae `heroImage` en su
+  frontmatter → cae en la tarjeta de marca.
+- **`Compartir.astro`**: botón nuevo **X** (`x.com/intent/post?text=…&url=…`); el rótulo «Compartir» pasa a
+  blanco translúcido cuando está dentro de `.hero`/`.bib-hero` (antes gris sobre fondo oscuro).
+- **Botones «Compartir»** (WhatsApp, Facebook, X, copiar) ahora también en: portada, `/noticias/` (todas
+  las páginas), `/editorial/` y `/opinion/` (SeccionOpinion), `/momentos/`, `/personajes/`, `/biblioteca/`
+  y fichas de episodio (antes solo en notas, momentos y personajes).
+- Auditoría del build: 135 de 137 páginas con `og:image` de `/og/…` (las 2 restantes son las redirecciones
+  noindex `/about/` y `/emisora/`).

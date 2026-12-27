@@ -9,6 +9,8 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import Compartir from '../../components/Compartir.astro';
+import fs from 'node:fs';
 import { SITE_URL, SOCIAL } from '../../consts';
 import {
   getPodcast,
@@ -104,6 +106,8 @@ const jsonLd = {
   description={descripcionSeo}
   currentPath="/biblioteca/"
   image={imagenAbs}
+  ogImage={fs.existsSync(`public/og/biblioteca/${episodio.slug}.jpg`) ? `/og/biblioteca/${episodio.slug}.jpg` : undefined}
+  ogAlt={`Portada de ${episodio.programaNombre}`}
   jsonLd={jsonLd}
 >
   {programa?.feedUrl && (
@@ -150,6 +154,7 @@ const jsonLd = {
           </button>
           <a class="ep-enlace" href={SOCIAL.youtube} target="_blank" rel="noopener">Síguenos en YouTube ↗</a>
         </div>
+        <Compartir url={`${SITE_URL}/biblioteca/${episodio.slug}/`} title={episodio.titulo} />
       </div>
     </article>
 

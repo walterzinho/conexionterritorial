@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Publicidad from '../../components/Publicidad.astro';
+import Compartir from '../../components/Compartir.astro';
+import { SITE_URL } from '../../consts';
 import { getNotas, agruparPorAnioMes, urlNota } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -64,6 +66,7 @@ const href = (n: number) => (n === 1 ? '/archivo/' : `/archivo/${n}/`);
       <p class="kicker">Hemeroteca</p>
       <h1>Archivo de noticias</h1>
       <p class="sub">{totalNotas} notas · {totalAnios} {totalAnios === 1 ? 'año' : 'años'} de publicación</p>
+      <Compartir url={new URL(Astro.url.pathname, SITE_URL).href} title="Archivo de noticias" />
     </div>
   </div>
 

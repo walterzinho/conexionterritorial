@@ -1,7 +1,7 @@
 ---
 /**
  * Botones para compartir una nota: WhatsApp (donde está el público del campo),
- * Facebook y copiar el enlace. La URL debe llegar absoluta.
+ * Facebook, X y copiar el enlace. La URL debe llegar absoluta.
  */
 interface Props {
   url: string;
@@ -11,6 +11,7 @@ const { url, title } = Astro.props;
 const texto = encodeURIComponent(`${title} ${url}`);
 const wa = `https://wa.me/?text=${texto}`;
 const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+const x = `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 ---
 
 <div class="compartir" data-url={url}>
@@ -22,6 +23,10 @@ const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ur
   <a class="btn" href={fb} target="_blank" rel="noopener" aria-label="Compartir en Facebook">
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.1A22 22 0 0 0 15 4C12.6 4 11 5.4 11 8.4v2.4H8.3V14H11v8h2.5Z"/></svg>
     Facebook
+  </a>
+  <a class="btn" href={x} target="_blank" rel="noopener" aria-label="Compartir en X">
+    <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    X
   </a>
   <button class="btn btn-copiar" type="button" data-copiar>
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
@@ -74,6 +79,11 @@ const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ur
     letter-spacing: 0.06em;
     color: var(--gray-500);
     margin-right: 0.2rem;
+  }
+  /* En las cabeceras oscuras (héroes) la etiqueta tiene que leerse sobre el verde/tinta */
+  :global(.hero) .rotulo,
+  :global(.bib-hero) .rotulo {
+    color: rgba(255, 255, 255, 0.78);
   }
   .btn {
     display: inline-flex;

@@ -62,7 +62,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={title}
+  title={`Personajes · ${title}`}
   description={description || `${title}${oficio ? ` — ${oficio}` : ''}`}
   image={heroImage}
   ogImage={heroImage ? `/og/personajes/${personaje.id}.jpg` : undefined}
@@ -96,7 +96,7 @@ const jsonLd = {
 
       <div class="cuerpo"><Content /></div>
 
-      <Compartir url={url} title={title} />
+      <Compartir url={url} title={`Personajes · ${title}`} />
 
       {etiquetas.length > 0 && (
         <ul class="etiquetas">

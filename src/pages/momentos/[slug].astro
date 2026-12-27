@@ -30,7 +30,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description || title} currentPath={`/momentos/${momento.id}/`} jsonLd={jsonLd} image={heroImage} ogImage={heroImage ? `/og/momentos/${momento.id}.jpg` : undefined} ogAlt={heroAlt ?? title}>
+<BaseLayout title={`Momentos · ${title}`} description={description || title} currentPath={`/momentos/${momento.id}/`} jsonLd={jsonLd} image={heroImage} ogImage={heroImage ? `/og/momentos/${momento.id}.jpg` : undefined} ogAlt={heroAlt ?? title}>
   <div class="container layout-2col">
     <article>
       <p class="volver"><a href="/momentos">← Todos los momentos</a></p>
@@ -53,7 +53,7 @@ const jsonLd = {
       {description && <p class="entradilla">{description}</p>}
       <div class="cuerpo"><Content /></div>
 
-      <Compartir url={url} title={title} />
+      <Compartir url={url} title={`Momentos · ${title}`} />
 
       {etiquetas.length > 0 && (
         <ul class="etiquetas">

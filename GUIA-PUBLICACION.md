@@ -36,14 +36,18 @@ un nombre corto y distinto para cada nota. Entra a `C:\Users\WalterzinhoLenovo\c
 
 | Casilla | Quién la marca |
 |---|---|
-| `Aprobado Para Publicar` | **Redacción (tú)**, con un clic en la casilla. Ahí el sistema sabe que la fila autoriza su publicación |
+| `Aprobado Para Publicar` | **Redacción / Director**, con un clic en la casilla. Ahí el sistema sabe que la fila autoriza su publicación. **Es el interruptor** |
+| `Destacado` | **Director**: marca las notas que van a la franja de portada (5 cupos: solo las 5 marcadas con fecha más reciente) |
+| `Tipo de imagen` | **Redacción**: `Referencia` / `Propia` / `Oficial` / `Promoción` (decide el sello del pie de foto y los derechos de uso) |
 | `Publicado` | **El script**, solo. Se marca cuando la nota ya salió; no hace falta (ni conviene) tocarla a mano |
 | `URL Portal` | **El script**, al publicar. Es la dirección de la nota ya publicada |
+| `Generado` | **El radar**, informativo: no decide si se publica ni si no |
+| `Preparado`, `Publicitado` | **Fórmulas** de la pestaña `Difusión`: se calculan solas, no se tocan |
 
 En `Portal Noticias` las casillas de `Generado`, `Aprobado Para Publicar` y `Publicado` son de
-verificación (se marcan con clic). `Preparado` y `Publicitado` son fórmulas: se calculan solas
-según la pestaña `Difusión`. En `Momentos` las dos casillas (`Aprobado Para Publicar` y `Publicado`)
-funcionan igual.
+verificación (se marcan con clic). En `Momentos` las dos casillas (`Aprobado Para Publicar` y `Publicado`)
+funcionan igual. Si una nota ya tiene su `.md` pero la fila está sin marcar, el script la omite: qué hacer
+en cada caso está en 13.5.
 
 ## 2. Qué pasa después (con un comando)
 
@@ -104,7 +108,7 @@ npm run build               # 3. reconstruye y comprueba que compila (137 págin
 | Aviso | Qué pasó | Cómo se arregla |
 |---|---|---|
 | `URL Portal ya está llena` | Esa fila ya se publicó | Nada: la nota existe. Si hay que corregirla, se edita el `.md` |
-| `ya existe <slug>.md` | Otra fila o nota tiene ese slug | Cambiar el `Slug` en la hoja o corregir la nota existente |
+| `ya existe <slug>.md` | Ya hay una nota publicada con ese slug, aunque la fila esté sin marcar | Si es la misma nota: marcar `Publicado = TRUE` y `URL Portal` (o `npm run conciliar`). Si es otra nota: cambiar el `Slug` en la hoja. Si la fila reemplaza la nota: `node scripts/publicar.mjs --fila N --forzar --aplicar` (ver 13.5) |
 | `se parece NN % a la nota ya publicada` | El titular es muy parecido (≥62 %) a una nota viva | Si es la misma, marcar `Publicado = TRUE` y poner la URL; si es otra, cambiar el titular o usar `--forzar` |
 | `categoría «…» sin traducir` | La etiqueta de Categoría no está en la tabla de secciones | Avisar a desarrollo para agregarla a `src/data/categorias-sheet.json` |
 | `no se encontró imagenes-entrada/<archivo>` | El nombre de la foto no coincide | Revisar el nombre exacto en la columna `Imagen archivo` |
@@ -432,3 +436,182 @@ Son sugerencias: el feed ya es válido y el portal funciona igual.
 - YouTube Studio → Contenido → Podcasts → «Conectar con RSS feed» (Colombia está habilitada); también
   llega un código al correo del feed. YouTube no permite editar el audio después: si se re-sube al feed
   se usa «Re-upload from RSS feed».
+
+
+---
+
+## 13. Despliegue, acceso y verificación (para el equipo)
+
+### 13.1 Cómo llega un cambio al portal
+
+```
+PC (publicar:aplicar → npm run build → commit) → git push origin main → VPS: bash scripts/desplegar.sh → en línea
+```
+
+- El repo vive en GitHub (`walterzinho/conexionterritorial`, rama `main`). Es público para leer; para escribir
+  hace falta un token del Director (ver 13.4).
+- En el VPS (Contabo, `161.97.154.157`) el repo está en `/opt/vocescampesinas/portal`. `scripts/desplegar.sh`
+  hace: commitea lo que generaron los crons en `src/` y `public/` → `git fetch origin main` → `git rebase origin/main`
+  → `npm ci` solo si cambió `package-lock.json` → `npm run build`. El contenedor `portal-vc` sirve `dist/` en vivo:
+  al terminar el build, lo nuevo ya está en línea (no hay que subir archivos por FTP ni nada parecido).
+- **El VPS solo ve lo que esté en GitHub.** Un commit en el PC que no se empuja (`git push origin main`) no llega.
+  Y un push no se despliega solo: hay que correr `bash scripts/desplegar.sh` en el VPS.
+- **Lo que corre solo hoy** (cron `/etc/cron.d/portal-vc`, instalado el 27/12/2026; hora del VPS: América/Bogotá):
+
+  | hora | tarea | qué hace |
+  |---|---|---|
+  | 8:30 y 22:40 | `ciclo.sh indicadores` | loterías, baloto y mercados; si un dato cambió, corre `desplegar.sh`; si nada cambió, no reconstruye |
+  | 6:10 | `ciclo.sh precios` | revisa el boletín semanal SIPSA/DANE; si no hay boletín nuevo, no reescribe ni reconstruye |
+  | 6:30 | `ciclo.sh editorial` | **comentado en el archivo (no activo)**: publicará las filas aprobadas del Sheet cuando el Director lo active |
+  | 3:15 | `scripts/respaldo.sh` | **comentado en el archivo (no activo)**: respaldo diario |
+
+- **Publicar una nota o un cambio de código es siempre manual hoy**: `bash scripts/desplegar.sh` en el VPS.
+  Lo corre el Director (única persona con SSH). El cron de indicadores no recoge un push que no cambie `src/data`.
+- **Quién lo corre y cómo se avisa**: el Director; no hay notificación automática. Quien despliega pega en el
+  grupo del equipo la línea que imprime el script (`build OK: 138 páginas · commit <hash> · fecha`) y el enlace
+  de la nota; si falla, la línea de ERROR y las últimas líneas de `logs/build.log`. El resto del equipo confirma
+  en línea con 13.3.
+- Qué puede fallar: `ERROR: conflicto al rebasar contra origin/main` → el mismo archivo se tocó en el VPS y en
+  GitHub; el script aborta el rebase y se resuelve a mano. `ERROR: el build falló` → error al compilar (ver
+  `logs/build.log`). `ERROR: git fetch origin/main falló` → red o GitHub.
+- Si otra sesión o agente trabaja en la misma carpeta del PC: antes de commitear, `git status` y `git log --oneline -3`;
+  si HEAD retrocedió o faltan archivos, `git fetch origin main && git reset --hard origin/main` recupera (lo que no
+  esté empujado se pierde).
+
+### 13.2 Acceso al VPS
+
+- El SSH al VPS es solo del Director: `ssh root@161.97.154.157` entra con llave privada en su PC (no hay contraseña
+  compartida). Desde otro equipo el mismo comando responde **`Permission denied`**: es lo esperado, no es un daño
+  del servidor. No insistir con contraseñas ni repartir la llave.
+- El equipo editorial no necesita SSH: publica desde el PC (sección 2) y verifica desde su navegador o con `curl`
+  (13.3). Cualquier cosa que exija correr algo en el VPS (desplegar, activar el cron, subir la llave de Google) se
+  le pide al Director. El asistente de IA tampoco entra al VPS: da los comandos para que el Director los corra.
+
+### 13.3 Comprobar que un cambio quedó en línea (sin SSH y sin depender del DNS)
+
+Desde cualquier PC, con `curl` (Git Bash en Windows, o la consola de Linux/macOS):
+
+```bash
+# 1) la portada responde
+curl -sI --resolve www.vocescampesinas.co:443:161.97.154.157 https://www.vocescampesinas.co/ | head -3
+#    esperado: HTTP/1.1 200 OK (o HTTP/2 200)
+
+# 2) la nota concreta: la URL es /AAAA/MM/DD/<slug>/ con la Fecha del Sheet
+curl -s --resolve www.vocescampesinas.co:443:161.97.154.157 "https://www.vocescampesinas.co/2026/12/27/<slug>/" \
+  | grep -o '<title>[^<]*</title>'
+#    esperado: <title>El titular de la nota — Conexión Territorial</title>
+
+# 3) la tarjeta de compartir (og:image tiene que ser absoluta)
+curl -s --resolve www.vocescampesinas.co:443:161.97.154.157 "https://www.vocescampesinas.co/2026/12/27/<slug>/" \
+  | grep -o '<meta property="og:image"[^>]*>'
+```
+
+`--resolve www.vocescampesinas.co:443:161.97.154.157` le dice a curl «ese dominio es esa IP»: se salta el DNS y
+prueba directo el servidor del portal. Si el DNS ya responde bien, `curl -s https://www.vocescampesinas.co/<ruta>/`
+sirve igual. En el navegador: abrir la URL y recargar con Ctrl+F5 si no aparece.
+
+Si no se ve el cambio, en este orden: 1) ¿está en `origin/main`? (`git fetch && git log origin/main --oneline -2`);
+2) ¿se corrió `bash scripts/desplegar.sh` en el VPS después de subirlo?; 3) recarga forzada; 4) log del despliegue.
+
+**En el VPS (si tienes acceso)**, los logs:
+
+```bash
+tail -n 20 /opt/vocescampesinas/portal/logs/despliegue.log
+#   ... npm run build ...
+#   build OK: 138 páginas · commit cfc6f58 · 2026-12-27 20:29:22   ← lo que está en línea
+#   == fin del despliegue ==
+cat /opt/vocescampesinas/portal/logs/ultimo-commit     # hash desplegado
+tail -n 20 /opt/vocescampesinas/portal/logs/build.log   # solo si algo falló
+tail -n 20 /opt/vocescampesinas/portal/logs/cron.log    # corridas del cron
+tail -n 20 /opt/vocescampesinas/portal/logs/ciclo.log   # ok / sin cambios / FALLO de cada tarea
+```
+
+Qué mirar en el log del build: `build OK: N páginas · commit <hash> · fecha` = el build salió y ese commit es el
+que está en línea (compáralo con `git ls-remote origin main` o `git log --oneline -1` del PC para saber si es el
+que esperabas; `138 páginas` es el conteo de archivos `index.html` en `dist/`). Si dice `ERROR`, la causa está en
+las líneas previas y en `logs/build.log`.
+
+### 13.4 Subir cambios desde el PC: `git push` sin `gh`
+
+GitHub CLI (`gh`) no hace falta: el push va por HTTPS con usuario + **token personal** (no la contraseña de la
+cuenta de GitHub). En la máquina del Director el token está guardado en el Administrador de credenciales de
+Windows; las otras máquinas no traen credencial guardada.
+
+```bash
+# en el PC, después de publicar y de comprobar el build
+git status                       # que solo aparezcan los archivos que tocaste
+git add src/content/noticias/<slug>.md public/noticias/<slug>/ src/data/taxonomias.json
+git commit -m "contenido: <slug>"
+git push origin main             # si pide usuario y contraseña: usuario walterzinho · contraseña = el token
+```
+
+- Si `git push origin main` pide credenciales: usuario `walterzinho`; contraseña: el **token** (fine-grained, con
+  permiso sobre ese repo). La contraseña normal de la cuenta no sirve. El token lo entrega el Director; no se
+  pega en el chat ni en archivos del repo.
+- Guardarlo una vez para no volver a escribirlo (en la consola del PC, con `$TOKEN` leído de un archivo o del
+  portapapeles, sin dejarlo en el chat):
+
+```bash
+printf 'protocol=https\nhost=github.com\nusername=walterzinho\npassword=%s\n' "$TOKEN" | git credential-manager store
+```
+
+- Si el push pide usuario y contraseña y no se tiene el token a mano: pedirle al Director que empuje el commit y
+  despliegue; el trabajo hecho queda a salvo en la copia local.
+- En esta máquina no forzar `git config --local credential.helper manager` (cuelga los comandos): si el push se
+  queda colgado, Ctrl+C y usar la forma puntual, leyendo el token guardado sin imprimirlo:
+
+```bash
+T=$(printf 'protocol=https\nhost=github.com\n\n' | git credential-manager get | sed -n 's/^password=//p' | tr -d '\r\n')
+git -c credential.helper= push "https://x-access-token:${T}@github.com/walterzinho/conexionterritorial.git" main
+```
+
+### 13.5 El orden con el libro (la hoja): quién marca qué y cuándo
+
+1. **Redacción** llena la fila: título, slug, extracto, contenido, categoría, etiquetas, imagen, tipo de imagen y alt.
+2. **Director**: marca `Aprobado Para Publicar` (el interruptor real) y, si la nota va a la franja de portada,
+   marca `Destacado`. La franja tiene 5 cupos: solo entran las 5 notas marcadas con fecha más reciente; si se
+   marcan más, las viejas bajan a «Últimas noticias».
+3. **Foto**: el archivo, con el nombre exacto que dice `Imagen archivo`, en `imagenes-entrada/` del PC.
+4. **Script** (`npm run publicar:aplicar`): escribe `src/content/noticias/<slug>.md`, optimiza la foto a
+   `public/noticias/<slug>/`, marca `Publicado = TRUE` y llena `URL Portal`, y actualiza las secciones
+   (`taxonomias.json`). `Generado`, `Preparado` y `Publicitado` no deciden nada: `Generado` es informativo (radar)
+   y las otras dos son fórmulas de la pestaña `Difusión`.
+5. **Despliegue** (13.1) y verificación (13.3).
+
+Que se haga en el PC o en el VPS no cambia quién marca: `Publicado` y `URL Portal` los escribe siempre el script;
+no marcarlos a mano (el script los usa para no duplicar).
+
+**Cuando el `.md` ya existe pero la fila está sin marcar**: `npm run publicar` la omite con el aviso
+`ya existe <slug>.md` (segunda compuerta) y no toca nada. Hay tres casos y uno es el que aplica:
+
+- **La nota ya está en línea** (es la misma, publicada antes a mano o desde el WordPress): poner en la fila
+  `Publicado = TRUE` y la dirección real en `URL Portal`; o correr `npm run conciliar` y, si falta, `node
+  scripts/conciliar-sheet.mjs --escribir`, que agrega las filas que faltan ya marcadas. Así la fila deja de saltar.
+- **Es otra nota que se quedó con el mismo slug**: cambiar `Slug` en la hoja por uno distinto y volver a correr
+  `npm run publicar:aplicar`.
+- **La fila corrige o reemplaza a la nota existente**: `node scripts/publicar.mjs --fila N --forzar --aplicar`
+  reescribe el `.md` entero desde la fila (lo que se haya editado a mano en el `.md` se pierde).
+
+Otras compuertas que también omiten la fila (la simulación lo dice con esas palabras; arreglos en la tabla de la
+sección 3): `URL Portal` ya llena (ya se publicó) y titular ≥62 % parecido a una nota publicada (posible duplicado).
+
+### 13.6 Poner o cambiar la portada de una nota ya publicada
+
+La foto no se guarda con su nombre original: el script la convierte a `public/noticias/<slug>/<slug>.webp` (más
+variantes `-900` y `-480`). Procedimiento exacto:
+
+1. Copiar la foto en `imagenes-entrada/` con el **nombre exacto de la columna `Imagen archivo`** de esa fila (es
+   lo que el script busca; si la celda está vacía, usa `<slug>.jpg`). Si reemplazas una foto existente, usa el
+   mismo nombre que tenía.
+2. Mirar qué haría: `npm run imagenes` (simulación: qué nota tomaría qué archivo y cuáles se quedan sin foto).
+3. Aplicar: `npm run imagenes:aplicar` → copia y optimiza la foto (máx. 1400 px de ancho, WebP q82; si es
+   vertical o cuadrada se monta en un lienzo 16:9 con los lados desenfocados, no se recorta), actualiza `heroImage`
+   en `src/content/noticias/<slug>.md` y quita la dependencia vieja de `wp-content/uploads` (`descargaImage`).
+4. `npm run build`, subir (13.4) y desplegar en el VPS (13.1). La tarjeta de Facebook/WhatsApp se regenera sola en
+   el build (`public/og/noticias/<slug>.jpg`).
+5. Si la nota ya tenía foto local y solo cambiaste el archivo: `node scripts/localizar-imagenes.mjs --todas --aplicar`
+   regenera también las que ya son locales (sin `--todas`, las salta).
+
+Cómo encuentra la fila: por `slug`, si no por el final de `URL Portal` y si no por título parecido (≥40 %); de esa
+fila toma `Imagen archivo`. Nombres con mayúsculas, espacios o guiones distintos se toleran (`Tejo Juego.jpg` =
+`Tejo-Juego.jpg`). Una ruta absoluta en la celda no sirve: `Imagen archivo` debe tener **solo el nombre del archivo**.

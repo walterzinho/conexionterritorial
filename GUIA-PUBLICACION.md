@@ -604,13 +604,15 @@ variantes `-900` y `-480`). Procedimiento exacto:
    lo que el script busca; si la celda está vacía, usa `<slug>.jpg`). Si reemplazas una foto existente, usa el
    mismo nombre que tenía.
 2. Mirar qué haría: `npm run imagenes` (simulación: qué nota tomaría qué archivo y cuáles se quedan sin foto).
-3. Aplicar: `npm run imagenes:aplicar` → copia y optimiza la foto (máx. 1400 px de ancho, WebP q82; si es
-   vertical o cuadrada se monta en un lienzo 16:9 con los lados desenfocados, no se recorta), actualiza `heroImage`
-   en `src/content/noticias/<slug>.md` y quita la dependencia vieja de `wp-content/uploads` (`descargaImage`).
+   **Sin `--todas` el script salta las notas que ya tienen foto local** (caso típico: reemplazar la foto de una
+   nota ya publicada): para esas se simula con `node scripts/localizar-imagenes.mjs --todas` y se aplica con
+   `--todas --aplicar`.
+3. Aplicar: `npm run imagenes:aplicar` (o `node scripts/localizar-imagenes.mjs --todas --aplicar` si la nota ya
+   tenía foto local) → copia y optimiza la foto (máx. 1400 px de ancho, WebP q82; si es vertical o cuadrada se
+   monta en un lienzo 16:9 con los lados desenfocados, no se recorta), actualiza `heroImage` en
+   `src/content/noticias/<slug>.md` y quita la dependencia vieja de `wp-content/uploads` (`descargaImage`).
 4. `npm run build`, subir (13.4) y desplegar en el VPS (13.1). La tarjeta de Facebook/WhatsApp se regenera sola en
    el build (`public/og/noticias/<slug>.jpg`).
-5. Si la nota ya tenía foto local y solo cambiaste el archivo: `node scripts/localizar-imagenes.mjs --todas --aplicar`
-   regenera también las que ya son locales (sin `--todas`, las salta).
 
 Cómo encuentra la fila: por `slug`, si no por el final de `URL Portal` y si no por título parecido (≥40 %); de esa
 fila toma `Imagen archivo`. Nombres con mayúsculas, espacios o guiones distintos se toleran (`Tejo Juego.jpg` =

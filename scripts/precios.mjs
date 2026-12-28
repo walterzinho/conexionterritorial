@@ -125,4 +125,3 @@ for (const i of items) {
   const flecha = i.tendencia === 'sube' ? '▲' : i.tendencia === 'baja' ? '▼' : '=';
   console.log(`  · ${i.producto.padEnd(24)} ${i.valor.padStart(10)}/${i.unidad}  (${i.minimo} – ${i.maximo}, ${i.plazas} plazas) ${flecha}`);
 }
-console.log('escrito en src/data/precios.json');

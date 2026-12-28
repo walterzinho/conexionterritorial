@@ -8,8 +8,8 @@
  * Uso:  node scripts/loteria.mjs
  * Pensado para correr a diario a media mañana, cuando ya están los sorteos de ayer.
  */
-import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { escribirSiCambio } from './lib/salida.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const OUT = join(ROOT, 'src', 'data', 'loteria.json');
@@ -164,11 +164,10 @@ for (const i of items.slice(0, 6)) {
 
 const salida = {
   _nota: 'Resultados de loterías. Generado por scripts/loteria.mjs.',
-  actualizado: new Date().toISOString(),
   fecha: items[0].fecha ?? null,
   total: items.length,
   items,
 };
 
-await writeFile(OUT, JSON.stringify(salida, null, 2) + '\n', 'utf8');
-console.log(`\n${items.length} sorteos escritos en src/data/loteria.json`);
+const cambio = escribirSiCambio(OUT, salida);
+console.log(`\n${items.length} sorteos: ${cambio ? 'escritos en' : 'sin cambios, no se toca'} src/data/loteria.json`);

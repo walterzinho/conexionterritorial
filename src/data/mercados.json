@@ -1,6 +1,5 @@
 {
   "_nota": "Dólar, euro, oro, plata y bitcoin. Generado por scripts/mercados.mjs con datos de Yahoo Finance.",
-  "actualizado": "2026-12-14T19:03:26.861Z",
   "fuente": "Yahoo Finance",
   "items": [
     {
@@ -9,8 +8,8 @@
       "unidad": "1 USD",
       "moneda": "USD",
       "precio": 1,
-      "cop": 3509,
-      "variacion": 0.2
+      "cop": 3381.76,
+      "variacion": -1.89
     },
     {
       "id": "euro",
@@ -18,35 +17,36 @@
       "unidad": "1 EUR",
       "moneda": "EUR",
       "precio": 1,
-      "cop": 3264.79,
-      "variacion": -1.13
+      "cop": 3159.64,
+      "variacion": -0.04
     },
     {
       "id": "oro",
       "nombre": "Oro",
       "unidad": "onza troy",
       "moneda": "USD",
-      "precio": 3691.1,
-      "cop": 12952070,
-      "variacion": -2.91
+      "precio": 3639.5,
+      "cop": 12307916,
+      "variacion": 0.1
     },
     {
       "id": "plata",
       "nombre": "Plata",
       "unidad": "onza troy",
       "moneda": "USD",
-      "precio": 42.21,
-      "cop": 148097,
-      "variacion": -7.17
+      "precio": 42.71,
+      "cop": 144418,
+      "variacion": 1.86
     },
     {
       "id": "bitcoin",
       "nombre": "Bitcoin",
       "unidad": "1 BTC",
       "moneda": "USD",
-      "precio": 46686.94,
-      "cop": 163824472,
-      "variacion": -0.4
+      "precio": 49083.63,
+      "cop": 165989057,
+      "variacion": -0.21
     }
-  ]
+  ],
+  "actualizado": "2026-12-28T00:06:50.911Z"
 }

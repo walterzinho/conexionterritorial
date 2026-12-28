@@ -8,7 +8,7 @@
  * así que basta con pedirlas y leer las balotas por su clase CSS.
  * Escribe src/data/baloto.json.
  */
-import { writeFile } from 'node:fs/promises';
+import { escribirSiCambio } from './lib/salida.mjs';
 
 const SALIDA = new URL('../src/data/baloto.json', import.meta.url);
 const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' };
@@ -97,11 +97,11 @@ if (!juegos.length) {
 
 const datos = {
   _nota: 'Baloto, Revancha, MiLoto y ColorLOTO. Generado por scripts/baloto.mjs desde baloto.com.',
-  actualizado: new Date().toISOString(),
   juegos,
 };
 
-await writeFile(SALIDA, `${JSON.stringify(datos, null, 2)}\n`, 'utf8');
+const cambio = escribirSiCambio(SALIDA, datos);
+console.log(cambio ? 'baloto.json actualizado' : 'baloto.json sin cambios, no se toca');
 
 for (const j of juegos) {
   const numeros = j.colores ? j.colores.map((c) => `${c.color[0].toUpperCase()}${c.valor}`).join(' ') : j.numeros.join(' ');

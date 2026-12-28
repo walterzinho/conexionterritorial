@@ -9,7 +9,7 @@
  * src/data/precios.json. La tabla del portal muestra una selección de productos.
  */
 import XLSX from 'xlsx';
-import { writeFile } from 'node:fs/promises';
+import { escribirSiCambio } from './lib/salida.mjs';
 
 const SALIDA = new URL('../src/data/precios.json', import.meta.url);
 const PAGINA =
@@ -114,11 +114,11 @@ const datos = {
   semana: semana || null,
   fuente: 'SIPSA/DANE, boletín semanal de precios mayoristas',
   boletin: `${BASE}/files/operaciones/SIPSA/${boletines[0] ?? ''}`,
-  actualizado: new Date().toISOString(),
   items,
 };
 
-await writeFile(SALIDA, `${JSON.stringify(datos, null, 2)}\n`, 'utf8');
+const cambio = escribirSiCambio(SALIDA, datos);
+console.log(cambio ? 'precios.json actualizado' : 'precios.json sin cambios (mismo boletín), no se toca');
 
 console.log(`Semana: ${datos.semana ?? 'sin corte'} · ${items.length} productos`);
 for (const i of items) {

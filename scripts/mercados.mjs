@@ -8,7 +8,7 @@
  * internacional, el equivalente en pesos colombianos y la variación frente al cierre
  * anterior. Escribe src/data/mercados.json.
  */
-import { writeFile } from 'node:fs/promises';
+import { escribirSiCambio } from './lib/salida.mjs';
 
 const SALIDA = new URL('../src/data/mercados.json', import.meta.url);
 const UA = {
@@ -102,12 +102,14 @@ if (cot.bitcoin) {
 
 const datos = {
   _nota: 'Dólar, euro, oro, plata y bitcoin. Generado por scripts/mercados.mjs con datos de Yahoo Finance.',
-  actualizado: new Date().toISOString(),
   fuente: 'Yahoo Finance',
   items,
 };
 
-await writeFile(SALIDA, `${JSON.stringify(datos, null, 2)}\n`, 'utf8');
+// Las cotizaciones fluctúan en vivo (bitcoin se mueve centavos entre dos consultas):
+// con 0.01 % de tolerancia evitamos commits por ruido y solo se escribe si hay cambio real.
+const cambio = escribirSiCambio(SALIDA, datos, { tolerancia: 0.0001 });
+console.log(cambio ? 'mercados.json actualizado' : 'mercados.json sin cambios, no se toca');
 
 const fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 for (const i of items) {

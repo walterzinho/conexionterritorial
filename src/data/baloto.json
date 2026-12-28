@@ -1,77 +1,77 @@
 {
   "_nota": "Baloto, Revancha, MiLoto y ColorLOTO. Generado por scripts/baloto.mjs desde baloto.com.",
-  "actualizado": "2026-12-14T18:50:37.630Z",
   "juegos": [
     {
       "juego": "Baloto",
-      "sorteo": "2747",
-      "fecha": "2026-12-12",
+      "sorteo": "2753",
+      "fecha": "2026-12-26",
       "numeros": [
-        "12",
-        "13",
-        "22",
-        "29",
-        "42"
+        "03",
+        "08",
+        "36",
+        "37",
+        "38"
       ],
       "extraEtiqueta": "Superbalota",
-      "extra": "10"
+      "extra": "06"
     },
     {
       "juego": "Revancha",
-      "sorteo": "2747",
-      "fecha": "2026-12-12",
+      "sorteo": "2753",
+      "fecha": "2026-12-26",
       "numeros": [
-        "11",
-        "14",
         "17",
-        "23",
-        "33"
+        "25",
+        "28",
+        "39",
+        "42"
       ],
       "extraEtiqueta": "Superbalota",
-      "extra": "04"
+      "extra": "03"
     },
     {
       "juego": "MiLoto",
-      "sorteo": "657",
-      "fecha": "2026-12-11",
+      "sorteo": "665",
+      "fecha": "2026-12-25",
       "numeros": [
-        "04",
-        "06",
-        "10",
-        "34",
-        "36"
+        "15",
+        "24",
+        "29",
+        "30",
+        "33"
       ]
     },
     {
       "juego": "ColorLOTO",
-      "sorteo": "243",
-      "fecha": "2026-12-10",
+      "sorteo": "247",
+      "fecha": "2026-12-24",
       "colores": [
         {
           "color": "yellow",
-          "valor": "6"
-        },
-        {
-          "color": "blue",
-          "valor": "6"
-        },
-        {
-          "color": "red",
-          "valor": "3"
-        },
-        {
-          "color": "white",
           "valor": "4"
         },
         {
-          "color": "white",
+          "color": "yellow",
+          "valor": "7"
+        },
+        {
+          "color": "red",
+          "valor": "1"
+        },
+        {
+          "color": "green",
           "valor": "6"
         },
         {
-          "color": "black",
-          "valor": "7"
+          "color": "white",
+          "valor": "1"
+        },
+        {
+          "color": "white",
+          "valor": "6"
         }
       ]
     }
-  ]
+  ],
+  "actualizado": "2026-12-28T00:06:22.169Z"
 }

@@ -1,20 +1,19 @@
 # Portal Conexión Territorial (Voces Campesinas) — tareas automáticas del VPS.
+# Por ahora SOLO los indicadores (loterías, baloto, mercados) y precios del campo.
+# Lo editorial y el respaldo automático quedan comentados más abajo: se activan quitando el "#".
 #
 # Instalación (como root):
+#   mkdir -p /opt/vocescampesinas/portal/logs
 #   cp deploy/cron-portal-vc /etc/cron.d/portal-vc && chmod 644 /etc/cron.d/portal-vc
 # La hora del servidor debe ser America/Bogota (comprobar con `timedatectl`).
 # Logs: /opt/vocescampesinas/portal/logs/cron.log, ciclo.log, tareas.log, despliegue.log
 #
-# Requisitos: repo en /opt/vocescampesinas/portal (rama main), Node ≥ 22 y la llave de
-# servicio de Google en /opt/vocescampesinas/credenciales/service_account.json (chmod 600).
+# Requisitos: repo en /opt/vocescampesinas/portal (rama main) y Node ≥ 22.
+# (La llave de Google solo hace falta para lo editorial y el volcado de la hoja.)
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 GOOGLE_APPLICATION_CREDENTIALS=/opt/vocescampesinas/credenciales/service_account.json
 PORTAL_REPO=/opt/vocescampesinas/portal
-
-# Editorial 6:30 — publica lo aprobado en la hoja + momentos, personajes, videos, podcast;
-# reconstruye el portal solo si hubo cambios en src/ o public/.
-30 6 * * * root cd /opt/vocescampesinas/portal && mkdir -p logs && bash scripts/ciclo.sh editorial >> logs/cron.log 2>&1
 
 # Indicadores 8:30 y 22:40 — loterías, baloto y mercados (los sorteos son de noche;
 # a las 22:40 ya cerró Wall Street y quedan también los sorteos del día).
@@ -25,5 +24,10 @@ PORTAL_REPO=/opt/vocescampesinas/portal
 # (o no cambió ningún precio) los scripts no reescriben y no se reconstruye.
 10 6 * * * root cd /opt/vocescampesinas/portal && mkdir -p logs && bash scripts/ciclo.sh precios >> logs/cron.log 2>&1
 
+# --- Cuando quieras activarlos, quita el "#" de estas dos líneas ---
+# Editorial 6:30 — publica lo aprobado en la hoja + momentos, personajes, videos, podcast
+# (necesita la llave de Google en /opt/vocescampesinas/credenciales/service_account.json).
+#30 6 * * * root cd /opt/vocescampesinas/portal && mkdir -p logs && bash scripts/ciclo.sh editorial >> logs/cron.log 2>&1
+#
 # Respaldo 3:15 — contenido (src/ + public/) + volcado de la hoja; rotación de 30 días.
-15 3 * * * root cd /opt/vocescampesinas/portal && mkdir -p logs && bash scripts/respaldo.sh >> logs/cron.log 2>&1
+#15 3 * * * root cd /opt/vocescampesinas/portal && mkdir -p logs && bash scripts/respaldo.sh >> logs/cron.log 2>&1

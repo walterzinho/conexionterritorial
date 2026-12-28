@@ -1127,12 +1127,13 @@ dónde se envía. Medido sin desbordes en 1280/1150/1100/1000/900/800/780/600/42
   hay novedad. `mercados.mjs` usa una tolerancia relativa del 0,01 % porque las cotizaciones (bitcoin en
   Yahoo) fluctúan centavos entre dos consultas seguidas. Comprobado: 2.ª corrida de cada uno =
   «sin cambios» (mercados, baloto, lotería) y precios solo escribió al aparecer boletín nuevo.
-- **`deploy/cron-portal-vc`** (se copia a `/etc/cron.d/portal-vc`, `chmod 644`):
-  - 6:30 diario · `ciclo.sh editorial` (publica lo aprobado en la hoja, momentos, personajes, videos,
-    aliados, equipo, destacados, podcast y portadas; reconstruye solo si cambió algo)
-  - 8:30 y 22:40 diario · `ciclo.sh indicadores` (lotería, baloto, mercados)
-  - 6:10 diario · `ciclo.sh precios` (revisa el boletín SIPSA/DANE; no reescribe si no cambia)
-  - 3:15 diario · `scripts/respaldo.sh` (respaldo + volcado de la hoja, rotación 30 días)
+- **`deploy/cron-portal-vc`** (se copia a `/etc/cron.d/portal-vc`, `chmod 644`). Por ahora ACTIVAS solo
+  las tareas de datos; lo editorial y el respaldo van comentados en el archivo para activarlos después
+  quitando el `#` (el editorial necesita la llave de Google en /opt/vocescampesinas/credenciales):
+  - 8:30 y 22:40 diario · `ciclo.sh indicadores` (lotería, baloto, mercados) ← activa
+  - 6:10 diario · `ciclo.sh precios` (revisa el boletín SIPSA/DANE; no reescribe si no cambia) ← activa
+  - 6:30 diario · `ciclo.sh editorial` (hoja aprobada, momentos, personajes, videos, podcast…) ← comentada
+  - 3:15 diario · `scripts/respaldo.sh` (respaldo + volcado de la hoja, rotación 30 días) ← comentada
   - exporta `GOOGLE_APPLICATION_CREDENTIALS=/opt/vocescampesinas/credenciales/service_account.json`
     (requisito para `editorial` y el volcado de la hoja) y `PORTAL_REPO`.
 - Los commits que genera el cron **se quedan locales en el VPS** (`desplegar.sh` no hace push); el

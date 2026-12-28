@@ -51,7 +51,7 @@ funcionan igual.
 cd ~/conexionterritorial
 npm run publicar            # simulación: dice qué publicaría y qué bloquea, no escribe nada
 npm run publicar:aplicar    # publica de verdad
-npm run build               # reconstruye el sitio (89 páginas, ~5 s)
+npm run build               # reconstruye el sitio (137 páginas, ~6 s)
 ```
 
 `publicar:aplicar` toma las filas con `Aprobado Para Publicar = TRUE` que aún no estén publicadas y:
@@ -64,6 +64,40 @@ npm run build               # reconstruye el sitio (89 páginas, ~5 s)
 5. Avisa por pantalla si una fila se omitió y por qué.
 
 Después, para verlo: `npx astro preview --port 4321` y abrir `http://localhost:4321`.
+
+### Después de conciliar: publicar lo nuevo o lo que quedó atrasado (receta corta)
+
+**Una vez, para cuadrar la hoja con lo ya publicado** (notas que están en el portal y no tienen fila):
+
+```bash
+npm run conciliar                              # lista qué falta por conciliar, no escribe
+node scripts/conciliar-sheet.mjs --escribir    # agrega esas filas con Aprobado, Publicado y URL Portal llenos
+```
+
+Esas filas entran ya marcadas, así que el publicador las salta: la conciliación nunca republica ni
+cambia una URL viva.
+
+**Para publicar lo nuevo o lo pendiente** (en el PC, `cd ~/conexionterritorial`):
+
+```bash
+npm run publicar            # 1. simulación: fila por fila qué publicaría y los "Avisos:"
+npm run publicar:aplicar    # 2. publica todas las filas con Aprobado=TRUE y Publicado≠TRUE
+npm run build               # 3. reconstruye y comprueba que compila (137 páginas)
+```
+
+- Revisar la simulación antes de aplicar: cada fila debe traer `imagen: /noticias/<slug>/…webp` y
+  ningún aviso (la tabla de la sección 3 dice cómo arreglar cada aviso).
+- **Una sola fila**: `node scripts/publicar.mjs --fila 39` (simulación) y luego
+  `node scripts/publicar.mjs --fila 39 --aplicar`. Ojo: `--fila` se salta la casilla
+  `Aprobado Para Publicar` (filtra solo por número de fila); para el uso normal, `publicar:aplicar`.
+- `publicar:aplicar` escribe `src/content/noticias/<slug>.md`, optimiza la foto a
+  `public/noticias/<slug>/`, marca `Publicado` + `URL Portal` y actualiza las categorías (`taxonomias.json`).
+- **Para subir**: commit y push de esos tres (`src/content/noticias/<slug>.md`,
+  `public/noticias/<slug>/`, `src/data/taxonomias.json`) y en el VPS
+  `cd /opt/vocescampesinas/portal && bash scripts/desplegar.sh`.
+- El cron del VPS puede hacerlo solo a las 6:30 (`ciclo.sh editorial`, hoy **comentado** en
+  `/etc/cron.d/portal-vc`), pero necesita la llave de Google en el VPS y que las fotos estén también en
+  `imagenes-entrada/` del VPS. Mientras las fotos vivan solo en el PC, publicar desde el PC.
 
 ## 3. Cuándo una fila se omite (y cómo se arregla)
 

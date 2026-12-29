@@ -663,14 +663,17 @@ la «Escena»; revisar ortografía y que las letras no queden cortadas en ningú
 
 ### Del archivo de Flow a AzuraCast
 
-1. Guardar la miniatura de Flow en el PC (PNG o JPG).
-2. Normalizarla (1500×1500, JPG sRGB, ≤ 500 KB; si no es cuadrada la recorta al centro y lo avisa):
+1. Guardar la miniatura de Flow en el PC (PNG o JPG). Flow suele entregarla apaisada (16:9); no pasa nada.
+2. Normalizarla (1500×1500, JPG sRGB, ≤ 500 KB):
 
-       npm run miniatura -- "C:\ruta\miniatura-flow.png"
+       npm run miniatura -- "C:/ruta\miniatura-flow.jpg"               # si ya es cuadrada (o si se puede recortar)
+       npm run miniatura -- --lienzo "C:/ruta\miniatura-flow.jpg"      # si es apaisada: no recorta, la centra sobre fondo desenfocado
 
-   Deja `miniatura-flow-miniatura.jpg` junto al archivo original. También acepta varias rutas o una carpeta.
-   La salida dice la calidad y el peso; si la original es menor de 1000 px avisa que puede verse blanda
-   (mejor pedirle a Flow 1:1; si exporta 768, generar de nuevo con más resolución o partir de una foto mayor).
+   La salida dice la calidad y el peso; si la original es menor de 1000 px avisa que puede verse blanda.
+   **Ojo con las apaisadas**: sin `--lienzo` el script (y AzuraCast, y la tarjeta 1:1 del portal) recortan al centro y
+   se comen el texto de los bordes; con `--lienzo` se ve la imagen completa sobre su propio fondo ampliado y
+   desenfocado. Lo ideal es pedirle a Flow la composición 1:1 con 10 % de margen; `--lienzo` es el arreglo cuando
+   ya salió apaisada.
 3. En AzuraCast: **Podcast → episodio → Editar → Arte (Artwork)** → subir el `…-miniatura.jpg` → Guardar.
 4. La portada del programa (1400×1400, la que dice «Voces Campesinas · Biblioteca audiovisual · Produce…»)
    **no se toca**: es la identidad del show y solo se usa cuando el episodio no tiene arte.

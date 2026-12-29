@@ -3,13 +3,18 @@
  * Deja una miniatura de episodio lista para subirla a AzuraCast (Spotify / YouTube).
  *
  *   npm run miniatura -- "C:\ruta\miniatura-flow.png"
+ *   npm run miniatura -- --lienzo "C:\ruta\flow-16x9.png"   # si no es cuadrada, cuadra con fondo desenfocado
  *   npm run miniatura -- "C:\ruta\a.png" "C:\ruta\b.jpg"
- *   npm run miniatura -- "C:\ruta\carpeta"          # todas las imágenes de la carpeta
+ *   npm run miniatura -- "C:\ruta\carpeta"                  # todas las imágenes de la carpeta
  *
- * Deja junto al archivo original (o en la carpeta indicada) un JPG llamado
- * `<nombre>-miniatura.jpg` de 1500×1500 px, sRGB, sin transparencia y ≤ 500 KB
- * (baja la calidad de 90 en 90 hasta caber; 4:4:4 para que la letra quede nítida).
- * Si la imagen no es cuadrada, recorta al centro y lo avisa.
+ * Deja junto al archivo original un JPG llamado `<nombre>-miniatura.jpg` de 1500×1500 px,
+ * sRGB, sin transparencia y ≤ 500 KB (baja la calidad de 90 en 5 hasta caber; 4:4:4 para
+ * que la letra quede nítida).
+ *
+ * Por omisión, si la imagen no es cuadrada la RECORTA al centro (cuidado con textos en los
+ * bordes). Con `--lienzo` en cambio la pone completa y centrada sobre su propia imagen
+ * ampliada y desenfocada: no se pierde nada del texto ni del dibujo (útil para las
+ * miniaturas que Flow entrega en 16:9).
  */
 import sharp from 'sharp';
 import path from 'node:path';
@@ -17,11 +22,12 @@ import { readdir, stat, writeFile } from 'node:fs/promises';
 
 const LADO = 1500;
 const LIMITE = 500 * 1024; // ~512 KB que pide el estándar de pódcast
+const LIENZO = process.argv.includes('--lienzo');
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.bmp', '.tif', '.tiff'];
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
 if (!args.length) {
-  console.log('Uso: npm run miniatura -- "<ruta de la imagen>" ["<otra>" ...]  (o una carpeta)');
+  console.log('Uso: npm run miniatura -- [--lienzo] "<ruta de la imagen>" ["<otra>" ...]  (o una carpeta)');
   process.exit(1);
 }
 
@@ -49,6 +55,25 @@ if (!entradas.length) {
   process.exit(1);
 }
 
+/** Cuadrado 1500×1500 con la imagen completa al centro y su fondo ampliado y desenfocado. */
+async function cuadradoConLienzo(abs) {
+  const fondo = await sharp(abs)
+    .rotate()
+    .flatten({ background: '#ffffff' })
+    .resize(LADO, LADO, { fit: 'cover', position: 'centre' })
+    .blur(45)
+    .modulate({ brightness: 0.72, saturation: 0.95 })
+    .png()
+    .toBuffer();
+  const frente = await sharp(abs)
+    .rotate()
+    .flatten({ background: '#ffffff' })
+    .resize(LADO, LADO, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  return sharp(fondo).composite([{ input: frente, gravity: 'centre' }]).png().toBuffer();
+}
+
 let errores = 0;
 for (const abs of entradas) {
   const nombre = path.basename(abs, path.extname(abs));
@@ -58,22 +83,34 @@ for (const abs of entradas) {
     const ancho = meta.width ?? 0;
     const alto = meta.height ?? 0;
     if (!ancho || !alto) throw new Error('no pude leer las dimensiones');
-    if (Math.abs(ancho / alto - 1) > 0.01) {
-      console.log(`· ${path.basename(abs)}: no es cuadrada (${ancho}×${alto}); recorto al centro.`);
+    const cuadrada = Math.abs(ancho / alto - 1) <= 0.01;
+    let lienzo = null;
+    if (!cuadrada) {
+      if (LIENZO) {
+        lienzo = await cuadradoConLienzo(abs);
+        console.log(`· ${path.basename(abs)}: no es cuadrada (${ancho}×${alto}); la pongo completa sobre fondo desenfocado.`);
+        if (ancho < 1000) console.log(`  aviso: la original es chica (${ancho}×${alto}); al ampliarla a ${LADO} puede verse blanda.`);
+      } else {
+        console.log(`· ${path.basename(abs)}: no es cuadrada (${ancho}×${alto}); recorto al centro (usa --lienzo para no recortar).`);
+      }
     }
-    if (Math.min(ancho, alto) < 1000) {
+    if (cuadrada && Math.min(ancho, alto) < 1000) {
+      console.log(`  aviso: la original es chica (${ancho}×${alto}); al ampliarla a ${LADO} puede verse blanda.`);
+    }
+    if (!cuadrada && !LIENZO && Math.min(ancho, alto) < 1000) {
       console.log(`  aviso: la original es chica (${ancho}×${alto}); al ampliarla a ${LADO} puede verse blanda.`);
     }
     let calidad = 90;
     let buf;
     for (;;) {
-      buf = await sharp(abs)
-        .rotate()
-        .flatten({ background: '#ffffff' })
-        .resize(LADO, LADO, { fit: 'cover', position: 'centre', kernel: 'lanczos3' })
-        .toColorspace('srgb')
-        .jpeg({ quality: calidad, mozjpeg: true, chromaSubsampling: '4:4:4' })
-        .toBuffer();
+      const base = lienzo
+        ? sharp(lienzo)
+        : sharp(abs)
+            .rotate()
+            .flatten({ background: '#ffffff' })
+            .resize(LADO, LADO, { fit: 'cover', position: 'centre', kernel: 'lanczos3' })
+            .toColorspace('srgb');
+      buf = await base.jpeg({ quality: calidad, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
       if (buf.length <= LIMITE || calidad <= 55) break;
       calidad -= 5;
     }

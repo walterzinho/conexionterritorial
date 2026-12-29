@@ -40,6 +40,7 @@
     "personajes": "node scripts/publicar-personajes.mjs",
     "personajes:aplicar": "node scripts/publicar-personajes.mjs --aplicar",
     "variantes": "node scripts/variantes.mjs",
+    "miniatura": "node scripts/miniatura.mjs",
     "logos": "node scripts/logos-directorios.mjs"
   },
   "dependencies": {

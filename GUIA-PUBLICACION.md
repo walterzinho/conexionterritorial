@@ -403,7 +403,7 @@ puede recibir reclamación.
   `serial`, que exige número positivo (`-1` no es válido); sin numerar, `npm run podcast` lo avisa.
 - **Fecha de publicación**: la de emisión (se puede programar).
 - **Arte**: en el arte del **podcast** (una sola vez; 1400–3000 px, cuadrado, JPG/PNG, menos de 512 KB).
-  Solo subir arte por episodio si es especial.
+  Solo subir arte por episodio si es especial (para las miniaturas de episodio, ver la sección 14).
 - `explicit` = false e idioma es (ya están).
 
 **Datos del podcast (una vez, en AzuraCast, editar el podcast)**:
@@ -617,3 +617,69 @@ variantes `-900` y `-480`). Procedimiento exacto:
 Cómo encuentra la fila: por `slug`, si no por el final de `URL Portal` y si no por título parecido (≥40 %); de esa
 fila toma `Imagen archivo`. Nombres con mayúsculas, espacios o guiones distintos se toleran (`Tejo Juego.jpg` =
 `Tejo-Juego.jpg`). Una ruta absoluta en la celda no sirve: `Imagen archivo` debe tener **solo el nombre del archivo**.
+
+
+---
+
+## 14. Miniaturas de los episodios (arte para AzuraCast → Spotify y YouTube)
+
+Cada episodio puede llevar su propia miniatura: el arte del episodio manda sobre la portada del programa
+en Spotify y en el video que YouTube arma con cada audio. Se generan con Flow subiendo una foto y los
+logos del pódcast, y con el mismo prompt de plantilla para todos.
+
+### Plantilla de prompt para Flow (copiar y cambiar solo lo que va entre [ ])
+
+> Miniatura cuadrada 1:1 para el pódcast «[Magazín Campesinos en Acción / Magazín Región Activa]» de Voces
+> Campesinas, episodio «[TÍTULO CORTO, 2 a 4 palabras]».
+> Escena: [una sola escena concreta: p. ej. «un campesino de sombrero con micrófono en un cultivo al
+> amanecer»], con luz natural y fondo de campo colombiano.
+> Usa la foto que subí como referencia de [la persona / el lugar] y coloca los logos que subí tal cual, sin
+> redibujarlos ni cambiarles el texto.
+> Estilo: fotografía realista, paleta sobria de [verde, ocre y azul], poco saturada, sin neón ni colores fuertes.
+> Texto: solo «[TÍTULO CORTO]», máximo 3 palabras, tipografía sans-serif gruesa [blanca con sombra /
+> amarilla], grande y legible en tamaño miniatura, centrado.
+> Pie inferior pequeño: «[NOMBRE DEL PROGRAMA] · Voces Campesinas».
+> Reglas: deja 10 % libre en los cuatro bordes (todo lo importante dentro del 80 % central); sin texto
+> adicional, sin letras cortadas, sin logotipos inventados, sin marcas de agua.
+
+Variantes (agregar una frase al final):
+
+- **Poco colorido**: «paleta de 3 colores apagados, sin rojos ni amarillos fuertes».
+- **Sin rostros reconocibles** (temas políticos): «personas como siluetas o ilustración estilizada, sin
+  parecido con personas reales».
+- **Sin texto** (si el texto de Flow sale con errores): «sin ningún texto ni letras; yo pongo el título
+  después» (en Canva o Photoshop con la letra de la marca).
+
+Consejos: pedir 2–3 variantes con el mismo prompt y escoger; entre episodios cambiar solo la primera línea y
+la «Escena»; revisar ortografía y que las letras no queden cortadas en ningún borde.
+
+### Tamaños y formato
+
+| Dónde se ve | Qué pide | A qué apuntar |
+|---|---|---|
+| Spotify | mínimo 640×640, cuadrado (algunas vistas lo recortan en círculo) | 1500×1500 |
+| YouTube | lo vuelve video 16:9 de 1080p con la imagen cuadrada al centro | fuente ≥ 1080×1080, ideal 1500–2000 |
+| Estándar de pódcast / Apple | 1400–3000 px, JPG/PNG sRGB sin transparencia, ≤ 512 KB | 1500×1500 JPG < 500 KB |
+
+### Del archivo de Flow a AzuraCast
+
+1. Guardar la miniatura de Flow en el PC (PNG o JPG).
+2. Normalizarla (1500×1500, JPG sRGB, ≤ 500 KB; si no es cuadrada la recorta al centro y lo avisa):
+
+       npm run miniatura -- "C:\ruta\miniatura-flow.png"
+
+   Deja `miniatura-flow-miniatura.jpg` junto al archivo original. También acepta varias rutas o una carpeta.
+   La salida dice la calidad y el peso; si la original es menor de 1000 px avisa que puede verse blanda
+   (mejor pedirle a Flow 1:1; si exporta 768, generar de nuevo con más resolución o partir de una foto mayor).
+3. En AzuraCast: **Podcast → episodio → Editar → Arte (Artwork)** → subir el `…-miniatura.jpg` → Guardar.
+4. La portada del programa (1400×1400, la que dice «Voces Campesinas · Biblioteca audiovisual · Produce…»)
+   **no se toca**: es la identidad del show y solo se usa cuando el episodio no tiene arte.
+5. No subir copias pasadas por WhatsApp (recomprimen); subir el archivo original.
+
+### Revisión antes de guardar
+
+- Título completo, con tildes y sin letras cortadas en ningún borde.
+- Una sola escena dominante; el texto se lee en miniatura de 64–120 px.
+- Logos completos (no a medias) y sin logos o carteles inventados.
+- Todo lo importante dentro del 80 % central (así resiste el recorte cuadrado y el círculo).
+- Sin personas reales reconocibles en temas políticos.

@@ -486,8 +486,13 @@ PC (publicar:aplicar → npm run build → commit) → git push origin main → 
   compartida). Desde otro equipo el mismo comando responde **`Permission denied`**: es lo esperado, no es un daño
   del servidor. No insistir con contraseñas ni repartir la llave.
 - El equipo editorial no necesita SSH: publica desde el PC (sección 2) y verifica desde su navegador o con `curl`
-  (13.3). Cualquier cosa que exija correr algo en el VPS (desplegar, activar el cron, subir la llave de Google) se
-  le pide al Director. El asistente de IA tampoco entra al VPS: da los comandos para que el Director los corra.
+  (13.3). Cualquier cosa que exija correr algo en el VPS (activar el cron, subir la llave de Google) se le pide al
+  Director.
+- **Hermes (asistente de IA) tiene una llave SSH propia y candada** para desplegar: en `/root/.ssh/authorized_keys`
+  la línea va con `restrict,command="/opt/vocescampesinas/portal/deploy/vps-orden.sh"` (el despachador
+  `deploy/vps-orden.sh` solo acepta `desplegar`, `estado` y `logs [n]`; no abre terminal ni toca archivos). La
+  llave privada vive solo en el PC del Director (`D:\hermes\ssh\vps_voces`, fuera del repo). Así Hermes puede
+  hacer commit → push → `desplegar` → verificar en producción; cualquier otra orden en el VPS sigue siendo del Director.
 
 ### 13.3 Comprobar que un cambio quedó en línea (sin SSH y sin depender del DNS)
 

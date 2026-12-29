@@ -7,7 +7,8 @@
  *   noticias/<slug>.jpg     recorte de la foto héroe de cada nota
  *   momentos/<slug>.jpg     recorte de la foto de cada momento
  *   personajes/<slug>.jpg   recorte del retrato de cada personaje
- *   biblioteca/<slug>.jpg   portada cuadrada del episodio sobre fondo desenfocado
+ *   biblioteca/<slug>.jpg   tarjeta 16:9 del episodio: del original apaisado de arte-podcast/<slug>
+ *                           si existe; si no, la portada cuadrada sobre fondo desenfocado
  *
  * Las fotos del portal siguen en WebP; estas JPEG son solo para og:image/twitter:image
  * (Facebook y WhatsApp prefieren JPEG/PNG y piden < 300 KB).
@@ -141,14 +142,17 @@ async function main() {
     }
   }
 
-  // 3) Portadas de episodios de podcast (cuadradas)
-  //    Si el episodio trae arte propia en AzuraCast (p. ej. la miniatura hecha en Flow) se usa esa;
-  //    si no, la portada generada por scripts/portadas-biblioteca.mjs.
+  // 3) Tarjetas de los episodios de podcast (1200×630)
+  //    Fuentes por preferencia:
+  //      a) `arte-podcast/<slug>.jpg` → original apaisado (16:9) de Flow: la tarjeta sale de ahí, sin recortes raros;
+  //      b) arte propio del episodio en AzuraCast (cuadrado, `public/biblioteca/podcast/…`): se centra sobre fondo desenfocado;
+  //      c) portada cuadrada generada por scripts/portadas-biblioteca.mjs.
   const dirPort = path.join(PUBLIC, 'biblioteca', 'portadas', 'episodios');
-  const fuentes = new Map();
+  const dirAncha = path.join(RAIZ, 'arte-podcast');
+  const fuentes = new Map(); // slug → { src, ancha }
   if (fs.existsSync(dirPort)) {
     for (const f of fs.readdirSync(dirPort).filter((x) => x.endsWith('.png'))) {
-      fuentes.set(f.replace(/\.png$/, ''), path.join(dirPort, f));
+      fuentes.set(f.replace(/\.png$/, ''), { src: path.join(dirPort, f), ancha: false });
     }
   }
   try {
@@ -156,18 +160,25 @@ async function main() {
     for (const e of eps) {
       if (!e.artePropia || !e.arte) continue;
       const src = path.join(PUBLIC, String(e.arte).replace(/^\//, ''));
-      if (fs.existsSync(src)) fuentes.set(e.slug, src);
+      if (fs.existsSync(src)) fuentes.set(e.slug, { src, ancha: false });
     }
   } catch {
     /* sin podcast.json: se queda con las portadas generadas */
   }
-  for (const [slug, src] of fuentes) {
+  if (fs.existsSync(dirAncha)) {
+    for (const f of fs.readdirSync(dirAncha).filter((x) => /\.(jpe?g|png|webp)$/i.test(x))) {
+      const slug = f.replace(/\.(jpe?g|png|webp)$/i, '');
+      fuentes.set(slug, { src: path.join(dirAncha, f), ancha: true });
+    }
+  }
+  for (const [slug, { src, ancha }] of fuentes) {
     const dest = path.join(SALIDA, 'biblioteca', `${slug}.jpg`);
     if (!tocaHacer(dest, [src])) {
       saltadas++;
       continue;
     }
-    await desdePortadaCuadrada(src, dest);
+    if (ancha) await desdeFoto(src, dest);
+    else await desdePortadaCuadrada(src, dest);
     hechas++;
   }
 

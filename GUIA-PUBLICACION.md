@@ -681,6 +681,10 @@ la «Escena»; revisar ortografía y que las letras no queden cortadas en ningú
    se comen el texto de los bordes; con `--lienzo` se ve la imagen completa sobre su propio fondo ampliado y
    desenfocado. Lo ideal es pedirle a Flow la composición 1:1 con 10 % de margen; `--lienzo` es el arreglo cuando
    ya salió apaisada.
+   **Versión apaisada (16:9)**: si en Flow generas también la horizontal del episodio, guárdala en
+   `arte-podcast/<slug>.jpg` (dentro del repo). De ahí sale la tarjeta de compartir del portal (1200×630, a todo
+   lo ancho, sin bandas) y es la que se sube como miniatura del video en YouTube Studio; la cuadrada sigue siendo
+   el arte de AzuraCast (feed, Spotify, Apple y vitrinas del portal).
 3. En AzuraCast: **Podcast → episodio → Editar → Arte (Artwork)** → subir el `…-miniatura.jpg` → Guardar.
 4. La portada del programa (1400×1400, la que dice «Voces Campesinas · Biblioteca audiovisual · Produce…»)
    **no se toca**: es la identidad del show y solo se usa cuando el episodio no tiene arte.

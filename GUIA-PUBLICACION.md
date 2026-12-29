@@ -414,11 +414,13 @@ puede recibir reclamación.
 - Categoría: «Sociedad y cultura» o «Noticias» en lugar de «Diarios personales».
 - Autor: ANUC La Palma (Campesinos en Acción) / CorpoActúa (Región Activa). Correo: el del canal.
 
-**Portadas**: después de `npm run podcast`, correr `npm run portadas` regenera las portadas de programa
+**Portadas**: si el episodio trae **arte propio en AzuraCast** (la miniatura de Flow, ver sección 14), el portal
+lo usa automaticamente en la biblioteca, la portada, la ficha y las imagenes de compartir. Para los episodios sin
+arte propia, despues de `npm run podcast` se corre `npm run portadas`, que regenera las portadas de programa
 (en `public/biblioteca/portadas/`: nombre, «Produce: …», 1400×1400) y una portada por episodio con el
-título del episodio (en `public/biblioteca/portadas/episodios/`); la biblioteca usa las de episodio
-automáticamente. Si se quiere que el RSS/Spotify también las use, subir el PNG del episodio como arte
-del episodio en AzuraCast (y el del programa como arte del podcast).
+título del episodio (en `public/biblioteca/portadas/episodios/`); esas quedan como respaldo. Si se quiere que
+el RSS/Spotify tambien use las portadas generadas, subir el PNG del episodio como arte del episodio en AzuraCast
+(y el del programa como arte del podcast).
 
 **3. Sincronizar y publicar en el portal**:
 

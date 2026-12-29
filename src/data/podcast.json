@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-29T22:26:54.031Z",
+  "actualizado": "2026-12-29T23:03:21.223Z",
   "programas": [
     {
       "id": "1f1fce6d-d125-6214-8966-a9c05cbb9392",
@@ -34,6 +34,7 @@
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fcff8-0574-6278-b713-3bcfff3662ff/episode/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f/download.mp3",
       "arte": "/biblioteca/podcast/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f-640.webp",
       "arteMini": "/biblioteca/podcast/1f1fcffc-bd6f-61b2-9a5e-e310224ae30f-160.webp",
+      "artePropia": true,
       "numero": 1,
       "temporada": 3
     },
@@ -50,6 +51,7 @@
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f2012c9-695b-6200-a732-e320b783908a/download.mp3",
       "arte": "/biblioteca/podcast/1f2012c9-695b-6200-a732-e320b783908a-640.webp",
       "arteMini": "/biblioteca/podcast/1f2012c9-695b-6200-a732-e320b783908a-160.webp",
+      "artePropia": true,
       "numero": 2,
       "temporada": 2
     },
@@ -66,6 +68,7 @@
       "audio": "https://op3.dev/e/emisora.vocescampesinas.co/api/station/vocescampesinas/public/podcast/1f1fce6d-d125-6214-8966-a9c05cbb9392/episode/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad/download.mp3",
       "arte": "/biblioteca/podcast/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad-640.webp",
       "arteMini": "/biblioteca/podcast/1f1fce71-2d86-6b5e-bae9-61175c0bb5ad-160.webp",
+      "artePropia": true,
       "numero": 1,
       "temporada": 2
     }

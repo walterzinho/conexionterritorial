@@ -281,6 +281,7 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
     usados.add(slugEp);
 
     const unix = ep.publish_at || ep.created_at || 0;
+    let artePropia = false;
     let arte = artePod?.arte ?? '';
     let arteMini = artePod?.arteMini ?? '';
     if (ep.has_custom_art && ep.art) {
@@ -288,6 +289,7 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
         const a = await guardarArte(ep.art, String(ep.id));
         arte = a.arte;
         arteMini = a.arteMini;
+        artePropia = true;
         if (a.nueva) artesNuevas += 1;
       } catch (e) {
         console.error(`  aviso: arte de «${titulo}» no se pudo descargar (${e.message})`);
@@ -308,6 +310,7 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
       audio: String(ep.links?.download ?? ''),
       arte,
       arteMini,
+      artePropia,
       numero: Number(ep.episode_number) > 0 ? Number(ep.episode_number) : null,
       temporada: Number(ep.season_number) > 0 ? Number(ep.season_number) : null,
       _unix: Number(unix) || 0,

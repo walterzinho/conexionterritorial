@@ -142,19 +142,33 @@ async function main() {
   }
 
   // 3) Portadas de episodios de podcast (cuadradas)
+  //    Si el episodio trae arte propia en AzuraCast (p. ej. la miniatura hecha en Flow) se usa esa;
+  //    si no, la portada generada por scripts/portadas-biblioteca.mjs.
   const dirPort = path.join(PUBLIC, 'biblioteca', 'portadas', 'episodios');
+  const fuentes = new Map();
   if (fs.existsSync(dirPort)) {
     for (const f of fs.readdirSync(dirPort).filter((x) => x.endsWith('.png'))) {
-      const slug = f.replace(/\.png$/, '');
-      const src = path.join(dirPort, f);
-      const dest = path.join(SALIDA, 'biblioteca', `${slug}.jpg`);
-      if (!tocaHacer(dest, [src])) {
-        saltadas++;
-        continue;
-      }
-      await desdePortadaCuadrada(src, dest);
-      hechas++;
+      fuentes.set(f.replace(/\.png$/, ''), path.join(dirPort, f));
     }
+  }
+  try {
+    const eps = JSON.parse(fs.readFileSync(path.join(RAIZ, 'src/data/podcast.json'), 'utf8')).episodios ?? [];
+    for (const e of eps) {
+      if (!e.artePropia || !e.arte) continue;
+      const src = path.join(PUBLIC, String(e.arte).replace(/^\//, ''));
+      if (fs.existsSync(src)) fuentes.set(e.slug, src);
+    }
+  } catch {
+    /* sin podcast.json: se queda con las portadas generadas */
+  }
+  for (const [slug, src] of fuentes) {
+    const dest = path.join(SALIDA, 'biblioteca', `${slug}.jpg`);
+    if (!tocaHacer(dest, [src])) {
+      saltadas++;
+      continue;
+    }
+    await desdePortadaCuadrada(src, dest);
+    hechas++;
   }
 
   console.log(`og: ${hechas} generadas, ${saltadas} al día`);

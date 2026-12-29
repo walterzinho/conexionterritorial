@@ -42,6 +42,8 @@ export interface EpisodioPodcast {
   arte?: string;
   /** Miniatura de 160 px del arte del episodio (para las filas de la lista). */
   arteMini?: string;
+  /** true si el episodio trae arte propia subida en AzuraCast (tiene prioridad sobre la portada generada). */
+  artePropia?: boolean;
   numero?: number | null;
   temporada?: number | null;
 }
@@ -89,14 +91,23 @@ const PORTADA_EPISODIO: Record<string, PortadaEpisodio> =
   (portadasEpisodiosCrudo as { portadas?: Record<string, PortadaEpisodio> }).portadas ?? {};
 
 /**
- * Portada grande (tarjetas de destacados) de un episodio: la generada para el episodio
- * (con su título) si existe; si no, la de AzuraCast y en su defecto la del programa.
+ * Portada grande (tarjetas de destacados) de un episodio: el arte propio que traiga
+ * subido en AzuraCast (p. ej. la miniatura hecha en Flow) si existe; si no, la portada
+ * generada para el episodio (con su título); si no, la de AzuraCast y en su defecto la del programa.
  */
-export const portadaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte'>): string =>
-  PORTADA_EPISODIO[e.slug]?.grande || e.arte || PORTADA_PROGRAMA[e.programa]?.grande || PORTADA_DEFECTO;
+export const portadaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' | 'artePropia'>): string =>
+  (e.artePropia && e.arte) ||
+  PORTADA_EPISODIO[e.slug]?.grande ||
+  e.arte ||
+  PORTADA_PROGRAMA[e.programa]?.grande ||
+  PORTADA_DEFECTO;
 
-/** Miniatura (filas de la lista) de un episodio: la generada para el episodio, si existe. */
-export const miniaturaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' | 'arteMini'>): string =>
+/**
+ * Miniatura (filas de la lista) de un episodio: el arte propio de AzuraCast si existe;
+ * si no, la generada para el episodio y luego las de respaldo.
+ */
+export const miniaturaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' | 'arteMini' | 'artePropia'>): string =>
+  (e.artePropia && (e.arteMini || e.arte)) ||
   PORTADA_EPISODIO[e.slug]?.mini ||
   e.arteMini ||
   e.arte ||

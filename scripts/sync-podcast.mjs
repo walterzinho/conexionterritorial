@@ -52,6 +52,25 @@ function slugDePrograma(pod) {
   return slugify(pod.title ?? '') || `programa-${String(pod.id ?? '').slice(0, 8)}`;
 }
 
+/**
+ * En AzuraCast muchos episodios llevan cola de SEO en el título
+ * («… - Magazín Región Activa - www.VocesCampesinas.co»). En el portal se muestra y se usa
+ * para el slug solo el título limpio, así las direcciones /biblioteca/<slug>/ no cambian
+ * cuando esa cola se agrega o se quita en AzuraCast. El feed no se toca: Spotify y YouTube
+ * siguen viendo el título completo con su cola.
+ */
+const limpiarTitulo = (titulo, programa) => {
+  const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let t = String(titulo ?? '').trim();
+  let previo;
+  do {
+    previo = t;
+    t = t.replace(/\s*[-–—|]\s*(?:www\.)?vocescampesinas\.co\S*.*$/i, '').trim();
+    if (programa) t = t.replace(new RegExp(`\\s*[-–—|]\\s*${esc(programa)}\\s*$`, 'i'), '').trim();
+  } while (t !== previo && t.length > 2);
+  return t || String(titulo ?? '').trim();
+};
+
 /** Marca de tiempo Unix → fecha local de Colombia (AAAA-MM-DD). */
 function fechaBogota(unix) {
   const n = Number(unix);
@@ -255,8 +274,9 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
     if (ep.is_published === false) continue;
     const titulo = String(ep.title ?? '').trim();
     if (!titulo) continue;
+    const tituloPortal = limpiarTitulo(titulo, nombre);
 
-    let slugEp = slugify(titulo) || `ep-${String(ep.id).slice(0, 8)}`;
+    let slugEp = slugify(tituloPortal) || `ep-${String(ep.id).slice(0, 8)}`;
     if (usados.has(slugEp)) slugEp = `${slugEp}-${String(ep.id).slice(0, 6)}`;
     usados.add(slugEp);
 
@@ -281,7 +301,7 @@ for (const pod of Array.isArray(podcasts) ? podcasts : []) {
       programa: slug,
       programaNombre: nombre,
       produce,
-      titulo,
+      titulo: tituloPortal,
       descripcion: String(ep.description || ep.description_short || '').trim(),
       fecha: fechaBogota(unix),
       duracion: Number(media.length) > 0 ? Math.round(Number(media.length)) : null,

@@ -31,7 +31,7 @@ case "$VERBO" in
     echo "== estado del portal $(date '+%F %T') =="
     echo "HEAD local: $(git rev-parse --short HEAD 2>/dev/null) · origin/main: $(git rev-parse --short origin/main 2>/dev/null || echo 'sin fetch')"
     echo "commit desplegado: $(cut -c1-12 logs/ultimo-commit 2>/dev/null || echo 'sin registro')"
-    echo "pendientes en src/ y public/: $(git status --porcelain -- src public 2>/dev/null | wc -l | tr -d ' ') archivo(s)"
+    echo "pendientes sin commitear: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ') en total · $(git status --porcelain -- src public 2>/dev/null | wc -l | tr -d ' ') en src/ y public/"
     echo "— últimas líneas de logs/despliegue.log —"
     tail -n 8 logs/despliegue.log 2>/dev/null || echo "sin logs/despliegue.log"
     ;;

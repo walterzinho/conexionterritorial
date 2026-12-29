@@ -46,6 +46,14 @@ if ! git diff --cached --quiet; then
   log "contenido local commiteado: $(git rev-parse --short HEAD)"
 fi
 
+# 1-bis) Restos sin commitear fuera de src/ y public/ (p. ej. un `chmod +x` hecho a mano):
+#        se descartan; si no, el rebase se niega («You have unstaged changes») y el despliegue falla.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  log "aviso: descarto cambios sin commitear fuera de src/ y public/: $(git status --porcelain | tr '\n' ' ' | cut -c1-160)"
+  git checkout -q -- . 2>/dev/null || true
+  git reset -q 2>/dev/null || true
+fi
+
 # 2) Traer origin y rebasar
 if ! git fetch --quiet origin "$RAMA"; then
   log "ERROR: git fetch origin/$RAMA falló (¿red, credenciales o rama?)"

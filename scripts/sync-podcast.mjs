@@ -92,17 +92,25 @@ async function json(url) {
   return await r.json();
 }
 
+/** Sello del arte en AzuraCast (…/art-1798596614.jpg → «1798596614»): versiona la URL y rompe la caché. */
+const selloDe = (url) => {
+  const m = String(url ?? '').match(/art-(\d+)\./);
+  return m ? m[1] : '';
+};
+
 /** Descarga un arte (jpg/png/…) y lo deja en WebP de 640 y 160 px. Devuelve rutas públicas. */
 async function guardarArte(url, nombreBase) {
   const destino640 = path.join(DIR_ARTE, `${nombreBase}-640.webp`);
   const destino160 = path.join(DIR_ARTE, `${nombreBase}-160.webp`);
+  const sello = selloDe(url);
+  const q = sello ? `?v=${sello}` : '';
   if (SIN_ARTE) {
     try {
       await stat(destino640);
       const m = metaArte[nombreBase] ?? {};
       return {
-        arte: `/biblioteca/podcast/${nombreBase}-640.webp`,
-        arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`,
+        arte: `/biblioteca/podcast/${nombreBase}-640.webp${q}`,
+        arteMini: `/biblioteca/podcast/${nombreBase}-160.webp${q}`,
         nueva: false,
         ancho: m.ancho ?? null,
         alto: m.alto ?? null,
@@ -120,12 +128,12 @@ async function guardarArte(url, nombreBase) {
   const maestro = await sharp(buf).rotate().resize({ width: 1200, withoutEnlargement: true }).toBuffer();
   await sharp(maestro).resize({ width: 640 }).webp({ quality: 82 }).toFile(destino640);
   await sharp(maestro).resize({ width: 160 }).webp({ quality: 80 }).toFile(destino160);
-  metaArte[nombreBase] = { ancho: meta.width ?? null, alto: meta.height ?? null, bytes: buf.length };
+  metaArte[nombreBase] = { ancho: meta.width ?? null, alto: meta.height ?? null, bytes: buf.length, sello };
   await writeFile(META_ARTE, `${JSON.stringify(metaArte, null, 2)}
 `, 'utf8');
   return {
-    arte: `/biblioteca/podcast/${nombreBase}-640.webp`,
-    arteMini: `/biblioteca/podcast/${nombreBase}-160.webp`,
+    arte: `/biblioteca/podcast/${nombreBase}-640.webp${q}`,
+    arteMini: `/biblioteca/podcast/${nombreBase}-160.webp${q}`,
     nueva: true,
     ancho: meta.width ?? null,
     alto: meta.height ?? null,

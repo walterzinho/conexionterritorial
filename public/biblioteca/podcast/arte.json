@@ -2,26 +2,31 @@
   "programa-magazin-campesinos-en-accion": {
     "ancho": 1400,
     "alto": 1400,
-    "bytes": 113710
+    "bytes": 113710,
+    "sello": "1797833428"
   },
   "1f1fce71-2d86-6b5e-bae9-61175c0bb5ad": {
     "ancho": 1024,
     "alto": 1024,
-    "bytes": 149301
+    "bytes": 149301,
+    "sello": "1798596634"
   },
   "programa-magazin-region-activa": {
     "ancho": 1400,
     "alto": 1400,
-    "bytes": 113318
+    "bytes": 113318,
+    "sello": "1797833854"
   },
   "1f1fcffc-bd6f-61b2-9a5e-e310224ae30f": {
     "ancho": 1500,
     "alto": 1500,
-    "bytes": 327435
+    "bytes": 327435,
+    "sello": "1798596591"
   },
   "1f2012c9-695b-6200-a732-e320b783908a": {
     "ancho": 1024,
     "alto": 1024,
-    "bytes": 243032
+    "bytes": 243032,
+    "sello": "1798596614"
   }
 }

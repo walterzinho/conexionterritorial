@@ -188,7 +188,7 @@ async function main() {
     const eps = JSON.parse(fs.readFileSync(path.join(RAIZ, 'src/data/podcast.json'), 'utf8')).episodios ?? [];
     for (const e of eps) {
       if (!e.artePropia || !e.arte) continue;
-      const src = path.join(PUBLIC, String(e.arte).replace(/^\//, ''));
+      const src = path.join(PUBLIC, String(e.arte).split('?')[0].replace(/^\//, ''));
       if (fs.existsSync(src)) fuentes.set(e.slug, { src, ancha: false });
     }
   } catch {

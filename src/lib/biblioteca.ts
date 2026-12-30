@@ -5,7 +5,8 @@
  *
  * El build lee solo los JSON; ninguna página depende de la red.
  */
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import podcastCrudo from '../data/podcast.json';
 import videosCrudo from '../data/videos.json';
@@ -112,7 +113,12 @@ export const portadaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' 
  */
 export const portadaAnchaDe = (e: Pick<EpisodioPodcast, 'slug'>): string => {
   const ruta = `/biblioteca/ancha/${e.slug}.webp`;
-  return existsSync(path.join(process.cwd(), 'public', ruta)) ? ruta : '';
+  const abs = path.join(process.cwd(), 'public', ruta);
+  if (!existsSync(abs)) return '';
+  // Versión por contenido: si se reemplaza la horizontal y se regenera, cambia la URL y
+  // el navegador no se queda con la caché vieja (las imágenes se sirven con 30 días).
+  const v = createHash('md5').update(readFileSync(abs)).digest('hex').slice(0, 8);
+  return `${ruta}?v=${v}`;
 };
 
 /**

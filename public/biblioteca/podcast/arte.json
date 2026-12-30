@@ -5,9 +5,9 @@
     "bytes": 113710
   },
   "1f1fce71-2d86-6b5e-bae9-61175c0bb5ad": {
-    "ancho": 1500,
-    "alto": 1500,
-    "bytes": 193809
+    "ancho": 1024,
+    "alto": 1024,
+    "bytes": 149301
   },
   "programa-magazin-region-activa": {
     "ancho": 1400,
@@ -17,11 +17,11 @@
   "1f1fcffc-bd6f-61b2-9a5e-e310224ae30f": {
     "ancho": 1500,
     "alto": 1500,
-    "bytes": 267084
+    "bytes": 327435
   },
   "1f2012c9-695b-6200-a732-e320b783908a": {
-    "ancho": 1500,
-    "alto": 1500,
-    "bytes": 230889
+    "ancho": 1024,
+    "alto": 1024,
+    "bytes": 243032
   }
 }

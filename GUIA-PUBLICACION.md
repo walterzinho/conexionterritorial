@@ -111,7 +111,8 @@ npm run build               # 3. reconstruye y comprueba que compila (137 págin
 | `ya existe <slug>.md` | Ya hay una nota publicada con ese slug, aunque la fila esté sin marcar | Si es la misma nota: marcar `Publicado = TRUE` y `URL Portal` (o `npm run conciliar`). Si es otra nota: cambiar el `Slug` en la hoja. Si la fila reemplaza la nota: `node scripts/publicar.mjs --fila N --forzar --aplicar` (ver 13.5) |
 | `se parece NN % a la nota ya publicada` | El titular es muy parecido (≥62 %) a una nota viva | Si es la misma, marcar `Publicado = TRUE` y poner la URL; si es otra, cambiar el titular o usar `--forzar` |
 | `categoría «…» sin traducir` | La etiqueta de Categoría no está en la tabla de secciones | Avisar a desarrollo para agregarla a `src/data/categorias-sheet.json` |
-| `no se encontró imagenes-entrada/<archivo>` | El nombre de la foto no coincide | Revisar el nombre exacto en la columna `Imagen archivo` |
+| `aprobada para publicar pero SIN IMAGEN` | La fila tiene `Aprobado Para Publicar = TRUE` pero la celda `Imagen archivo` está vacía (o el archivo no está en `imagenes-entrada/`) | **Regla: sin imagen no se publica.** La nota queda pendiente y no se toca la hoja. Conseguir la foto, poner su nombre exacto en `Imagen archivo`, dejarla en `imagenes-entrada/` y volver a correr `npm run publicar:aplicar`. Solo excepcionalmente `node scripts/publicar.mjs --fila N --forzar --aplicar` la publica sin foto (queda el aviso en el log) |
+| `no se encontró imagenes-entrada/<archivo>` | El nombre de la foto no coincide (la nota queda pendiente por la regla anterior) | Revisar el nombre exacto en la columna `Imagen archivo` |
 
 Si se marca `Aprobado Para Publicar` pero la fila se omitió, **no** hay que repetir nada: se corrige la
 causa, se vuelve a correr `npm run publicar:aplicar` y la fila entra sola (las demás ya quedaron

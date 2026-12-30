@@ -9,6 +9,9 @@
  *
  * Reglas:
  *  - Solo entra lo que tenga `Aprobado Para Publicar = TRUE` y no esté ya `Publicado`.
+ *  - Imagen obligatoria: si la fila no trae «Imagen archivo» o el archivo no está en
+ *    `imagenes-entrada/`, la nota NO se publica: queda pendiente con aviso hasta que tenga foto
+ *    (solo `--forzar` la publica sin foto, para casos excepcionales).
  *  - Categoría: la primera de la columna, traducida con src/data/categorias-sheet.json.
  *    Si no hay traducción, la fila se salta y se avisa (no se inventan secciones).
  *  - Es idempotente: el archivo se llama igual que el slug, así que repetirlo no duplica.
@@ -255,9 +258,27 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     return crudo ? path.posix.basename(crudo) : '';
   })();
   let heroImage;
-  if (archivoImagen) {
+  // Imagen obligatoria: sin foto (celda vacía o archivo ausente) la nota no se publica y
+  // queda pendiente; se avisa para que el equipo la complete. Solo --forzar la deja pasar.
+  if (!archivoImagen) {
+    if (!FORZAR) {
+      avisos.push(
+        `fila ${fila} «${titulo.slice(0, 45)}…»: aprobada para publicar pero SIN IMAGEN (columna «Imagen archivo» vacía) — queda pendiente hasta que tenga foto`
+      );
+      continue;
+    }
+    avisos.push(`fila ${fila}: se publica SIN IMAGEN porque se pidió --forzar`);
+  } else {
     const origen = path.join(RAIZ, 'imagenes-entrada', archivoImagen);
-    if (existsSync(origen)) {
+    if (!existsSync(origen)) {
+      if (!FORZAR) {
+        avisos.push(
+          `fila ${fila} «${titulo.slice(0, 45)}…»: la imagen «${archivoImagen}» no está en imagenes-entrada/ — queda pendiente hasta que exista el archivo`
+        );
+        continue;
+      }
+      avisos.push(`fila ${fila}: se publica SIN IMAGEN porque se pidió --forzar (no se encontró imagenes-entrada/${archivoImagen})`);
+    } else {
       const destinoRel = path.posix.join('noticias', slug, `${slug}.webp`);
       const destino = path.join(RAIZ, 'public', destinoRel);
       await mkdir(path.dirname(destino), { recursive: true });
@@ -266,8 +287,6 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
         console.log(`  imagen: ${archivoImagen} ${r.original} → ${r.ancho}×${r.alto} (${Math.round(r.peso / 1024)} KB)`);
       }
       heroImage = `/${destinoRel}`;
-    } else {
-      avisos.push(`fila ${fila}: no se encontró imagenes-entrada/${archivoImagen} — la nota sale sin foto`);
     }
   }
 

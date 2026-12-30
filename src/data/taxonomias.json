@@ -1,11 +1,11 @@
 {
-  "generado": "2026-12-27T22:41:41.031Z",
+  "generado": "2026-12-30T12:17:46.920Z",
   "origen": "contenido local (scripts/normalizar-categorias.mjs)",
   "categorias": [
     {
       "slug": "soycampesino",
       "label": "#SoyCampesino",
-      "count": 8
+      "count": 9
     },
     {
       "slug": "produccion",
@@ -20,7 +20,7 @@
     {
       "slug": "medio-ambiente",
       "label": "Medio ambiente",
-      "count": 1
+      "count": 4
     },
     {
       "slug": "musicografias",
@@ -45,7 +45,7 @@
     {
       "slug": "especiales",
       "label": "Especiales",
-      "count": 1
+      "count": 2
     }
   ],
   "etiquetas": [
@@ -65,6 +65,11 @@
       "count": 2
     },
     {
+      "slug": "fenomeno-de-el-nino",
+      "label": "Fenómeno de El Niño",
+      "count": 2
+    },
+    {
       "slug": "soberania-alimentaria",
       "label": "Soberanía alimentaria",
       "count": 2
@@ -75,6 +80,21 @@
       "count": 2
     },
     {
+      "slug": "el-nino",
+      "label": "El Niño",
+      "count": 2
+    },
+    {
+      "slug": "ungrd",
+      "label": "UNGRD",
+      "count": 2
+    },
+    {
+      "slug": "ideam",
+      "label": "IDEAM",
+      "count": 2
+    },
+    {
       "slug": "carranga",
       "label": "carranga",
       "count": 2
@@ -82,6 +102,11 @@
     {
       "slug": "musica",
       "label": "Música",
+      "count": 2
+    },
+    {
+      "slug": "conservacion",
+      "label": "Conservación",
       "count": 2
     },
     {
@@ -145,6 +170,26 @@
       "count": 1
     },
     {
+      "slug": "calarca",
+      "label": "Calarcá",
+      "count": 1
+    },
+    {
+      "slug": "quindio",
+      "label": "Quindío",
+      "count": 1
+    },
+    {
+      "slug": "uso-del-agua",
+      "label": "Uso del Agua",
+      "count": 1
+    },
+    {
+      "slug": "prevencion-incendios",
+      "label": "Prevención Incendios",
+      "count": 1
+    },
+    {
       "slug": "campesinado-colombiano",
       "label": "Campesinado colombiano",
       "count": 1
@@ -157,6 +202,31 @@
     {
       "slug": "sujetos-de-derechos",
       "label": "Sujetos de derechos",
+      "count": 1
+    },
+    {
+      "slug": "dengue",
+      "label": "dengue",
+      "count": 1
+    },
+    {
+      "slug": "brote",
+      "label": "brote",
+      "count": 1
+    },
+    {
+      "slug": "salud-publica",
+      "label": "salud pública",
+      "count": 1
+    },
+    {
+      "slug": "agua-almacenada",
+      "label": "agua almacenada",
+      "count": 1
+    },
+    {
+      "slug": "prevencion-rural",
+      "label": "prevención rural",
       "count": 1
     },
     {
@@ -180,18 +250,18 @@
       "count": 1
     },
     {
-      "slug": "el-nino",
-      "label": "El Niño",
+      "slug": "minsalud",
+      "label": "MinSalud",
       "count": 1
     },
     {
-      "slug": "ideam",
-      "label": "IDEAM",
+      "slug": "agrosavia",
+      "label": "AGROSAVIA",
       "count": 1
     },
     {
-      "slug": "ungrd",
-      "label": "UNGRD",
+      "slug": "golpe-de-calor",
+      "label": "golpe de calor",
       "count": 1
     },
     {
@@ -207,11 +277,6 @@
     {
       "slug": "analac",
       "label": "Analac",
-      "count": 1
-    },
-    {
-      "slug": "fenomeno-de-el-nino",
-      "label": "Fenómeno de El Niño",
       "count": 1
     },
     {
@@ -237,6 +302,26 @@
     {
       "slug": "mercados-globales",
       "label": "Mercados Globales",
+      "count": 1
+    },
+    {
+      "slug": "lluvias-colombia",
+      "label": "Lluvias Colombia",
+      "count": 1
+    },
+    {
+      "slug": "clima-rural",
+      "label": "Clima Rural",
+      "count": 1
+    },
+    {
+      "slug": "deslizamientos",
+      "label": "Deslizamientos",
+      "count": 1
+    },
+    {
+      "slug": "alertas-climaticas",
+      "label": "Alertas Climáticas",
       "count": 1
     },
     {
@@ -287,6 +372,26 @@
     {
       "slug": "turmeque",
       "label": "Turmequé",
+      "count": 1
+    },
+    {
+      "slug": "fauna-silvestre",
+      "label": "Fauna Silvestre",
+      "count": 1
+    },
+    {
+      "slug": "trafico-ilegal",
+      "label": "Tráfico Ilegal",
+      "count": 1
+    },
+    {
+      "slug": "medellin",
+      "label": "Medellín",
+      "count": 1
+    },
+    {
+      "slug": "lora-frentiamarilla",
+      "label": "Lora Frentiamarilla",
       "count": 1
     },
     {
@@ -357,11 +462,6 @@
     {
       "slug": "condor",
       "label": "Cóndor",
-      "count": 1
-    },
-    {
-      "slug": "conservacion",
-      "label": "Conservación",
       "count": 1
     },
     {

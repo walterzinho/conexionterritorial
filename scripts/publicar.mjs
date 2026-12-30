@@ -246,7 +246,14 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     .map((t) => ({ slug: slugify(t), name: t }));
 
   // Imagen: el nombre lo pone el equipo; se busca en la carpeta de entrada.
-  const archivoImagen = String(datos[col['Imagen archivo']] ?? '').trim();
+  // Si la celda trae ruta («imagenes-entrada\foto.jpg», con carpetas o entre comillas), se usa solo el nombre.
+  const archivoImagen = (() => {
+    const crudo = String(datos[col['Imagen archivo']] ?? '')
+      .trim()
+      .replace(/\\/g, '/')
+      .replace(/^["']+|["']+$/g, '');
+    return crudo ? path.posix.basename(crudo) : '';
+  })();
   let heroImage;
   if (archivoImagen) {
     const origen = path.join(RAIZ, 'imagenes-entrada', archivoImagen);

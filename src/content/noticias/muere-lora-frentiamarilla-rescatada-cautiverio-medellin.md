@@ -2,13 +2,14 @@
 title: "Muere lora rescatada tras 15 años en cautiverio en Medellín"
 description: "Una lora frentiamarilla incautada por la Policía en San Antonio de Prado, Medellín, murió por fracturas y enfermedad ósea tras permanecer más de 15 años en cautiverio."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/muere-lora-frentiamarilla-rescatada-cautiverio-medellin/muere-lora-frentiamarilla-rescatada-cautiverio-medellin.webp"
 heroAlt: "Lora frentiamarilla libre posada en la rama de un árbol nativo en un bosque colombiano."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"
 categoriaLabel: "Medio ambiente"
 tags: [{ slug: "fauna-silvestre", name: "Fauna Silvestre" }, { slug: "trafico-ilegal", name: "Tráfico Ilegal" }, { slug: "medellin", name: "Medellín" }, { slug: "lora-frentiamarilla", name: "Lora Frentiamarilla" }, { slug: "conservacion", name: "Conservación" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-012-PN-Lora_Cautiverio"
 ---

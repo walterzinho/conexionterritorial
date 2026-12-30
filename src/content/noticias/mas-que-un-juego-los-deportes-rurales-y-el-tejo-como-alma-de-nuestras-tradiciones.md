@@ -2,6 +2,7 @@
 title: "El Tejo, más que un Juego, Deportes Rurales como Alma de Nuestras Tradiciones"
 description: "En el corazón de las comunidades rurales, el deporte va mucho más allá de la competencia física o el ejercicio; es el punto de encuentro donde se teje la identidad, se celebra el descanso tras las largas jornadas de trab"
 pubDate: "2026-06-01T14:25:06"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-07T20:52:57"
 heroImage: "/noticias/mas-que-un-juego-los-deportes-rurales-y-el-tejo-como-alma-de-nuestras-tradiciones/mas-que-un-juego-los-deportes-rurales-y-el-tejo-como-alma-de-nuestras-tradiciones.webp"
 heroFuente: "Tejo Juego.jpg"

@@ -2,13 +2,14 @@
 title: "Calarcá restringe uso del agua y prohíbe quemas por tiempo seco"
 description: "Mediante el Decreto 248, la Alcaldía de Calarcá en el Quindío prohibió quemas, fogatas, llenado de piscinas y desperdicio de agua potable ante la temporada de menos lluvias y El Niño."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/calarca-quindio-decreto-248-restriccion-uso-agua-quemas/calarca-quindio-decreto-248-restriccion-uso-agua-quemas.webp"
 heroAlt: "Quebrada rodeada de vegetación cafetera en zona rural de Calarcá, Quindío, protegida por medidas de ahorro de agua."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"
 categoriaLabel: "Medio ambiente"
 tags: [{ slug: "calarca", name: "Calarcá" }, { slug: "quindio", name: "Quindío" }, { slug: "uso-del-agua", name: "Uso del Agua" }, { slug: "prevencion-incendios", name: "Prevención Incendios" }, { slug: "fenomeno-de-el-nino", name: "Fenómeno de El Niño" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-011-PN-Agua_Calarca"
 ---

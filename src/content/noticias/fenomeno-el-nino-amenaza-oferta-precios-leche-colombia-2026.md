@@ -2,6 +2,7 @@
 title: "Fenómeno de El Niño amenaza producción de leche en fincas"
 description: "Reportes de Analac y Bancolombia advierten que El Niño podría reducir la producción de leche hasta en 30 %, mientras solo el 20 % de los ganaderos cuenta con agua permanente todo el año."
 pubDate: "2026-11-28T13:05:22"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 heroImage: "/noticias/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-2026/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-2026.webp"
 heroFuente: "fenomeno_del_niño_leche.jpg"
 

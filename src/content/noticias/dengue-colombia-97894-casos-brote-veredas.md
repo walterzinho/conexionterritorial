@@ -2,13 +2,14 @@
 title: "Dengue en Colombia: 97.894 casos y 23 territorios en brote"
 description: "El más reciente boletín del Instituto Nacional de Salud reporta 97.894 contagios de dengue en 2026 y un aumento del 33,8 % en las últimas cuatro semanas. Veintitrés entidades territoriales están por encima de lo esperado."
 pubDate: "2026-11-15T08:00:00-05:00"
+publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/dengue-colombia-97894-casos-brote-veredas/dengue-colombia-97894-casos-brote-veredas.webp"
 heroAlt: "Campesina llanera cepilla las paredes internas de un tanque de agua y ajusta la tapa para evitar criaderos de mosquito en el patio de su casa."
 tipoImagen: "referencia"
 categoria: "soycampesino"
 categoriaLabel: "#SoyCampesino"
 tags: [{ slug: "dengue", name: "dengue" }, { slug: "brote", name: "brote" }, { slug: "salud-publica", name: "salud pública" }, { slug: "agua-almacenada", name: "agua almacenada" }, { slug: "prevencion-rural", name: "prevención rural" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-042-PN-Dengue_Agua_Veredas"
 ---

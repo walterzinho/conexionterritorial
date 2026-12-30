@@ -2,6 +2,7 @@
 title: "Mujeres rurales del Meta registran predios para exportar cítricos y piña"
 description: "Cinco asociaciones de mujeres en Puerto Lleras, Puerto Rico y Lejanías avanzan con apoyo del ICA en el registro de hectáreas de lima Tahití y piña para exportación y certificaciones BPA."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-19T22:40:07-05:00"
 heroImage: "/noticias/mujeres-rurales-meta-ica-exportacion-citricos-pina-bpa/mujeres-rurales-meta-ica-exportacion-citricos-pina-bpa.webp"
 heroAlt: "Mujeres rurales empacando limas y piñas en canastillas en una finca frutícola."
 tipoImagen: "referencia"

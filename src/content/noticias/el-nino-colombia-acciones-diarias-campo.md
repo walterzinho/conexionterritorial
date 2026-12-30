@@ -2,13 +2,14 @@
 title: "El Niño en Colombia: 7 tareas diarias para cuidarse"
 description: "El Niño en Colombia no elimina las lluvias, advierte la UNGRD: modifica su distribución. Esta guía reúne lo que un campesino hace cada día, en la finca y en la casa: ropa de manga larga, sombrero de ala ancha y gafas con filtro UV; 2 litros de agua segura; huerta con acolchado y reservorios; agua fr"
 pubDate: "2026-12-27T08:00:00-05:00"
+publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/el-nino-colombia-acciones-diarias-campo/el-nino-colombia-acciones-diarias-campo.webp"
 heroAlt: "Un campesino con sombrero de ala ancha y camisa de manga larga da agua fresca a su ganado en un bebedero, junto a una huerta cubierta con acolchado."
 tipoImagen: "referencia"
 categoria: "especiales"
 categoriaLabel: "Especiales"
 tags: [{ slug: "el-nino", name: "El Niño" }, { slug: "minsalud", name: "MinSalud" }, { slug: "agrosavia", name: "AGROSAVIA" }, { slug: "ungrd", name: "UNGRD" }, { slug: "golpe-de-calor", name: "golpe de calor" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-ESP-002"
 ---

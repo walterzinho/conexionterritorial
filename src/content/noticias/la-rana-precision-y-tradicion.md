@@ -2,6 +2,7 @@
 title: "La Rana, Precisión y Tradición"
 description: "En las dinámicas de las comunidades rurales, el tiempo libre es un tesoro que se comparte en comunidad. Tras las intensas jornadas de siembra, recolección o cuidado del ganado, los habitantes del campo encuentran en los "
 pubDate: "2026-05-28T14:44:25"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-03T14:10:15"
 heroImage: "/noticias/la-rana-precision-y-tradicion/la-rana-precision-y-tradicion.webp"
 heroFuente: "Juego-de-la-Rana-1024x576.jpg"

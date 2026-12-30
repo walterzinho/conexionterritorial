@@ -2,6 +2,7 @@
 title: "El Cacique de la Junta: se Escucha en Voces Campesinas"
 description: "Hablar de la música vallenata en Colombia es evocar el sentimiento más profundo de la vida provinciana y rural. En ese firmamento, la figura de Diomedes Díaz, \"El Cacique de la Junta\", se erige no solo como una leyenda d"
 pubDate: "2026-06-08T16:22:36"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-08T11:42:26"
 heroImage: "/noticias/el-cacique-de-la-junta-esencial-en-la-programacion-de-voces-campesinas/el-cacique-de-la-junta-esencial-en-la-programacion-de-voces-campesinas.webp"
 heroFuente: "Diomedez-Cantando-1024x576.jpg"

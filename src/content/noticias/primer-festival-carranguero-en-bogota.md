@@ -2,6 +2,7 @@
 title: "Primer Festival Carranguero en Bogotá"
 description: "Bogotá inaugura el Primer Festival Carranguero los días siete y ocho de noviembre de dos mil veintiséis. El evento ofrece dos jornadas completas de música campesina con entrada libre y la participación de doce agrupacion"
 pubDate: "2026-11-03T20:51:51"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-03T21:07:20"
 heroImage: "/noticias/primer-festival-carranguero-en-bogota/primer-festival-carranguero-en-bogota.webp"
 heroFuente: "festival_carranga.jpg"

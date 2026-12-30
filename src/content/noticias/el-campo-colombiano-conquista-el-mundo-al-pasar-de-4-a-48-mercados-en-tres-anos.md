@@ -2,6 +2,7 @@
 title: "En 3 Años, Colombia Conquista 48 Mercados Internacionales"
 description: "Abrir el mundo al campo colombiano: esta es la realidad que hoy se celebra al materializar un compromiso histórico de dignificar la labor de millones de campesinos. Durante décadas, el campo enfrentó el abandono, el clim"
 pubDate: "2026-01-09T06:37:00"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-04T08:29:14"
 heroImage: "/noticias/el-campo-colombiano-conquista-el-mundo-al-pasar-de-4-a-48-mercados-en-tres-anos/el-campo-colombiano-conquista-el-mundo-al-pasar-de-4-a-48-mercados-en-tres-anos.webp"
 heroFuente: "Mercado-Internacional-1024x576.jpg"

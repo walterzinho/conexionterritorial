@@ -2,6 +2,7 @@
 title: "Inicia La Temporada 2026 de Campesinos en Acción"
 description: "La Palma. Con el firme propósito de seguir visibilizando las realidades, retos y logros del sector campesino local, el programa institucional de la Asociación Nacional de Usuarios Campesinos (ANUC) La Palma, titulado “Ma"
 pubDate: "2026-05-09T11:56:00"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-03T17:49:51"
 heroImage: "/noticias/inicia-la-temporada-2026-de-campesinos-en-accion/inicia-la-temporada-2026-de-campesinos-en-accion.webp"
 heroFuente: "Imagen-destacada-MCEA-1024x576.png"

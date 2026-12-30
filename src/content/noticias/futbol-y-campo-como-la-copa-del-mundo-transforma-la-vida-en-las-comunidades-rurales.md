@@ -2,6 +2,7 @@
 title: "Fútbol y Campo: Copa del Mundo Transformó la Vida en la Ruralidad"
 description: "Cuando rueda el balón en una Copa del Mundo, la emoción no se queda únicamente en los grandes estadios iluminados ni en las avenidas de las capitales. En las veredas de Colombia, entre surcos de café, papales, potreros y"
 pubDate: "2026-07-22T15:22:26"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-07T20:52:24"
 heroImage: "/noticias/futbol-y-campo-como-la-copa-del-mundo-transforma-la-vida-en-las-comunidades-rurales/futbol-y-campo-como-la-copa-del-mundo-transforma-la-vida-en-las-comunidades-rurales.webp"
 heroFuente: "Campesinos_playing_soccer_in_mou…_03185ad2_2K-1024x765.jpg"

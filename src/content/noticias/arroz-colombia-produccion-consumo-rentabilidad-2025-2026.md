@@ -2,6 +2,7 @@
 title: "Arroz en Colombia: caen producción y consumo en medio de debate"
 description: "Cifras de Fedearroz y Dane revelan caída del 7,8 % en producción y 8,2 % en consumo de arroz, mientras crece el choque por la propuesta de MinAgricultura de cambiarlo por marañón."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-20T17:05:38-05:00"
 heroImage: "/noticias/arroz-colombia-produccion-consumo-rentabilidad-2025-2026/arroz-colombia-produccion-consumo-rentabilidad-2025-2026.webp"
 heroAlt: "Productor caminando entre los canales de riego de un cultivo de arroz en los Llanos Orientales."
 tipoImagen: "referencia"

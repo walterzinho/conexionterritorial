@@ -2,6 +2,7 @@
 title: "Jorge Velosa, \"El Carranguero Mayor\", Esencial en Voces Campesinas"
 description: "Hablar de la música del interior de Colombia, de las historias que se tejen entre el azadón y la ruana, es hablar inevitablemente del maestro Jorge Velosa Ruiz. Más que un cantautor, el \"Carranguero Mayor\" es un historia"
 pubDate: "2026-06-11T15:35:29"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-08T10:19:20"
 heroImage: "/noticias/jorge-velosa-el-estandarte-de-la-carranga-por-que-es-esencial-en-voces-campesinas/jorge-velosa-el-estandarte-de-la-carranga-por-que-es-esencial-en-voces-campesinas.webp"
 heroFuente: "Jorge-Velosa-Gemini-2-1024x576.jpg"

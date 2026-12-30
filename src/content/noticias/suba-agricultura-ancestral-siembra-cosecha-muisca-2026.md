@@ -2,13 +2,14 @@
 title: "Suba rescata semillas nativas con siembra y cosecha Muisca"
 description: "El Cabildo Indígena Muisca y la Secretaría Distrital de Ambiente recolectaron cuatro variedades de papa nativa, cilantro y cubios en el Parque Mirador de los Nevados de Suba."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-19T16:35:31-05:00"
 heroImage: "/noticias/suba-agricultura-ancestral-siembra-cosecha-muisca-2026/suba-agricultura-ancestral-siembra-cosecha-muisca-2026.webp"
 heroAlt: "Integrantes de comunidad indígena andina cosechando papas nativas en una huerta de montaña en Suba, Bogotá."
 tipoImagen: "referencia"
 categoria: "soycampesino"
 categoriaLabel: "#SoyCampesino"
 tags: [{ slug: "suba", name: "Suba" }, { slug: "cabildo-muisca", name: "Cabildo Muisca" }, { slug: "semillas-nativas", name: "Semillas Nativas" }, { slug: "papa-nativa", name: "Papa Nativa" }, { slug: "bogota-rural", name: "Bogotá Rural" }]
-destacado: true
+destacado: false
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-006-PN-Suba_Ancestral"
 ---

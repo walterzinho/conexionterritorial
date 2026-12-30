@@ -2,6 +2,7 @@
 title: "India Bicampeona Mundial de Tejo"
 description: "En la cuarta edición del certamen disputado en Bogotá, la delegación de la India superó a Colombia y revalidó su corona en el turmequé. La práctica ancestral muisca convocó a 18 países y reafirmó el valor cultural de las"
 pubDate: "2026-11-04T09:05:40"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-14T16:53:49"
 heroImage: "/noticias/india-bicampeon-mundial-tejo-bogota-colombia/india-bicampeon-mundial-tejo-bogota-colombia.webp"
 heroFuente: "Tejo-Juego-2-1024x576.jpg"

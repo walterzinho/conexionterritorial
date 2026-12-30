@@ -2,6 +2,7 @@
 title: "El Niño en Colombia: déficit de lluvia de 70 % y aguaceros"
 description: "El Niño 2026-2027 marca +2,7 °C en el índice oceánico, el mayor valor de la serie de la NOAA desde 1950. El IDEAM y la UNGRD advierten que el fenómeno no elimina las lluvias: pueden presentarse aguaceros intensos, crecientes súbitas y movimientos en masa. En el campo, la jornada se cuida entre las 1"
 pubDate: "2026-12-27T08:00:00-05:00"
+publicadoEn: "2026-12-27T17:41:55-05:00"
 heroAlt: "Jornalero con sombrero y camisa de manga larga descansa a la sombra de un árbol en una ladera andina, junto a un bebedero de agua para ganado, mientras el cielo se cierra al fondo."
 tipoImagen: "referencia"
 categoria: "especiales"

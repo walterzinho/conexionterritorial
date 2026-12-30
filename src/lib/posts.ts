@@ -11,6 +11,8 @@ export interface Nota {
     title: string;
     description: string;
     pubDate: Date;
+    /** Fecha en que la nota se publicó en el portal (los destacados se ordenan por esta). */
+    publicadoEn?: Date;
     updatedDate?: Date;
     heroImage?: string;
     heroAlt?: string;
@@ -107,15 +109,18 @@ export function srcsetDe(url?: string): string | undefined {
 
 /**
  * Franja de destacados de portada. La marca del Sheet (`destacado`) puede cubrir más notas de
- * las que caben en la franja: mandan las `n` (5) con fecha de publicación más reciente, aunque
- * haya 10 marcadas. Si sobran casillas, se completan con las notas no marcadas más recientes
- * (nunca editoriales ni opinión).
+ * las que caben en la franja: mandan las `n` (5) **publicadas más recientemente en el portal**
+ * (`publicadoEn`, la fecha en que entraron al sitio), no las de `pubDate` más nueva (esa es la
+ * fecha de la nota y puede ser vieja, p. ej. una nota de noviembre publicada en diciembre).
+ * Si un archivo no trae `publicadoEn`, se usa `pubDate`. Si sobran casillas, se completan con
+ * las notas no marcadas más recientes (nunca editoriales ni opinión).
  */
 export async function getDestacadas(n = 5): Promise<Nota[]> {
   const notas = await getNotas();
+  const fechaPublicacion = (p: Nota) => (p.data.publicadoEn ?? p.data.pubDate).getTime();
   const marcadas = notas
     .filter((p) => p.data.destacado)
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+    .sort((a, b) => fechaPublicacion(b) - fechaPublicacion(a))
     .slice(0, n);
   const resto = notas.filter((p) => !p.data.destacado && !esOpinion(p.data.categoria));
   return [...marcadas, ...resto].slice(0, n);

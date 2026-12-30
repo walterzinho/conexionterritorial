@@ -8,6 +8,8 @@ const noticias = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    /** Fecha en que la nota entró al portal (la escribe publicar.mjs): los destacados se ordenan por esta, no por pubDate. */
+    publicadoEn: z.coerce.date().optional(),
     updatedDate: z.coerce.date().optional(),
     /** Ruta local (/noticias/...) o URL absoluta (WordPress). */
     heroImage: z.string().optional(),

@@ -2,6 +2,7 @@
 title: "#Campesino Sujeto de Derechos, Dignidad y Soberanía"
 description: "Dignidad territorial para el campesinado colombiano El reconocimiento del campesinado colombiano como sujeto de especial protección constitucional marca un hito histórico alcanzado tras décadas de movilización social, tr"
 pubDate: "2026-11-03T20:41:01"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-08T11:53:36"
 heroImage: "/noticias/campesinado-sujeto-derechos-dignidad-soberania-alimentaria/campesinado-sujeto-derechos-dignidad-soberania-alimentaria.webp"
 heroFuente: "Campesino-1024x576.jpg"

@@ -2,6 +2,7 @@
 title: "15 Millones de Campesinos Garantizan la Comida del País"
 description: "Según cifras del Dane por los 61 años del Día Nacional del Campesino, en Colombia viven 15 millones de campesinos en 5,4 millones de hogares rurales, pero el 63 % vive en pobreza y el 83 % en informalidad."
 pubDate: "2026-11-26T23:51:24"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-29T18:02:22"
 heroImage: "/noticias/15-millones-de-campesinos-garantizan-la-comida-del-pais/15-millones-de-campesinos-garantizan-la-comida-del-pais.webp"
 heroFuente: "15-millones-de-campesinos-garantizan-la-comida-del-pais.jpg"

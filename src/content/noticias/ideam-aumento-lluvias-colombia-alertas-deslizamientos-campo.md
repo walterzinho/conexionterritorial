@@ -2,13 +2,14 @@
 title: "Ideam prevé aumento de lluvias en Colombia y alerta en 464 municipios"
 description: "El Ideam pronosticó lluvias moderadas a fuertes en las regiones Andina, Pacífica, Caribe y Orinoquía, con 464 municipios en alerta por deslizamientos y 203 subzonas hidrográficas por crecientes súbitas."
 pubDate: "2026-11-12T08:00:00-05:00"
+publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/ideam-aumento-lluvias-colombia-alertas-deslizamientos-campo/ideam-aumento-lluvias-colombia-alertas-deslizamientos-campo.webp"
 heroAlt: "Lluvia cayendo sobre cultivos de montaña y laderas verdes en la región Andina de Colombia."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"
 categoriaLabel: "Medio ambiente"
 tags: [{ slug: "ideam", name: "Ideam" }, { slug: "lluvias-colombia", name: "Lluvias Colombia" }, { slug: "clima-rural", name: "Clima Rural" }, { slug: "deslizamientos", name: "Deslizamientos" }, { slug: "alertas-climaticas", name: "Alertas Climáticas" }]
-destacado: false
+destacado: true
 autor: "Conexión Territorial"
 codigoSheet: "VOCES-010-PN-Lluvias_Ideam"
 ---

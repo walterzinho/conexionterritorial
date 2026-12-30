@@ -2,6 +2,7 @@
 title: "Bogotá Capacita en Tecnología a 107 Mujeres Campesinas"
 description: "La estrategia móvil de los Centros de Inclusión Digital de la Secretaría de la Mujer permitió que 107 mujeres rurales de Bogotá accedieran a ocho cursos gratuitos sin salir de sus veredas."
 pubDate: "2026-11-25T23:03:46"
+publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-28T12:49:15"
 heroImage: "/noticias/bogota-formacion-digital-mujeres-campesinas-rurales-2026/bogota-formacion-digital-mujeres-campesinas-rurales-2026.webp"
 heroFuente: "mujeres_digital.jpg"

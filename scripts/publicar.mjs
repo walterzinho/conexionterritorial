@@ -290,6 +290,7 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
     `title: ${comillas(titulo)}`,
     `description: ${comillas(extracto)}`,
     `pubDate: "${fecha}T08:00:00-05:00"`,
+    `publicadoEn: "${new Date().toISOString()}"`,
     ...(heroImage ? [`heroImage: ${comillas(heroImage)}`] : []),
     `heroAlt: ${comillas(String(datos[col['Texto Alternativo Imagen Destacada']] ?? titulo))}`,
     `tipoImagen: ${comillas(tipoImagen)}`,

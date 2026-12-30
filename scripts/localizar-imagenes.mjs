@@ -28,6 +28,9 @@ const ENTRADA = path.join(RAIZ, 'imagenes-entrada');
 const APLICAR = process.argv.includes('--aplicar');
 /** Regenera también las notas que ya tienen imagen local (útil tras cambiar la optimización). */
 const TODAS = process.argv.includes('--todas');
+/** Aplica solo a una nota (por slug): `--slug el-nino-colombia-calor-aguaceros-campo`. */
+const iSlug = process.argv.indexOf('--slug');
+const SOLO = iSlug >= 0 ? String(process.argv[iSlug + 1] ?? '').trim() : '';
 
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.JPG', '.JPEG', '.PNG'];
 const disponibles = (await readdir(ENTRADA)).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f));
@@ -60,7 +63,14 @@ const filasConImagen = cuerpo
     fila: cuerpo.indexOf(r) + 2,
     titulo: String(r[col['Título SEO']] ?? ''),
     slug: String(r[col['Slug']] ?? ''),
-    archivo: String(r[col['Imagen archivo']] ?? '').trim(),
+    // Si la celda trae ruta («imagenes-entrada\foto.jpg») o comillas, se usa solo el nombre del archivo.
+    archivo: (() => {
+      const crudo = String(r[col['Imagen archivo']] ?? '')
+        .trim()
+        .replace(/\\/g, '/')
+        .replace(/^["']+|["']+$/g, '');
+      return crudo ? path.posix.basename(crudo) : '';
+    })(),
     palabras: palabras(String(r[col['Título SEO']] ?? '')),
   }));
 
@@ -71,6 +81,7 @@ let yaLocal = 0;
 for (const archivo of archivos) {
   const ruta = path.join(NOTAS, archivo);
   const slug = archivo.replace(/\.md$/, '');
+  if (SOLO && slug !== SOLO) continue;
   let texto = await readFile(ruta, 'utf8');
 
   const hero = texto.match(/^heroImage:\s*"?(.*?)"?$/m)?.[1] ?? '';
@@ -142,10 +153,16 @@ for (const archivo of archivos) {
     `      ${r.original} → ${r.ancho}×${r.alto}  ${kb(r.pesoOriginal)} → ${kb(r.peso)}${r.lienzo ? '  (lienzo 16:9 con fondo desenfocado)' : ''}`
   );
 
-  texto = texto
-    .replace(/^heroFuente:.*\n?/m, '')
-    .replace(/^heroImage:.*$/m, `heroImage: "${destinoRel}"\nheroFuente: "${encontrado}"`)
-    .replace(/^descargaImage:.*\n?/m, '');
+  texto = texto.replace(/^heroFuente:.*\n?/m, '').replace(/^descargaImage:.*\n?/m, '');
+  if (/^heroImage:.*$/m.test(texto)) {
+    texto = texto.replace(/^heroImage:.*$/m, `heroImage: "${destinoRel}"\nheroFuente: "${encontrado}"`);
+  } else {
+    // La nota no tenía portada (p. ej. se publicó sin foto): se agrega antes de heroAlt o tras pubDate.
+    const linea = `heroImage: "${destinoRel}"\nheroFuente: "${encontrado}"`;
+    texto = /^heroAlt:/m.test(texto)
+      ? texto.replace(/^heroAlt:/m, `${linea}\nheroAlt:`)
+      : texto.replace(/^(pubDate:.*)$/m, `$1\n${linea}`);
+  }
   await writeFile(ruta, texto, 'utf8');
 }
 

@@ -49,6 +49,14 @@ export async function getNotas(): Promise<Nota[]> {
   return notas.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
+/**
+ * Fecha real de publicación en el portal: `publicadoEn` (cuando la nota entró al sitio) o, si
+ * el archivo no lo trae, `pubDate`. Sirve para destacados y para «Últimas noticias», que así
+ * se van corriendo con lo último publicado aunque la nota sea de una fecha vieja.
+ */
+export const fechaPublicacion = (n: { data: { publicadoEn?: Date; pubDate: Date } }): number =>
+  (n.data.publicadoEn ?? n.data.pubDate).getTime();
+
 /** Ruta pública con la misma estructura de WordPress: /YYYY/MM/DD/slug/ */
 export function urlNota(nota: Nota): string {
   const d = nota.data.pubDate;
@@ -117,7 +125,6 @@ export function srcsetDe(url?: string): string | undefined {
  */
 export async function getDestacadas(n = 5): Promise<Nota[]> {
   const notas = await getNotas();
-  const fechaPublicacion = (p: Nota) => (p.data.publicadoEn ?? p.data.pubDate).getTime();
   const marcadas = notas
     .filter((p) => p.data.destacado)
     .sort((a, b) => fechaPublicacion(b) - fechaPublicacion(a))

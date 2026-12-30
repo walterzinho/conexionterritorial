@@ -14,7 +14,7 @@ import BuscadorSidebar from '../components/BuscadorSidebar.astro';
 import Compartir from '../components/Compartir.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, ETIQUETAS, SLOGAN_PRIMARY, REDES } from '../consts';
-import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion, ordenMomentos } from '../lib/posts';
+import { getNotas, getDestacadas, urlNota, aTarjeta, esOpinion, ordenMomentos, fechaPublicacion } from '../lib/posts';
 import { getPodcast, getVideos } from '../lib/biblioteca';
 import prog from '../data/programacion.json';
 
@@ -91,10 +91,13 @@ const podcastPortada = getPodcast().episodios.slice(0, 4);
 const { videos } = getVideos();
 const videosPortada = videos.slice(0, 2); // los 2 últimos videos propios (sección Videos de la portada)
 const panel = await getDestacadas(5);
-// «Últimas noticias» no repite lo que ya está en la franja de destacados.
+// «Últimas noticias» no repite lo que ya está en la franja de destacados. Va por **fecha de
+// publicación en el portal** (`publicadoEn`), no por la fecha de la nota: así la portada se
+// corre con lo que se publica aunque sea un paquete de notas con fecha vieja.
 const idsPanel = new Set(panel.map((n) => n.id));
 const recientes = notas
   .filter((n) => !esOpinion(n.data.categoria) && !idsPanel.has(n.id))
+  .sort((a, b) => fechaPublicacion(b) - fechaPublicacion(a))
   .slice(0, 6);
 const porCategoria = CATEGORIES.slice(0, 6);
 const etiquetasTop = ETIQUETAS.filter((e) => e.count > 1).slice(0, 14);

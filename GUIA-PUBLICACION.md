@@ -577,8 +577,10 @@ git -c credential.helper= push "https://x-access-token:${T}@github.com/walterzin
 
 1. **Redacción** llena la fila: título, slug, extracto, contenido, categoría, etiquetas, imagen, tipo de imagen y alt.
 2. **Director**: marca `Aprobado Para Publicar` (el interruptor real) y, si la nota va a la franja de portada,
-   marca `Destacado`. La franja tiene 5 cupos: solo entran las 5 notas marcadas con fecha más reciente; si se
-   marcan más, las viejas bajan a «Últimas noticias».
+   marca `Destacado`. La franja tiene 5 cupos: entran las 5 notas marcadas **publicadas más recientemente en el
+   portal** (campo `publicadoEn` del frontmatter, no la fecha de la nota); si se marcan más, las más viejas en
+   publicación bajan a «Últimas noticias». «Últimas noticias» también va por fecha de publicación en el portal:
+   se corre con lo último que se publica aunque el paquete traiga fechas de nota viejas.
 3. **Foto**: el archivo, con el nombre exacto que dice `Imagen archivo`, en `imagenes-entrada/` del PC.
 4. **Script** (`npm run publicar:aplicar`): escribe `src/content/noticias/<slug>.md`, optimiza la foto a
    `public/noticias/<slug>/`, marca `Publicado = TRUE` y llena `URL Portal`, y actualiza las secciones
@@ -619,6 +621,9 @@ variantes `-900` y `-480`). Procedimiento exacto:
    tenía foto local) → copia y optimiza la foto (máx. 1400 px de ancho, WebP q82; si es vertical o cuadrada se
    monta en un lienzo 16:9 con los lados desenfocados, no se recorta), actualiza `heroImage` en
    `src/content/noticias/<slug>.md` y quita la dependencia vieja de `wp-content/uploads` (`descargaImage`).
+   Para una sola nota: `node scripts/localizar-imagenes.mjs --slug <slug> --aplicar`. Si la nota no tenía
+   portada (se publicó sin foto), el script agrega `heroImage` antes de `heroAlt`; si además la fila estaba
+   pendiente, poner a mano `Publicado = TRUE` y `URL Portal` en la hoja.
 4. `npm run build`, subir (13.4) y desplegar en el VPS (13.1). La tarjeta de Facebook/WhatsApp se regenera sola en
    el build (`public/og/noticias/<slug>.jpg`).
 

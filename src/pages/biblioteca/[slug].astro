@@ -15,6 +15,7 @@ import { SITE_URL, SOCIAL } from '../../consts';
 import {
   getPodcast,
   portadaDe,
+  portadaAnchaDe,
   miniaturaDe,
   formatoDuracion,
   fechaCorta,
@@ -45,6 +46,8 @@ const resumen = ((resumenesData as unknown as { resumenes?: Record<string, Resum
 const otros = episodios.filter((e) => e.slug !== episodio.slug).slice(0, 3);
 const duracion = formatoDuracion(episodio.duracion);
 const portada = portadaDe(episodio);
+/** La ficha muestra el arte ancho (16:9); si no hay, cae a la cuadrada. */
+const portadaAncha = portadaAnchaDe(episodio) || portada;
 const imagenAbs = new URL(portada, SITE_URL).href;
 
 const descripcionSeo =
@@ -123,7 +126,7 @@ const jsonLd = {
 
     <article class="ep-ficha">
       <div class="ep-art">
-        <img src={portada} alt={`Portada de ${episodio.programaNombre}`} width="640" height="640" />
+        <img src={portadaAncha} alt={`Portada de ${episodio.programaNombre}`} width="1024" height="576" />
       </div>
       <div class="ep-datos">
         <p class="ep-prog" style={`--pc:${colorDePrograma(episodio.programa)}`}>
@@ -234,8 +237,8 @@ const jsonLd = {
 
   .ep-ficha {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
     align-items: start;
     background: var(--white);
     border: 1px solid var(--gray-300);
@@ -245,7 +248,7 @@ const jsonLd = {
   .ep-art img {
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 16 / 9;
     border-radius: 10px;
     display: block;
     box-shadow: 0 2px 12px rgba(15, 26, 20, 0.14);
@@ -448,9 +451,6 @@ const jsonLd = {
     .ep-ficha {
       grid-template-columns: 1fr;
       padding: 1.1rem;
-    }
-    .ep-art {
-      max-width: 190px;
     }
     .ep-otros-lista {
       grid-template-columns: 1fr;

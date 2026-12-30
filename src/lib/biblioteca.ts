@@ -5,6 +5,8 @@
  *
  * El build lee solo los JSON; ninguna página depende de la red.
  */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import podcastCrudo from '../data/podcast.json';
 import videosCrudo from '../data/videos.json';
 import portadasEpisodiosCrudo from '../data/portadas-episodios.json';
@@ -101,6 +103,17 @@ export const portadaDe = (e: Pick<EpisodioPodcast, 'slug' | 'programa' | 'arte' 
   e.arte ||
   PORTADA_PROGRAMA[e.programa]?.grande ||
   PORTADA_DEFECTO;
+
+/**
+ * Portada ancha (16:9) para las tarjetas grandes de /biblioteca/ y la ficha del episodio.
+ * La escribe scripts/og-imagenes.mjs en public/biblioteca/ancha/<slug>.webp (1024×576) a
+ * partir de `arte-podcast/<slug>.jpg` (original horizontal de Flow) o, si no hay horizontal,
+ * de la cuadrada centrada sobre fondo desenfocado. Devuelve '' si no existe (se usa portadaDe).
+ */
+export const portadaAnchaDe = (e: Pick<EpisodioPodcast, 'slug'>): string => {
+  const ruta = `/biblioteca/ancha/${e.slug}.webp`;
+  return existsSync(path.join(process.cwd(), 'public', ruta)) ? ruta : '';
+};
 
 /**
  * Miniatura (filas de la lista) de un episodio: el arte propio de AzuraCast si existe;

@@ -683,8 +683,11 @@ la «Escena»; revisar ortografía y que las letras no queden cortadas en ningú
    ya salió apaisada.
    **Versión apaisada (16:9)**: si en Flow generas también la horizontal del episodio, guárdala en
    `arte-podcast/<slug>.jpg` (dentro del repo). De ahí sale la tarjeta de compartir del portal (1200×630, a todo
-   lo ancho, sin bandas) y es la que se sube como miniatura del video en YouTube Studio; la cuadrada sigue siendo
-   el arte de AzuraCast (feed, Spotify, Apple y vitrinas del portal).
+   lo ancho, sin bandas), las tarjetas grandes de `/biblioteca/` y la portada de la ficha
+   (`public/biblioteca/ancha/<slug>.webp`, lo genera `npm run og`/build) y es la que se sube como miniatura del
+   video en YouTube Studio. Si un episodio no tiene horizontal, la tarjeta se arma con la cuadrada centrada sobre
+   fondo desenfocado. Las filas pequeñas y las portadas de programa siguen cuadradas; el arte de AzuraCast (feed,
+   Spotify, Apple) sigue siendo la cuadrada.
 3. En AzuraCast: **Podcast → episodio → Editar → Arte (Artwork)** → subir el `…-miniatura.jpg` → Guardar.
 4. La portada del programa (1400×1400, la que dice «Voces Campesinas · Biblioteca audiovisual · Produce…»)
    **no se toca**: es la identidad del show y solo se usa cuando el episodio no tiene arte.

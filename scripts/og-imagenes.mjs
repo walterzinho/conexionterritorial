@@ -9,6 +9,8 @@
  *   personajes/<slug>.jpg   recorte del retrato de cada personaje
  *   biblioteca/<slug>.jpg   tarjeta 16:9 del episodio: del original apaisado de arte-podcast/<slug>
  *                           si existe; si no, la portada cuadrada sobre fondo desenfocado
+ *   ../biblioteca/ancha/<slug>.webp   la misma escena en WebP 1024×576 para las tarjetas grandes
+ *                           del portal y la ficha del episodio (16:9)
  *
  * Las fotos del portal siguen en WebP; estas JPEG son solo para og:image/twitter:image
  * (Facebook y WhatsApp prefieren JPEG/PNG y piden < 300 KB).
@@ -23,8 +25,11 @@ import sharp from 'sharp';
 const RAIZ = process.cwd();
 const PUBLIC = path.join(RAIZ, 'public');
 const SALIDA = path.join(PUBLIC, 'og');
+const ANCHA = path.join(PUBLIC, 'biblioteca', 'ancha');
 const W = 1200;
 const H = 630;
+const WA = 1024;
+const HA = 576;
 const CALIDADES = [82, 76, 70, 64];
 const PESO_MAX = 300 * 1024;
 
@@ -37,6 +42,7 @@ const PAPEL = '#f7f3ec';
 
 let hechas = 0;
 let saltadas = 0;
+let anchas = 0;
 const avisos = [];
 
 function asegurar(dir) {
@@ -86,6 +92,28 @@ async function desdePortadaCuadrada(src, destino) {
   await escribirJpeg(base, destino);
 }
 
+/** Versión 16:9 (WebP 1024×576) para las tarjetas grandes del portal y la ficha del episodio. */
+async function anchaDesdeFoto(src, destino) {
+  const buf = await sharp(src, { failOn: 'none' })
+    .rotate()
+    .resize(WA, HA, { fit: 'cover', position: 'centre' })
+    .webp({ quality: 82, effort: 5 })
+    .toBuffer();
+  fs.writeFileSync(destino, buf);
+}
+
+async function anchaDesdePortadaCuadrada(src, destino) {
+  const fondo = await sharp(src, { failOn: 'none' })
+    .rotate()
+    .resize(WA, HA, { fit: 'cover' })
+    .blur(24)
+    .modulate({ brightness: 0.5 })
+    .toBuffer();
+  const centro = await sharp(src, { failOn: 'none' }).rotate().resize(HA, HA, { fit: 'cover' }).toBuffer();
+  const base = sharp(fondo).composite([{ input: centro, left: Math.round((WA - HA) / 2), top: 0 }]);
+  fs.writeFileSync(destino, await base.webp({ quality: 82, effort: 5 }).toBuffer());
+}
+
 async function tarjetaMarca(destino) {
   const logo = path.join(PUBLIC, 'logos', 'logo-principal.webp');
   const logoBuf = await sharp(logo).resize({ width: 620 }).png().toBuffer();
@@ -110,6 +138,7 @@ async function tarjetaMarca(destino) {
 
 async function main() {
   for (const sub of ['noticias', 'momentos', 'personajes', 'biblioteca']) asegurar(path.join(SALIDA, sub));
+  asegurar(ANCHA);
 
   // 1) Tarjeta de marca por omisión
   const def = path.join(SALIDA, 'default.jpg');
@@ -182,7 +211,16 @@ async function main() {
     hechas++;
   }
 
-  console.log(`og: ${hechas} generadas, ${saltadas} al día`);
+  // 3-bis) La misma escena en 16:9 para las tarjetas grandes del portal y la ficha
+  for (const [slug, { src, ancha }] of fuentes) {
+    const dest = path.join(ANCHA, `${slug}.webp`);
+    if (!tocaHacer(dest, [src])) continue;
+    if (ancha) await anchaDesdeFoto(src, dest);
+    else await anchaDesdePortadaCuadrada(src, dest);
+    anchas++;
+  }
+
+  console.log(`og: ${hechas} generadas, ${saltadas} al día${anchas ? ` · ancha 16:9: ${anchas} generada(s)` : ''}`);
   if (avisos.length) console.log('avisos:\n  ' + avisos.join('\n  '));
 }
 

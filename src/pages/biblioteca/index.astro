@@ -16,6 +16,7 @@ import {
   getVideos,
   programasConEpisodios,
   portadaDe,
+  portadaAnchaDe,
   miniaturaDe,
   miniaturaVideo,
   formatoDuracion,
@@ -146,10 +147,10 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
                   <article class="pod-card pod-card-dest">
                     <a class="pod-card-art" href={`/biblioteca/${d.slug}/`} tabindex="-1" aria-hidden="true">
                       <img
-                        src={portadaDe(d)}
+                        src={portadaAnchaDe(d) || portadaDe(d)}
                         alt={`Portada de ${d.programaNombre}`}
-                        width="640"
-                        height="640"
+                        width="1024"
+                        height="576"
                         loading="lazy"
                         decoding="async"
                       />
@@ -607,7 +608,7 @@ const portadasEspera = Object.entries(PORTADA_PROGRAMA);
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
   }
   .pod-card-cuerpo {

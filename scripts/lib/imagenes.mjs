@@ -91,6 +91,35 @@ async function escribirVariantes(destino, anchoFinal, calidad) {
   }
 }
 
+/**
+ * Retrato de los Personajes: se recorta a 4:5 (la forma en que la ficha y la lista muestran la
+ * foto: `aspect-ratio: 4/5` + `object-fit: cover`) ANTES de estampar la marca; así el logo de
+ * esquina y el fantasma quedan dentro del recorte visible (si se marcara un 16:9 o un 4:3 y
+ * luego el CSS recortara a 4:5, la esquina se perdería).
+ */
+export async function optimizarRetrato(origen, destino, { ancho = 800, calidad = 82 } = {}) {
+  const meta = await sharp(origen, { failOn: 'none' }).rotate().metadata();
+  const W = ancho;
+  const H = Math.round((ancho * 5) / 4);
+  const base = await sharp(origen, { failOn: 'none' })
+    .rotate()
+    .resize(W, H, { fit: 'cover', position: 'centre' })
+    .toBuffer({ resolveWithObject: true });
+  const salida = await sharp(base.data)
+    .composite(await capasMarca(base.info.width, base.info.height))
+    .webp({ quality: calidad })
+    .toFile(destino);
+  await escribirVariantes(destino, salida.width, calidad);
+  return {
+    ancho: salida.width,
+    alto: salida.height,
+    peso: salida.size,
+    original: `${meta.width}×${meta.height}`,
+    pesoOriginal: meta.size ?? null,
+    lienzo: false,
+  };
+}
+
 export async function optimizarImagen(origen, destino, { ancho = 1400, calidad = 82 } = {}) {
   const meta = await sharp(origen, { failOn: 'none' }).rotate().metadata();
   const w = meta.width ?? ancho;

@@ -180,7 +180,8 @@ npm run build
 ```
 
 La foto se guarda en `public/momentos/<slug>/<slug>.webp` (1400 px de ancho; si no es horizontal se
-monta sobre un lienzo 16:9 con los lados desenfocados, sin recortar). El momento queda en la galería
+monta sobre un lienzo 16:9 con los lados desenfocados, sin recortar) y sale con la marca de agua del portal
+(logo en la esquina + fantasma central). El momento queda en la galería
 `/momentos/` y en su página `/momentos/<slug>/`, y la fila se marca con `Publicado` y `URL Portal`.
 
 ## 8. Editorial y opinión
@@ -332,7 +333,10 @@ npm run personajes:aplicar    # crea la ficha y marca Publicado + URL Portal
 npm run build
 ```
 
-La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir.
+La ficha queda en `/personajes/<slug>/` con su retrato 4:5 y botones de compartir. El retrato se recorta a
+4:5 (800×1000) **antes** de estampar la marca de agua (`optimizarRetrato()` en `scripts/lib/imagenes.mjs`), para
+que el logo de esquina quede dentro del recorte que muestran la lista y la ficha (si se marcara en 16:9 o 4:3,
+el `object-fit: cover` a 4:5 se comería la esquina).
 
 **En la portada**: si hay al menos un personaje publicado, aparece el bloque «Personajes» en la
 columna principal, **entre las dos filas de «Últimas noticias»** (tres notas arriba, el bloque, tres

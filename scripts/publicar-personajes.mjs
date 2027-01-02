@@ -14,7 +14,7 @@ import { writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
-import { optimizarImagen, kb } from './lib/imagenes.mjs';
+import { optimizarRetrato, kb } from './lib/imagenes.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Personajes';
@@ -120,7 +120,8 @@ for (const { fila, datos } of objetivo) {
       const destino = path.join(RAIZ, 'public', destinoRel);
       if (APLICAR) {
         await mkdir(path.dirname(destino), { recursive: true });
-        const r = await optimizarImagen(path.join(ENTRADA, archivoReal), destino, { ancho: 1000 });
+        // Retrato 4:5 (la forma en que se muestra en la lista y en la ficha), con su marca de agua.
+        const r = await optimizarRetrato(path.join(ENTRADA, archivoReal), destino);
         console.log(`  foto: ${archivoReal} ${r.original} → ${r.ancho}×${r.alto} (${kb(r.peso)})${r.lienzo ? ' [lienzo]' : ''}`);
       }
       heroImage = `/${destinoRel}`;

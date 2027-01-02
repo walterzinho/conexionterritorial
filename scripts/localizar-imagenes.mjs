@@ -19,6 +19,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { leerCuenta, valores } from './lib/sheets.mjs';
 import { optimizarImagen, kb } from './lib/imagenes.mjs';
+import { llevaMarcaDeAgua } from './lib/marca-agua.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Portal Noticias';
@@ -54,7 +55,7 @@ const parecido = (a, b) => {
 
 // Filas del Sheet que traen imagen asignada
 const cuenta = await leerCuenta();
-const filas = await valores(cuenta, ID, `'${HOJA}'!A1:V600`);
+const filas = await valores(cuenta, ID, `'${HOJA}'!A1:AB600`);
 const [cabecera, ...cuerpo] = filas;
 const col = Object.fromEntries(cabecera.map((h, i) => [String(h).trim(), i]));
 const filasConImagen = cuerpo
@@ -72,6 +73,9 @@ const filasConImagen = cuerpo
       return crudo ? path.posix.basename(crudo) : '';
     })(),
     palabras: palabras(String(r[col['Título SEO']] ?? '')),
+    // Selector de marca de agua («Marca de agua»: Auto / Sí / No) y procedencia de la foto.
+    marca: String(r[col['Marca de agua']] ?? ''),
+    tipo: String(r[col['Tipo de imagen']] ?? ''),
   }));
 
 const archivos = (await readdir(NOTAS)).filter((f) => f.endsWith('.md'));
@@ -148,9 +152,13 @@ for (const archivo of archivos) {
   if (!APLICAR) continue;
 
   await mkdir(path.dirname(destino), { recursive: true });
-  const r = await optimizarImagen(origen, destino);
+  // Marca de agua: la decide la columna «Marca de agua» de la fila (Auto: sí, salvo Oficial o
+  // Promoción). Si la nota no se encontró en la hoja, se usa su `tipoImagen` del frontmatter.
+  const tipoNota = filaNota?.tipo || (texto.match(/^tipoImagen:\s*"?([^"\n]*)"?$/m)?.[1] ?? '');
+  const marca = llevaMarcaDeAgua(filaNota?.marca ?? '', tipoNota);
+  const r = await optimizarImagen(origen, destino, { marca });
   console.log(
-    `      ${r.original} → ${r.ancho}×${r.alto}  ${kb(r.pesoOriginal)} → ${kb(r.peso)}${r.lienzo ? '  (lienzo 16:9 con fondo desenfocado)' : ''}`
+    `      ${r.original} → ${r.ancho}×${r.alto}  ${kb(r.pesoOriginal)} → ${kb(r.peso)}${r.lienzo ? '  (lienzo 16:9 con fondo desenfocado)' : ''}${marca ? '' : '  · sin marca de agua'}`
   );
 
   texto = texto.replace(/^heroFuente:.*\n?/m, '').replace(/^descargaImage:.*\n?/m, '');

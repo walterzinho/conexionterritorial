@@ -22,6 +22,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
 import { optimizarImagen } from './lib/imagenes.mjs';
+import { llevaMarcaDeAgua } from './lib/marca-agua.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Portal Noticias';
@@ -257,6 +258,17 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
       .replace(/^["']+|["']+$/g, '');
     return crudo ? path.posix.basename(crudo) : '';
   })();
+  // Procedencia de la foto: la decide el equipo en la hoja; si falta, es de referencia.
+  const tipoTexto = String(datos[col['Tipo de imagen']] ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+  const tipoImagen = ['referencia', 'oficial', 'propia', 'promocion'].includes(tipoTexto) ? tipoTexto : 'referencia';
+  // Marca de agua: columna «Marca de agua» (Sí / No / Auto o vacío). En Auto lleva marca salvo
+  // que la imagen sea Oficial o Promoción (afiches y piezas que ya traen la identidad de la emisora).
+  const marca = llevaMarcaDeAgua(col['Marca de agua'] !== undefined ? datos[col['Marca de agua']] : '', tipoImagen);
+
   let heroImage;
   // Imagen obligatoria: sin foto (celda vacía o archivo ausente) la nota no se publica y
   // queda pendiente; se avisa para que el equipo la complete. Solo --forzar la deja pasar.
@@ -283,21 +295,16 @@ for (const { fila, datos } of objetivo.slice(0, LIMITE)) {
       const destino = path.join(RAIZ, 'public', destinoRel);
       await mkdir(path.dirname(destino), { recursive: true });
       if (APLICAR) {
-        const r = await optimizarImagen(origen, destino);
-        console.log(`  imagen: ${archivoImagen} ${r.original} → ${r.ancho}×${r.alto} (${Math.round(r.peso / 1024)} KB)`);
+        const r = await optimizarImagen(origen, destino, { marca });
+        console.log(
+          `  imagen: ${archivoImagen} ${r.original} → ${r.ancho}×${r.alto} (${Math.round(r.peso / 1024)} KB)${marca ? '' : ' · sin marca de agua'}`
+        );
       }
       heroImage = `/${destinoRel}`;
     }
   }
 
   const [anio, mes, dia] = fecha.split('-');
-  // Procedencia de la foto: la decide el equipo en la hoja; si falta, es de referencia.
-  const tipoTexto = String(datos[col['Tipo de imagen']] ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
-  const tipoImagen = ['referencia', 'oficial', 'propia', 'promocion'].includes(tipoTexto) ? tipoTexto : 'referencia';
   const urlPortal = `${SITE_URL}/${anio}/${mes}/${dia}/${slug}/`;
   // Firma: «Autor y cargo» (columna nueva al final). Vacía = Conexión Territorial.
   const autor = String(datos[col['Autor y cargo']] ?? '').trim() || 'Conexión Territorial';

@@ -128,6 +128,54 @@ export function columna(n) {
   return s;
 }
 
+/** Amplía la pestaña si su grilla no llega a `totalColumnas` (p. ej. para agregar una columna nueva). */
+export async function asegurarColumnas(cuenta, id, titulo, totalColumnas) {
+  const hs = await hojas(cuenta, id);
+  const h = hs.find((x) => x.titulo === titulo);
+  if (!h) throw new Error(`no existe la pestaña «${titulo}»`);
+  const faltan = totalColumnas - (h.columnas ?? 0);
+  if (faltan <= 0) return false;
+  await api(cuenta, `${id}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({ requests: [{ appendDimension: { sheetId: h.id, dimension: 'COLUMNS', length: faltan } }] }),
+  });
+  return true;
+}
+
+/**
+ * Pone una lista desplegable (validación de datos) en una columna de una pestaña.
+ * `indiceColumna` es 0-based (A=0). Deja la lista abierta: también se puede escribir otro valor.
+ */
+export async function validarLista(cuenta, id, { titulo, indiceColumna, desde = 2, hasta = 600, opciones = [], mensaje = '' }) {
+  const hs = await hojas(cuenta, id);
+  const h = hs.find((x) => x.titulo === titulo);
+  if (!h) throw new Error(`no existe la pestaña «${titulo}»`);
+  return api(cuenta, `${id}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({
+      requests: [
+        {
+          setDataValidation: {
+            range: {
+              sheetId: h.id,
+              startRowIndex: desde - 1,
+              endRowIndex: hasta,
+              startColumnIndex: indiceColumna,
+              endColumnIndex: indiceColumna + 1,
+            },
+            rule: {
+              condition: { type: 'ONE_OF_LIST', values: opciones.map((o) => ({ userEnteredValue: o })) },
+              showCustomUi: true,
+              strict: false,
+              ...(mensaje ? { inputMessage: mensaje } : {}),
+            },
+          },
+        },
+      ],
+    }),
+  });
+}
+
 /** Crea una pestaña nueva si no existe y devuelve su id. */
 export async function agregarHoja(cuenta, id, titulo, { filas = 1000, columnas = 16 } = {}) {
   const existentes = await hojas(cuenta, id);

@@ -97,7 +97,7 @@ async function escribirVariantes(destino, anchoFinal, calidad) {
  * esquina y el fantasma quedan dentro del recorte visible (si se marcara un 16:9 o un 4:3 y
  * luego el CSS recortara a 4:5, la esquina se perdería).
  */
-export async function optimizarRetrato(origen, destino, { ancho = 800, calidad = 82 } = {}) {
+export async function optimizarRetrato(origen, destino, { ancho = 800, calidad = 82, marca = true } = {}) {
   const meta = await sharp(origen, { failOn: 'none' }).rotate().metadata();
   const W = ancho;
   const H = Math.round((ancho * 5) / 4);
@@ -105,10 +105,8 @@ export async function optimizarRetrato(origen, destino, { ancho = 800, calidad =
     .rotate()
     .resize(W, H, { fit: 'cover', position: 'centre' })
     .toBuffer({ resolveWithObject: true });
-  const salida = await sharp(base.data)
-    .composite(await capasMarca(base.info.width, base.info.height))
-    .webp({ quality: calidad })
-    .toFile(destino);
+  const conAgua = marca ? sharp(base.data).composite(await capasMarca(base.info.width, base.info.height)) : sharp(base.data);
+  const salida = await conAgua.webp({ quality: calidad }).toFile(destino);
   await escribirVariantes(destino, salida.width, calidad);
   return {
     ancho: salida.width,
@@ -120,7 +118,7 @@ export async function optimizarRetrato(origen, destino, { ancho = 800, calidad =
   };
 }
 
-export async function optimizarImagen(origen, destino, { ancho = 1400, calidad = 82 } = {}) {
+export async function optimizarImagen(origen, destino, { ancho = 1400, calidad = 82, marca = true } = {}) {
   const meta = await sharp(origen, { failOn: 'none' }).rotate().metadata();
   const w = meta.width ?? ancho;
   const h = meta.height ?? Math.round(ancho / RELACION_SALIDA);
@@ -133,10 +131,8 @@ export async function optimizarImagen(origen, destino, { ancho = 1400, calidad =
       .toBuffer({ resolveWithObject: true });
     const BW = base.info.width;
     const BH = base.info.height;
-    const salida = await sharp(base.data)
-      .composite(await capasMarca(BW, BH))
-      .webp({ quality: calidad })
-      .toFile(destino);
+    const conAgua = marca ? sharp(base.data).composite(await capasMarca(BW, BH)) : sharp(base.data);
+    const salida = await conAgua.webp({ quality: calidad }).toFile(destino);
     await escribirVariantes(destino, salida.width, calidad);
     return {
       ancho: salida.width,
@@ -165,8 +161,10 @@ export async function optimizarImagen(origen, destino, { ancho = 1400, calidad =
     .png()
     .toBuffer();
 
+  const capas = [{ input: frente, left: 0, top: 0 }];
+  if (marca) capas.push(...(await capasMarca(W, H)));
   const salida = await sharp(fondo)
-    .composite([{ input: frente, left: 0, top: 0 }, ...(await capasMarca(W, H))])
+    .composite(capas)
     .webp({ quality: calidad })
     .toFile(destino);
   await escribirVariantes(destino, salida.width, calidad);

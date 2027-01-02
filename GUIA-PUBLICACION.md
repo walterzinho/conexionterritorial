@@ -42,7 +42,8 @@ muestra: es solo para lectores de pantalla y buscadores (describe la foto, no la
 |---|---|
 | `Aprobado Para Publicar` | **Redacción / Director**, con un clic en la casilla. Ahí el sistema sabe que la fila autoriza su publicación. **Es el interruptor** |
 | `Destacado` | **Director**: marca las notas que van a la franja de portada (5 cupos: solo las 5 marcadas con fecha más reciente) |
-| `Tipo de imagen` | **Redacción**: `Referencia` / `Propia` / `Oficial` / `Promoción` (decide el sello del pie de foto y los derechos de uso) |
+| `Tipo de imagen` | **Redacción**: `Referencia` / `Propia` / `Oficial` / `Promoción` (decide el sello del pie de foto, los derechos de uso y —en Auto— si lleva marca de agua) |
+| `Marca de agua` | **Redacción / Director**: lista `Auto` / `Sí` / `No` (vacío = Auto). **Auto**: lleva marca salvo que `Tipo de imagen` sea `Oficial` o `Promoción` (afiches y piezas que ya traen la identidad de la emisora o de una entidad, como los banners). `No` la quita a mano; `Sí` la fuerza. La misma columna existe en las pestañas `Momentos` y `Personajes` |
 | `Publicado` | **El script**, solo. Se marca cuando la nota ya salió; no hace falta (ni conviene) tocarla a mano |
 | `URL Portal` | **El script**, al publicar. Es la dirección de la nota ya publicada |
 | `Generado` | **El radar**, informativo: no decide si se publica ni si no |
@@ -636,16 +637,24 @@ variantes `-900` y `-480`). Procedimiento exacto:
    Para una sola nota: `node scripts/localizar-imagenes.mjs --slug <slug> --aplicar`. Si la nota no tenía
    portada (se publicó sin foto), el script agrega `heroImage` antes de `heroAlt`; si además la fila estaba
    pendiente, poner a mano `Publicado = TRUE` y `URL Portal` en la hoja.
-   **Marca de agua (automática y obligatoria):** `optimizarImagen()` en `scripts/lib/imagenes.mjs` estampa el
+   **Marca de agua (automática y obligatoria en las fotografías):** `optimizarImagen()` en `scripts/lib/imagenes.mjs` estampa el
    logo del portal —opción C— en dos capas: el logo abajo a la derecha al 20 % del ancho, opacidad 88 % y sombra
    suave (para que se lea sobre fondos claros u oscuros), más un fantasma centrado al 62 % del ancho con
-   opacidad 11 %. Se aplica a toda foto que entre al portal (noticias, Momentos y Personajes; el arte de
-   pódcast no pasa por aquí). El original en `imagenes-entrada/` nunca se marca; las variantes 900/480 salen
-   ya marcadas del WebP principal. El logo que se estampa es la copia versionada
-   `scripts/assets/marca-agua.png` (origen: `imagenes-entrada/Logo Principal.png`); para cambiarlo se
-   reemplaza ese archivo y se regeneran las fotos (`node scripts/localizar-imagenes.mjs --todas --aplicar`
-   para las que tienen original en la carpeta). Las 26 fotos que aún apuntan a `wp-content/uploads` (las
-   importadas del WordPress) quedan sin marca hasta que se les baje el original y se re-corra el script.
+   opacidad 11 %. **Todas las fotografías del portal la llevan; NO la llevan** el arte de pódcast
+   (`public/biblioteca/`, viene compuesto de Flow), los videos (miniaturas de YouTube/TikTok), los banners de
+   publicidad (`public/publicidad/`), los logos (`public/logos/`, `aliados`, `equipo`) ni las piezas de
+   programación: esos archivos no pasan por el optimizador de fotos. Para una foto o pieza concreta, el
+   selector es la columna **`Marca de agua`** de la hoja (`Auto` / `Sí` / `No`; vacío = Auto): en Auto lleva
+   marca **salvo** `Tipo de imagen` `Oficial` o `Promoción` (afiches y piezas con la identidad de la emisora);
+   `No` la quita (banner, afiche, pieza ya identificada) y `Sí` la fuerza. La columna está en `Portal Noticias`
+   (Y), `Momentos` (O) y `Personajes` (Q), con lista desplegable. Lógica: `scripts/lib/marca-agua.mjs`
+   (`llevaMarcaDeAgua`); `publicar.mjs`, `localizar-imagenes.mjs`, `publicar-momentos.mjs` y
+   `publicar-personajes.mjs` la consultan y pasan `{ marca }` a `optimizarImagen` / `optimizarRetrato`. Se
+   aplica a toda foto que entre al portal (noticias, Momentos y Personajes). El original en `imagenes-entrada/`
+   nunca se marca; las variantes 900/480 salen ya marcadas del WebP principal. El logo que se estampa es la
+   copia versionada `scripts/assets/marca-agua.png` (origen: `imagenes-entrada/Logo Principal.png`); para
+   cambiarlo se reemplaza ese archivo y se regeneran las fotos (`node scripts/localizar-imagenes.mjs --todas
+   --aplicar` para las que tienen original en la carpeta).
 4. `npm run build`, subir (13.4) y desplegar en el VPS (13.1). La tarjeta de Facebook/WhatsApp se regenera sola en
    el build (`public/og/noticias/<slug>.jpg`).
 

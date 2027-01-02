@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
 import { optimizarRetrato, kb } from './lib/imagenes.mjs';
+import { llevaMarcaDeAgua } from './lib/marca-agua.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Personajes';
@@ -62,7 +63,7 @@ const fotos = new Map((await readdir(ENTRADA).catch(() => [])).map((h) => [clave
 
 let filas;
 try {
-  filas = await valores(cuenta, ID, `'${HOJA}'!A1:P500`);
+  filas = await valores(cuenta, ID, `'${HOJA}'!A1:AB500`);
 } catch (e) {
   console.error(`No se pudo leer la pestaña ${HOJA}: ${e.message}`);
   process.exit(1);
@@ -120,9 +121,14 @@ for (const { fila, datos } of objetivo) {
       const destino = path.join(RAIZ, 'public', destinoRel);
       if (APLICAR) {
         await mkdir(path.dirname(destino), { recursive: true });
-        // Retrato 4:5 (la forma en que se muestra en la lista y en la ficha), con su marca de agua.
-        const r = await optimizarRetrato(path.join(ENTRADA, archivoReal), destino);
-        console.log(`  foto: ${archivoReal} ${r.original} → ${r.ancho}×${r.alto} (${kb(r.peso)})${r.lienzo ? ' [lienzo]' : ''}`);
+        // Retrato 4:5 (la forma en que se muestra en la lista y en la ficha), con su marca de agua
+        // según la columna «Marca de agua» (Auto: sí, salvo Tipo de imagen Oficial o Promoción).
+        const tipoP = tipoDe(col['Tipo de imagen'] !== undefined ? datos[col['Tipo de imagen']] : '');
+        const marca = llevaMarcaDeAgua(col['Marca de agua'] !== undefined ? datos[col['Marca de agua']] : '', tipoP);
+        const r = await optimizarRetrato(path.join(ENTRADA, archivoReal), destino, { marca });
+        console.log(
+          `  foto: ${archivoReal} ${r.original} → ${r.ancho}×${r.alto} (${kb(r.peso)})${r.lienzo ? ' [lienzo]' : ''}${marca ? '' : ' · sin marca de agua'}`
+        );
       }
       heroImage = `/${destinoRel}`;
     } else {

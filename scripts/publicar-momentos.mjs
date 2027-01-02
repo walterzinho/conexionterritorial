@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { leerCuenta, valores, escribir, columna } from './lib/sheets.mjs';
 import { optimizarImagen, kb } from './lib/imagenes.mjs';
+import { llevaMarcaDeAgua } from './lib/marca-agua.mjs';
 
 const ID = '1pWKYSQ8GOKqUb7v0fRKzT3sPRu9R03qns9663H_vi_4';
 const HOJA = 'Momentos';
@@ -70,7 +71,7 @@ const pendientes = [];
 
 let filas;
 try {
-  filas = await valores(cuenta, ID, `'${HOJA}'!A1:N500`);
+  filas = await valores(cuenta, ID, `'${HOJA}'!A1:AB500`);
 } catch (e) {
   console.error(`No se pudo leer la pestaña ${HOJA}: ${e.message}`);
   process.exit(1);
@@ -137,7 +138,9 @@ for (const { fila, datos } of objetivo) {
   const destino = path.join(RAIZ, 'public', destinoRel);
   if (APLICAR) {
     await mkdir(path.dirname(destino), { recursive: true });
-    const r = await optimizarImagen(path.join(ENTRADA, archivoReal), destino);
+    const r = await optimizarImagen(path.join(ENTRADA, archivoReal), destino, {
+      marca: llevaMarcaDeAgua(col['Marca de agua'] !== undefined ? datos[col['Marca de agua']] : '', ''),
+    });
     console.log(`  foto: ${archivoReal} ${r.original} → ${r.ancho}×${r.alto} (${kb(r.peso)})${r.lienzo ? ' [lienzo 16:9]' : ''}`);
   }
   heroImage = `/${destinoRel}`;

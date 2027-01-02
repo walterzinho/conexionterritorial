@@ -32,6 +32,10 @@ un nombre corto y distinto para cada nota. Entra a `C:\Users\WalterzinhoLenovo\c
 - `Promoción` → pieza gráfica de la propia emisora. Sin sello.
 - Vacía cuenta como `Referencia`.
 
+**Pie de foto:** el texto que va debajo de la imagen de la nota es el **extracto o resumen** (columna
+`Extracto o Resumen`, el mismo `description` de la nota). El `Texto Alternativo Imagen Destacada` **no** se
+muestra: es solo para lectores de pantalla y buscadores (describe la foto, no la noticia).
+
 ### Quién marca cada casilla
 
 | Casilla | Quién la marca |

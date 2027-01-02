@@ -113,7 +113,7 @@ const jsonLd = [
         <figure class="portada">
           <img src={nota.data.heroImage} srcset={srcsetDe(nota.data.heroImage)} sizes="(max-width: 900px) 100vw, 820px" alt={nota.data.heroAlt ?? nota.data.title} fetchpriority="high" />
           <figcaption>
-            <span class="pie">{nota.data.heroAlt}</span>
+            <span class="pie">{nota.data.description}</span>
             {tipoImagen === 'referencia' && <span class="ref">Imagen de referencia</span>}
             {tipoImagen === 'propia' && <span class="ref propia">Imagen propia</span>}
           </figcaption>

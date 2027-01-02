@@ -4,6 +4,7 @@ description: "Con más de 512.000 hectáreas de sabana inundable y modelos tradi
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-20T17:05:38-05:00"
 heroImage: "/noticias/paz-ariporo-casanare-paisaje-agropecuario-sipam-fao-colombia/paz-ariporo-casanare-paisaje-agropecuario-sipam-fao-colombia.webp"
+heroFuente: "Paz_Ariporo.jpg"
 heroAlt: "Ganado bovino y un llanero a caballo entre las aguas de la sabana inundable de Paz de Ariporo, Casanare."
 tipoImagen: "referencia"
 categoria: "soycampesino"

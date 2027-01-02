@@ -8,6 +8,7 @@ heroImage: "/noticias/futbol-y-campo-como-la-copa-del-mundo-transforma-la-vida-e
 heroFuente: "Campesinos_playing_soccer_in_mou…_03185ad2_2K-1024x765.jpg"
 
 
+
 heroAlt: "Fútbol y Campo: Copa del Mundo Transformó la Vida en la Ruralidad"
 referencia: true
 categoria: "soycampesino"

@@ -7,6 +7,7 @@ heroImage: "/noticias/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-202
 heroFuente: "fenomeno_del_niño_leche.jpg"
 
 
+
 heroAlt: "Vacas lecheras pastando en un potrero colombiano durante temporada seca con baja disponibilidad de forraje."
 referencia: true
 categoria: "ganaderia"

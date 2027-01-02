@@ -8,6 +8,7 @@ heroImage: "/noticias/india-bicampeon-mundial-tejo-bogota-colombia/india-bicampe
 heroFuente: "Tejo-Juego-2-1024x576.jpg"
 
 
+
 heroAlt: "India Bicampeona Mundial de Tejo"
 referencia: true
 categoria: "eventos"

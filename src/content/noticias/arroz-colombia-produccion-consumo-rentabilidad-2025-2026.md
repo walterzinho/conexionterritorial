@@ -4,6 +4,7 @@ description: "Cifras de Fedearroz y Dane revelan caída del 7,8 % en producción
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-20T17:05:38-05:00"
 heroImage: "/noticias/arroz-colombia-produccion-consumo-rentabilidad-2025-2026/arroz-colombia-produccion-consumo-rentabilidad-2025-2026.webp"
+heroFuente: "Arroz_Cazanare.jpg"
 heroAlt: "Productor caminando entre los canales de riego de un cultivo de arroz en los Llanos Orientales."
 tipoImagen: "referencia"
 categoria: "produccion"

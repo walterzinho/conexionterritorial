@@ -4,6 +4,7 @@ description: "El más reciente boletín del Instituto Nacional de Salud reporta 
 pubDate: "2026-11-15T08:00:00-05:00"
 publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/dengue-colombia-97894-casos-brote-veredas/dengue-colombia-97894-casos-brote-veredas.webp"
+heroFuente: "dengue-colombia-97894-casos-brote-veredas.jpg"
 heroAlt: "Campesina llanera cepilla las paredes internas de un tanque de agua y ajusta la tapa para evitar criaderos de mosquito en el patio de su casa."
 tipoImagen: "referencia"
 categoria: "soycampesino"

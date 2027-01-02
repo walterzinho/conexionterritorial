@@ -4,6 +4,7 @@ description: "El Niño en Colombia no elimina las lluvias, advierte la UNGRD: mo
 pubDate: "2026-12-27T08:00:00-05:00"
 publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/el-nino-colombia-acciones-diarias-campo/el-nino-colombia-acciones-diarias-campo.webp"
+heroFuente: "el-nino-colombia-acciones-diarias-campo.jpg"
 heroAlt: "Un campesino con sombrero de ala ancha y camisa de manga larga da agua fresca a su ganado en un bebedero, junto a una huerta cubierta con acolchado."
 tipoImagen: "referencia"
 categoria: "especiales"

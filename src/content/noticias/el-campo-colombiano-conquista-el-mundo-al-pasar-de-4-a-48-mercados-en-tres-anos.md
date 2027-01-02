@@ -8,6 +8,7 @@ heroImage: "/noticias/el-campo-colombiano-conquista-el-mundo-al-pasar-de-4-a-48-
 heroFuente: "Mercado-Internacional-1024x576.jpg"
 
 
+
 heroAlt: "En 3 Años, Colombia Conquista 48 Mercados Internacionales"
 referencia: true
 categoria: "produccion"

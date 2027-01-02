@@ -8,6 +8,7 @@ heroImage: "/noticias/bogota-formacion-digital-mujeres-campesinas-rurales-2026/b
 heroFuente: "mujeres_digital.jpg"
 
 
+
 heroAlt: "Mujeres campesinas aprendiendo a manejar computadores portátiles en un aula móvil rural en Bogotá."
 referencia: true
 categoria: "tecnologia"

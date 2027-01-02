@@ -4,6 +4,7 @@ description: "El Cabildo Indígena Muisca y la Secretaría Distrital de Ambiente
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-19T16:35:31-05:00"
 heroImage: "/noticias/suba-agricultura-ancestral-siembra-cosecha-muisca-2026/suba-agricultura-ancestral-siembra-cosecha-muisca-2026.webp"
+heroFuente: "Suba - Siembra.jpg"
 heroAlt: "Integrantes de comunidad indígena andina cosechando papas nativas en una huerta de montaña en Suba, Bogotá."
 tipoImagen: "referencia"
 categoria: "soycampesino"

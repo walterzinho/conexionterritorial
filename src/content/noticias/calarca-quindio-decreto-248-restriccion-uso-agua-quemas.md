@@ -4,6 +4,7 @@ description: "Mediante el Decreto 248, la Alcaldía de Calarcá en el Quindío p
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/calarca-quindio-decreto-248-restriccion-uso-agua-quemas/calarca-quindio-decreto-248-restriccion-uso-agua-quemas.webp"
+heroFuente: "calarca-quindio-decreto-248-restriccion-uso-agua-quemas.jpg"
 heroAlt: "Quebrada rodeada de vegetación cafetera en zona rural de Calarcá, Quindío, protegida por medidas de ahorro de agua."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"

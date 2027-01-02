@@ -8,6 +8,7 @@ heroImage: "/noticias/primer-festival-carranguero-en-bogota/primer-festival-carr
 heroFuente: "festival_carranga.jpg"
 
 
+
 heroAlt: "Primer Festival Carranguero en Bogotá"
 tipoImagen: "oficial"
 referencia: true

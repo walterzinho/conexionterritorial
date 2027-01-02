@@ -8,6 +8,7 @@ heroImage: "/noticias/el-cacique-de-la-junta-esencial-en-la-programacion-de-voce
 heroFuente: "Diomedez-Cantando-1024x576.jpg"
 
 
+
 heroAlt: "El Cacique de la Junta: se Escucha en Voces Campesinas"
 referencia: true
 categoria: "musicografias"

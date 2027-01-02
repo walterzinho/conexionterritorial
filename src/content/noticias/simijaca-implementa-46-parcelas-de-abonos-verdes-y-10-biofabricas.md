@@ -8,6 +8,7 @@ heroImage: "/noticias/simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biof
 heroFuente: "simijaca-implementa-46-parcelas-de-abonos-verdes-y-10-biofabricas.jpg"
 
 
+
 heroAlt: "Simijaca implementa 46 parcelas de abonos verdes y 10 biofábricas"
 referencia: true
 categoria: "produccion"

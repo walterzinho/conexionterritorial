@@ -4,6 +4,7 @@ description: "Una lora frentiamarilla incautada por la Policía en San Antonio d
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/muere-lora-frentiamarilla-rescatada-cautiverio-medellin/muere-lora-frentiamarilla-rescatada-cautiverio-medellin.webp"
+heroFuente: "muere-lora-frentiamarilla-rescatada-cautiverio-medellin.jpg"
 heroAlt: "Lora frentiamarilla libre posada en la rama de un árbol nativo en un bosque colombiano."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"

@@ -4,6 +4,7 @@ description: "Cinco asociaciones de mujeres en Puerto Lleras, Puerto Rico y Leja
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-19T22:40:07-05:00"
 heroImage: "/noticias/mujeres-rurales-meta-ica-exportacion-citricos-pina-bpa/mujeres-rurales-meta-ica-exportacion-citricos-pina-bpa.webp"
+heroFuente: "Mujeres Productoras.jpg"
 heroAlt: "Mujeres rurales empacando limas y piñas en canastillas en una finca frutícola."
 tipoImagen: "referencia"
 categoria: "soycampesino"

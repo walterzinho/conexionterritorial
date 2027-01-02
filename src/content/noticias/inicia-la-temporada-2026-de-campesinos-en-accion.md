@@ -8,6 +8,7 @@ heroImage: "/noticias/inicia-la-temporada-2026-de-campesinos-en-accion/inicia-la
 heroFuente: "Imagen-destacada-MCEA-1024x576.png"
 
 
+
 heroAlt: "Inicia La Temporada 2026 de Campesinos en Acción"
 tipoImagen: "promocion"
 

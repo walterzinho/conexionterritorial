@@ -8,6 +8,7 @@ heroImage: "/noticias/ganaderia-sostenible-de-purace-conquista-mercados-globales
 heroFuente: "Ganaderia-1024x576.jpg"
 
 
+
 heroAlt: "Ganadería Sostenible de Puracé Conquista Mercados Globales."
 referencia: true
 categoria: "ganaderia"

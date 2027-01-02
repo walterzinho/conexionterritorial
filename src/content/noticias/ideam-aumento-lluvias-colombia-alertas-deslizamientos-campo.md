@@ -4,6 +4,7 @@ description: "El Ideam pronosticó lluvias moderadas a fuertes en las regiones A
 pubDate: "2026-11-12T08:00:00-05:00"
 publicadoEn: "2026-12-30T07:19:07-05:00"
 heroImage: "/noticias/ideam-aumento-lluvias-colombia-alertas-deslizamientos-campo/ideam-aumento-lluvias-colombia-alertas-deslizamientos-campo.webp"
+heroFuente: "ideam-aumento-lluvias-colombia-alertas-deslizamientos-campo.jpg"
 heroAlt: "Lluvia cayendo sobre cultivos de montaña y laderas verdes en la región Andina de Colombia."
 tipoImagen: "referencia"
 categoria: "medio-ambiente"

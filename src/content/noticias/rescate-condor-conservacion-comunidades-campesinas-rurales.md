@@ -8,6 +8,7 @@ heroImage: "/noticias/rescate-condor-conservacion-comunidades-campesinas-rurales
 heroFuente: "condor_andes.jpg"
 
 
+
 heroAlt: "Paisaje rural montañoso donde conviven parcelas campesinas y fauna silvestre protegida."
 referencia: true
 categoria: "medio-ambiente"

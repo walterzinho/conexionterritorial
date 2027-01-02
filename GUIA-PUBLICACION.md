@@ -624,6 +624,16 @@ variantes `-900` y `-480`). Procedimiento exacto:
    Para una sola nota: `node scripts/localizar-imagenes.mjs --slug <slug> --aplicar`. Si la nota no tenía
    portada (se publicó sin foto), el script agrega `heroImage` antes de `heroAlt`; si además la fila estaba
    pendiente, poner a mano `Publicado = TRUE` y `URL Portal` en la hoja.
+   **Marca de agua (automática y obligatoria):** `optimizarImagen()` en `scripts/lib/imagenes.mjs` estampa el
+   logo del portal —opción C— en dos capas: el logo abajo a la derecha al 20 % del ancho, opacidad 88 % y sombra
+   suave (para que se lea sobre fondos claros u oscuros), más un fantasma centrado al 62 % del ancho con
+   opacidad 11 %. Se aplica a toda foto que entre al portal (noticias, Momentos y Personajes; el arte de
+   pódcast no pasa por aquí). El original en `imagenes-entrada/` nunca se marca; las variantes 900/480 salen
+   ya marcadas del WebP principal. El logo que se estampa es la copia versionada
+   `scripts/assets/marca-agua.png` (origen: `imagenes-entrada/Logo Principal.png`); para cambiarlo se
+   reemplaza ese archivo y se regeneran las fotos (`node scripts/localizar-imagenes.mjs --todas --aplicar`
+   para las que tienen original en la carpeta). Las 26 fotos que aún apuntan a `wp-content/uploads` (las
+   importadas del WordPress) quedan sin marca hasta que se les baje el original y se re-corra el script.
 4. `npm run build`, subir (13.4) y desplegar en el VPS (13.1). La tarjeta de Facebook/WhatsApp se regenera sola en
    el build (`public/og/noticias/<slug>.jpg`).
 

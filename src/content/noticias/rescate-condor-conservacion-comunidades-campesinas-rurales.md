@@ -6,9 +6,6 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-14T10:22:47"
 heroImage: "/noticias/rescate-condor-conservacion-comunidades-campesinas-rurales/rescate-condor-conservacion-comunidades-campesinas-rurales.webp"
 heroFuente: "condor_andes.jpg"
-
-
-
 heroAlt: "Paisaje rural montañoso donde conviven parcelas campesinas y fauna silvestre protegida."
 referencia: true
 categoria: "medio-ambiente"

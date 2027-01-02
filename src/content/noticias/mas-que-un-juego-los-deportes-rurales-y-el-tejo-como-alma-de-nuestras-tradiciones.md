@@ -6,7 +6,6 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-07T20:52:57"
 heroImage: "/noticias/mas-que-un-juego-los-deportes-rurales-y-el-tejo-como-alma-de-nuestras-tradiciones/mas-que-un-juego-los-deportes-rurales-y-el-tejo-como-alma-de-nuestras-tradiciones.webp"
 heroFuente: "Tejo Juego.jpg"
-
 heroAlt: "El Tejo, más que un Juego, Deportes Rurales como Alma de Nuestras Tradiciones"
 referencia: true
 categoria: "soycampesino"

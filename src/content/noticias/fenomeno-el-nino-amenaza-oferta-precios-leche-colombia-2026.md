@@ -5,9 +5,6 @@ pubDate: "2026-11-28T13:05:22"
 publicadoEn: "2026-12-13T13:23:20-05:00"
 heroImage: "/noticias/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-2026/fenomeno-el-nino-amenaza-oferta-precios-leche-colombia-2026.webp"
 heroFuente: "fenomeno_del_niño_leche.jpg"
-
-
-
 heroAlt: "Vacas lecheras pastando en un potrero colombiano durante temporada seca con baja disponibilidad de forraje."
 referencia: true
 categoria: "ganaderia"

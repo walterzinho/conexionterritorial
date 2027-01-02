@@ -86,7 +86,10 @@ for (const archivo of archivos) {
   const ruta = path.join(NOTAS, archivo);
   const slug = archivo.replace(/\.md$/, '');
   if (SOLO && slug !== SOLO) continue;
-  let texto = await readFile(ruta, 'utf8');
+  // Se trabaja con saltos LF y se devuelve el CRLF original: así las expresiones regulares de
+  // abajo no dejan líneas en blanco dentro del frontmatter en los archivos de Windows.
+  const textoCrudo = await readFile(ruta, 'utf8');
+  let texto = textoCrudo.replace(/\r\n/g, '\n');
 
   const hero = texto.match(/^heroImage:\s*"?(.*?)"?$/m)?.[1] ?? '';
   const titulo = texto.match(/^title:\s*"?(.*?)"?$/m)?.[1] ?? slug;
@@ -171,7 +174,7 @@ for (const archivo of archivos) {
       ? texto.replace(/^heroAlt:/m, `${linea}\nheroAlt:`)
       : texto.replace(/^(pubDate:.*)$/m, `$1\n${linea}`);
   }
-  await writeFile(ruta, texto, 'utf8');
+  await writeFile(ruta, texto.replace(/\n/g, '\r\n'), 'utf8');
 }
 
 console.log(

@@ -6,12 +6,8 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-03T17:49:51"
 heroImage: "/noticias/inicia-la-temporada-2026-de-campesinos-en-accion/inicia-la-temporada-2026-de-campesinos-en-accion.webp"
 heroFuente: "Imagen-destacada-MCEA-1024x576.png"
-
-
-
 heroAlt: "Inicia La Temporada 2026 de Campesinos en Acción"
 tipoImagen: "promocion"
-
 categoria: "programacion"
 categoriaLabel: "Programación"
 tags:

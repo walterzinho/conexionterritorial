@@ -6,9 +6,6 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-08T10:19:20"
 heroImage: "/noticias/jorge-velosa-el-estandarte-de-la-carranga-por-que-es-esencial-en-voces-campesinas/jorge-velosa-el-estandarte-de-la-carranga-por-que-es-esencial-en-voces-campesinas.webp"
 heroFuente: "Jorge-Velosa-Gemini-2-1024x576.jpg"
-
-
-
 heroAlt: "Jorge Velosa, &#8220;El Carranguero Mayor&#8221;, Esencial en Voces Campesinas"
 referencia: true
 categoria: "musicografias"

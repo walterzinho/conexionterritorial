@@ -6,9 +6,6 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-03T14:10:15"
 heroImage: "/noticias/la-rana-precision-y-tradicion/la-rana-precision-y-tradicion.webp"
 heroFuente: "Juego-de-la-Rana-1024x576.jpg"
-
-
-
 heroAlt: "La Rana, Precisión y Tradición"
 referencia: true
 categoria: "soycampesino"

@@ -6,9 +6,6 @@ publicadoEn: "2026-12-13T13:23:20-05:00"
 updatedDate: "2026-11-14T16:53:49"
 heroImage: "/noticias/india-bicampeon-mundial-tejo-bogota-colombia/india-bicampeon-mundial-tejo-bogota-colombia.webp"
 heroFuente: "Tejo-Juego-2-1024x576.jpg"
-
-
-
 heroAlt: "India Bicampeona Mundial de Tejo"
 referencia: true
 categoria: "eventos"

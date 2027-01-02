@@ -218,6 +218,7 @@ for (let i = 0; i < cuerpo.length; i += 1) {
     descripcion,
     programa,
     fecha,
+    publicadoEn: new Date().toISOString(),
     miniatura,
   };
 
@@ -234,7 +235,8 @@ for (let i = 0; i < cuerpo.length; i += 1) {
 
   const pos = videos.findIndex((v) => v.id === codigo);
   const nueva = { ...entrada, miniatura: img.ok ? miniatura : '' };
-  if (pos >= 0) videos[pos] = nueva;
+  // Al reprocesar uno ya publicado se conserva su fecha de publicación original en el portal.
+  if (pos >= 0) videos[pos] = { ...nueva, publicadoEn: videos[pos].publicadoEn ?? entrada.publicadoEn };
   else videos.push(nueva);
 
   await escribir(cuenta, ID, [

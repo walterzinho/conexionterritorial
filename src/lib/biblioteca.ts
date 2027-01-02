@@ -60,6 +60,12 @@ export interface VideoBiblioteca {
   descripcion?: string;
   programa?: string;
   fecha: string;
+  /**
+   * Fecha en que el video entró al portal (ISO, la escribe `publicar-videos.mjs`). Es la que
+   * ordena la biblioteca y la portada, no `fecha` (la del video en YouTube/TikTok), igual que
+   * los destacados y «Últimas noticias» van por `publicadoEn` y no por la fecha de la nota.
+   */
+  publicadoEn?: string;
   /** Ruta local de la miniatura de 640 px URL (la de 320 se deriva con `-320.webp`). */
   miniatura?: string;
 }
@@ -161,10 +167,12 @@ export interface DatosVideos {
   videos: VideoBiblioteca[];
 }
 
-/** Videos de la biblioteca, de más reciente a más viejo. */
+/** Videos de la biblioteca: los publicados más recientemente en el portal primero (`publicadoEn`);
+ *  si un video viejo no trae `publicadoEn`, se cae a su `fecha` (la del video). */
 export function getVideos(): DatosVideos {
   const crudo = videosCrudo as DatosVideos;
-  return { actualizado: crudo.actualizado ?? null, videos: porFechaDesc(crudo.videos ?? []) };
+  const orden = (v: VideoBiblioteca) => v.publicadoEn ?? v.fecha ?? '';
+  return { actualizado: crudo.actualizado ?? null, videos: [...(crudo.videos ?? [])].sort((a, b) => String(orden(b)).localeCompare(String(orden(a)))) };
 }
 
 /** Programas que tienen al menos un episodio (para los chips de filtro). */

@@ -367,6 +367,10 @@ Los videos propios (YouTube y TikTok) se cargan en la hoja **`Videos`** del Shee
    sección «Videos» de la portada (después de Personajes | Podcast): la miniatura es propia y el reproductor
    de YouTube/TikTok solo se carga cuando alguien pulsa ▶ (hasta entonces no hay petición a esas plataformas).
    La miniatura se baja en la mayor resolución de YouTube (`maxresdefault.jpg`, 1280×720).
+   **Orden:** la sección «Videos» y `/biblioteca/#videos` se ordenan por la **fecha de publicación en el portal**
+   (`publicadoEn`, la escribe el script cuando el video entra; un video viejo recién publicado sube primero), no
+   por la `Fecha` del video en YouTube/TikTok. Si un video viejo no trae `publicadoEn`, se usa su `Fecha`.
+   La fecha que se muestra en la tarjeta sigue siendo la `Fecha` del video.
 
 Para corregir un video ya publicado: cambiar la fila y correr
 `node scripts/publicar-videos.mjs --fila N --forzar --aplicar`.

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE_URL } from '../consts';
-import { getNotas, getDestacadas, urlNota, esOpinion, fechaPublicacion, ordenMomentos } from '../lib/posts';
+import { getNotas, getDestacadas, urlNota, esOpinion, fechaPublicacion } from '../lib/posts';
 import { getVideos } from '../lib/biblioteca';
 import mercados from '../data/mercados.json';
 import precios from '../data/precios.json';
@@ -57,8 +57,13 @@ export const GET: APIRoute = async () => {
 
   const { videos } = getVideos();
 
-  // Último momento (foto propia) y último personaje publicado: para la pestaña Noticias de la app
-  const momentos = ordenMomentos(await getCollection('momentos')).slice(0, 1).map((m) => ({
+  // Último momento (foto propia) y último personaje publicado: para la pestaña Noticias de la app.
+  // Para el feed de la app el «último» momento va por la fecha visible (pubDate, columna Fecha de la
+  // hoja) — la galería del portal sigue ordenando por código correlativo (ordenMomentos).
+  const momentos = (await getCollection('momentos'))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 1)
+    .map((m) => ({
     t: m.data.title,
     d: m.data.description,
     u: `${SITE_URL}/momentos/${m.id}/`,
